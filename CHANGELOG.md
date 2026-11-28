@@ -4,6 +4,18 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+## [0.45.2] - 2026-11-28
+
+[中文](#cn-0.45.2) | [English](#en-0.45.2)
+
+<h3 id="cn-0.45.2">其他变更</h3>
+
+- 修复发版重跑时标签已随 dist 提交前进、流水线拒绝再次发布的问题：版本号前进到 0.45.2，新标签从主干重新走完门禁并把发布产物写入 dist 分支。
+
+<h3 id="en-0.45.2">Chores</h3>
+
+- Fix a release rerun being refused once its tag had moved onto the dist commit: the version advances to 0.45.2, so a fresh tag on master runs the gates again and writes the packaged files to dist.
+
 ## [0.45.1] - 2026-11-28
 
 [中文](#cn-0.45.1) | [English](#en-0.45.1)
