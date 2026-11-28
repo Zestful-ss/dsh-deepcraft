@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.45.1] - 2026-11-28
 
-<h3 id="cn-unreleased">问题修复</h3>
+[中文](#cn-0.45.1) | [English](#en-0.45.1)
+
+<h3 id="cn-0.45.1">问题修复</h3>
 
 - 修复新版宿主把页脚插件槽位与输入框模型触发器包进 display:contents 包裹层后，子代理模型胶囊不再合体的问题：右槽按祖先定位，模型按钮按槽位内的实际触发器定位，右半圆角样式改为后代匹配；页脚检查忽略宿主留下的空槽占位符。
 
-<h3 id="en-unreleased">Bug Fixes</h3>
+<h3 id="en-0.45.1">Bug Fixes</h3>
 
 - Fix the subagent model capsule standing down when the newer host wraps footer slot items and the composer's model trigger in display:contents containers: the right seat is found through its ancestor slot, the model half marks the trigger inside the seat, and its closing radius matches as a descendant; the footer check ignores an empty slot item the host leaves behind.
 
