@@ -4,9 +4,11 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.45.0] - 2026-11-28
 
-<h3 id="cn-unreleased">新增功能</h3>
+[中文](#cn-0.45.0) | [English](#en-0.45.0)
+
+<h3 id="cn-0.45.0">新增功能</h3>
 
 - 配色从四套扩展为十套：新增 Solarized、Gruvbox、Catppuccin、Tokyo Night、Synthwave、GitHub，每套按外观页的亮暗双色取自 Tern 主题集里同名主题的语义色——画布、文字、强调、链接、边框与代码高亮各自成套，外观页的卡片网格随之列出十套配色与跟随宿主。
 
@@ -14,7 +16,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 - 修复「深度求索中」运行状态行在绿色等非蓝色配色下仍显示宿主蓝色的缺陷：该行文字读取 --dsw-alias-label-deep-diving，而皮肤此前只覆盖了它的微光 companion；现在每套配色都给出自己的状态行文字色。
 
-<h3 id="en-unreleased">New Features</h3>
+<h3 id="en-0.45.0">New Features</h3>
 
 - The palette grows from four to ten: Solarized, Gruvbox, Catppuccin, Tokyo Night, Synthwave and GitHub join the set, each drawing its light and dark canvases, text, accent, link, border and code colours from the same-named theme in Tern's collection; the Appearance tab's card grid now lists all ten alongside the host's own palette.
 
