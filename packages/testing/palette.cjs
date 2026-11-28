@@ -52,6 +52,7 @@ const readPage = (page) => page.evaluate(() => {
     palette: document.body.getAttribute('data-dsh-deepcraft-palette'),
     canvas,
     ink: style.color,
+    diving: style.getPropertyValue('--dsw-alias-label-deep-diving').trim(),
     accent: style.getPropertyValue('--dsw-alias-brand-primary').trim(),
     accentInk: style.getPropertyValue('--dsw-alias-brand-text').trim(),
     hover: style.getPropertyValue('--dsw-alias-button-primary-hover').trim(),
@@ -139,7 +140,7 @@ function paletteScenario({ check }) {
       await waitForSkin(page)
       await openSkinSettings(page)
       await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearance }).first().click()
-      for (const id of ['cindy', 'ocean', 'ember', 'forest']) {
+      for (const id of ['cindy', 'ocean', 'ember', 'forest', 'solarized', 'gruvbox', 'catppuccin', 'tokyo-night', 'synthwave', 'github']) {
         await pickPalette(page, id)
         read.palettes[id] = await readBoth(page)
       }
@@ -188,6 +189,12 @@ function paletteScenario({ check }) {
         ocean: { accent: '#5368c9', prose: '#3e5bd6', darkCanvas: 'rgb(32, 36, 39)' },
         ember: { accent: '#d97757', prose: '#b9542f', darkCanvas: 'rgb(20, 20, 19)' },
         forest: { accent: '#397657', prose: '#286649', darkCanvas: 'rgb(20, 20, 19)' },
+        solarized: { accent: '#2aa198', darkAccent: '#268bd2', prose: '#217c76', darkCanvas: 'rgb(0, 43, 54)' },
+        gruvbox: { accent: '#689d6a', darkAccent: '#fe8019', prose: '#4f7650', darkCanvas: 'rgb(29, 32, 33)' },
+        catppuccin: { accent: '#8839ef', darkAccent: '#fab387', prose: '#7d34dc', darkCanvas: 'rgb(30, 30, 46)' },
+        'tokyo-night': { accent: '#12987e', darkAccent: '#bb9af7', prose: '#0e705d', darkCanvas: 'rgb(22, 22, 30)' },
+        synthwave: { accent: '#ff71ce', darkAccent: '#ff2975', prose: '#ae4d8d', darkCanvas: 'rgb(12, 12, 12)' },
+        github: { accent: '#0969da', darkAccent: '#58a6ff', prose: '#0861c9', darkCanvas: 'rgb(1, 4, 9)' },
       }
       const checks = []
       for (const [id, want] of Object.entries(expected)) {
@@ -198,6 +205,9 @@ function paletteScenario({ check }) {
           light.palette === id && light.accent === want.accent && light.prose === want.prose &&
             dark.accent === (want.darkAccent ?? want.accent) && dark.canvas === want.darkCanvas,
           JSON.stringify({ light, dark })))
+        checks.push(check(`${id}：深度求索状态行跟着本套配色的功能色，不留在宿主的蓝色`,
+          light.diving === light.prose && dark.diving === dark.prose,
+          JSON.stringify({ light: [light.diving, light.prose], dark: [dark.diving, dark.prose] })))
         const isPaint = (value) => /^(#|rgba?\(|color-mix\()/.test(value || '')
         checks.push(check(`${id}：选中、悬停与气泡的底色都跟着这套配色`,
           isPaint(light.bubble) && isPaint(light.selector) && isPaint(light.hover),

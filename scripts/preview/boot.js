@@ -81,7 +81,7 @@
 
   var palette = document.getElementById('preview-palette')
   var themeButton = document.getElementById('preview-theme')
-  var paletteNames = ['cindy', 'ocean', 'ember', 'forest', 'host']
+  var paletteNames = ['cindy', 'ocean', 'ember', 'forest', 'solarized', 'gruvbox', 'catppuccin', 'tokyo-night', 'synthwave', 'github', 'host']
 
   /** The palette the document carries, once the skin has mirrored the prefs. */
   function currentPalette() {

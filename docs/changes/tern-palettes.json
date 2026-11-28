@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-29",
+  "group": "new",
+  "order": 0,
+  "external": false,
+  "zh": "配色从四套扩展为十套：新增 Solarized、Gruvbox、Catppuccin、Tokyo Night、Synthwave、GitHub，每套按外观页的亮暗双色取自 Tern 主题集里同名主题的语义色——画布、文字、强调、链接、边框与代码高亮各自成套，外观页的卡片网格随之列出十套配色与跟随宿主。",
+  "en": "The palette grows from four to ten: Solarized, Gruvbox, Catppuccin, Tokyo Night, Synthwave and GitHub join the set, each drawing its light and dark canvases, text, accent, link, border and code colours from the same-named theme in Tern's collection; the Appearance tab's card grid now lists all ten alongside the host's own palette."
+}

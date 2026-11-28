@@ -30,17 +30,24 @@ export const MOTION_FULL = 'full'
 export const MOTION_MODES = [MOTION_SYSTEM, MOTION_REDUCED, MOTION_FULL] as const
 
 /**
- * Who paints the colours: one of the skin's four palettes — each a full light
+ * Who paints the colours: one of the skin's ten palettes — each a full light
  * and dark set of its own (theme/tokens.json, D80) — or the host's colour
- * tokens left to the host and other theme plugins.
+ * tokens left to the host and other theme plugins. The last six are drawn
+ * from Tern's theme collection, paired by appearance.
  */
 export const PALETTE_CINDY = 'cindy'
 export const PALETTE_OCEAN = 'ocean'
 export const PALETTE_EMBER = 'ember'
 export const PALETTE_FOREST = 'forest'
+export const PALETTE_SOLARIZED = 'solarized'
+export const PALETTE_GRUVBOX = 'gruvbox'
+export const PALETTE_CATPPUCCIN = 'catppuccin'
+export const PALETTE_TOKYO_NIGHT = 'tokyo-night'
+export const PALETTE_SYNTHWAVE = 'synthwave'
+export const PALETTE_GITHUB = 'github'
 export const PALETTE_HOST = 'host'
 /** The skin's own palettes, in the settings page's order; `PALETTE_HOST` follows them. */
-export const SKIN_PALETTES = [PALETTE_CINDY, PALETTE_OCEAN, PALETTE_EMBER, PALETTE_FOREST] as const
+export const SKIN_PALETTES = [PALETTE_CINDY, PALETTE_OCEAN, PALETTE_EMBER, PALETTE_FOREST, PALETTE_SOLARIZED, PALETTE_GRUVBOX, PALETTE_CATPPUCCIN, PALETTE_TOKYO_NIGHT, PALETTE_SYNTHWAVE, PALETTE_GITHUB] as const
 export const PALETTES = [...SKIN_PALETTES, PALETTE_HOST] as const
 
 /**

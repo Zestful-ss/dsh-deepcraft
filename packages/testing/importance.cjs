@@ -345,6 +345,12 @@ function importanceScenario(lane) {
       // palette and the three font roles.
       await attribute(page, 'data-ds-dark-theme', '')
       await audit.state('dark')
+      // Every palette owns a light and a dark gate in the token sheet; walk
+      // both halves of each, not just the shipped default's.
+      for (const palette of ['ocean', 'ember', 'forest', 'solarized', 'gruvbox', 'catppuccin', 'tokyo-night', 'synthwave', 'github']) {
+        await attribute(page, 'data-dsh-deepcraft-palette', palette)
+        await audit.state(`${palette} dark`)
+      }
       await attribute(page, 'data-dsh-deepcraft-palette', 'cindy')
       await audit.state('cindy dark')
       await attribute(page, 'data-ds-dark-theme', null)

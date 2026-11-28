@@ -135,6 +135,30 @@
     "zh": "Forest",
     "en": "Forest"
   },
+  "paletteSolarized": {
+    "zh": "Solarized",
+    "en": "Solarized"
+  },
+  "paletteGruvbox": {
+    "zh": "Gruvbox",
+    "en": "Gruvbox"
+  },
+  "paletteCatppuccin": {
+    "zh": "Catppuccin",
+    "en": "Catppuccin"
+  },
+  "paletteTokyoNight": {
+    "zh": "Tokyo Night",
+    "en": "Tokyo Night"
+  },
+  "paletteSynthwave": {
+    "zh": "Synthwave",
+    "en": "Synthwave"
+  },
+  "paletteGithub": {
+    "zh": "GitHub",
+    "en": "GitHub"
+  },
   "paletteHost": {
     "zh": "跟随宿主",
     "en": "Follow the host"

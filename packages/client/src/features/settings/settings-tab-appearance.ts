@@ -109,7 +109,7 @@ function PalettePicker(props: { prefs: Prefs, write: SettingsView['write'], disa
               React.createElement('span', { className: 'dsh-deepcraft-palette-sample' }, 'Aa'))
           : [React.createElement(SwatchHalf, { key: 'light', swatch: swatch.light }), React.createElement(SwatchHalf, { key: 'dark', swatch: swatch.dark })],
       ),
-      React.createElement('span', { className: 'dsh-deepcraft-picker-tile-name' }, copy(`palette${palette.charAt(0).toUpperCase()}${palette.slice(1)}` as Parameters<typeof copy>[0])),
+      React.createElement('span', { className: 'dsh-deepcraft-picker-tile-name' }, copy(`palette${palette.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('')}` as Parameters<typeof copy>[0])),
     )
   }
   return React.createElement(

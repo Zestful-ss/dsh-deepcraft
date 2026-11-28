@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-29",
+  "group": "fixes",
+  "order": 0,
+  "external": false,
+  "zh": "修复「深度求索中」运行状态行在绿色等非蓝色配色下仍显示宿主蓝色的缺陷：该行文字读取 --dsw-alias-label-deep-diving，而皮肤此前只覆盖了它的微光 companion；现在每套配色都给出自己的状态行文字色。",
+  "en": "Fix the running-status row staying host blue under a green or other non-blue palette: its label reads --dsw-alias-label-deep-diving, which the skin had left to the host while overriding only its shimmer companion; every palette now supplies the label's own colour."
+}

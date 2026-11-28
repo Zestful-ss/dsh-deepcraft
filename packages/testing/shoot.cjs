@@ -61,6 +61,12 @@ const CANVAS = {
   ocean: { light: 'rgb(252, 252, 251)', dark: 'rgb(32, 36, 39)' },
   ember: { light: 'rgb(252, 252, 251)', dark: 'rgb(20, 20, 19)' },
   forest: { light: 'rgb(252, 252, 251)', dark: 'rgb(20, 20, 19)' },
+  solarized: { light: 'rgb(253, 246, 227)', dark: 'rgb(0, 43, 54)' },
+  gruvbox: { light: 'rgb(249, 245, 215)', dark: 'rgb(29, 32, 33)' },
+  catppuccin: { light: 'rgb(239, 241, 245)', dark: 'rgb(30, 30, 46)' },
+  'tokyo-night': { light: 'rgb(225, 226, 231)', dark: 'rgb(22, 22, 30)' },
+  synthwave: { light: 'rgb(254, 246, 255)', dark: 'rgb(12, 12, 12)' },
+  github: { light: 'rgb(246, 248, 250)', dark: 'rgb(1, 4, 9)' },
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
