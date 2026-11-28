@@ -148,18 +148,21 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
    * the mark away and leaves every control to its own layout.
    */
   function markCapsule() {
-    // The host's own model seat and the control it carries: the first element
-    // under the slot, whether the host draws a button there or wraps one.
+    // The host may wrap its trigger in a display:contents seat wrapper; mark
+    // the button that paints, or the seat's own child when it draws one.
     const modelSlot = findModelSlot()
-    const modelBtn = modelSlot === null || !(modelSlot.firstElementChild instanceof HTMLElement) ? null : modelSlot.firstElementChild
+    const modelBtn = modelSlot === null ? null : (modelSlot.querySelector<HTMLElement>('button, [role="button"]')
+      ?? (modelSlot.firstElementChild instanceof HTMLElement ? modelSlot.firstElementChild : null))
     const button = seatNode
     if (button === null || !button.isConnected || modelBtn === null || !modelBtn.isConnected || modelSlot === null) {
       clearCapsule()
       return
     }
-    const rightSlot = button.parentElement
+    // The host may wrap a registered entry in its own display:contents seat
+    // item; find the slot above that wrapper rather than the button's parent.
+    const rightSlot = button.closest(COMPOSER_RIGHT_SLOT_SELECTOR)
     const parent = rightSlot?.parentElement
-    if (rightSlot === null || parent === null || parent === undefined || !rightSlot.matches(COMPOSER_RIGHT_SLOT_SELECTOR) || modelSlot.parentElement !== parent) {
+    if (rightSlot === null || parent === null || parent === undefined || modelSlot.parentElement !== parent) {
       clearCapsule()
       return
     }
@@ -169,7 +172,7 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     }
     for (let i = 0; i < rightSlot.children.length; i++) {
       const child = rightSlot.children[i]
-      if (child !== button && draws(child)) {
+      if (child !== button && !child.contains(button) && draws(child)) {
         clearCapsule()
         return
       }

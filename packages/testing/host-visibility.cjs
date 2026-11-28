@@ -35,7 +35,9 @@ function hostVisibilityScenario({ check }) {
       const foot = await page.locator('[data-dsh-deepcraft-part~="foot-area"]').first().boundingBox()
       notes.footer = {
         account: { box: await account.boundingBox(), foot, label: await account.getAttribute('aria-label') },
-        entries: await page.evaluate((selector) => [...document.querySelectorAll(selector)].map((node) => {
+        // A host plugin can leave an empty slot item behind (Cordis on the web
+        // shell); it has no entry to hide, so it carries no box to check.
+        entries: await page.evaluate((selector) => [...document.querySelectorAll(selector)].filter((node) => node.children.length > 0 || getComputedStyle(node).display !== 'contents').map((node) => {
           const box = node.getBoundingClientRect()
           return {
             label: node.getAttribute('aria-label') ?? (node.textContent || '').trim().slice(0, 40),

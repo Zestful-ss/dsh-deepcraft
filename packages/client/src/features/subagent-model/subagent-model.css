@@ -249,10 +249,9 @@ body[data-dsh-deepcraft] [data-composer-card] [data-dsh-deepcraft-model-capsule-
 }
 
 /* The right half closes the capsule whichever composer variant the host
-   renders: the model button is the last visible item of the marked parent, so
-   its outline is the right, top and bottom edges, and only that half is
-   rounded on the right. */
-body[data-dsh-deepcraft] [data-dsh-deepcraft-model-capsule] [data-slot="conversation.input.model"] > [data-dsh-deepcraft-model-capsule-part='model'] {
+   renders: its model trigger may sit behind a display:contents seat wrapper,
+   so the part is matched as a descendant, not a direct child. */
+body[data-dsh-deepcraft] [data-dsh-deepcraft-model-capsule] [data-slot="conversation.input.model"] [data-dsh-deepcraft-model-capsule-part='model'] {
   --dsh-deepcraft-capsule-side: -1px;
   padding: 0 10px;
   border-radius: 0 7px 7px 0;
