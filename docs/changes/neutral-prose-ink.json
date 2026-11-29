@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-29",
+  "group": "improvements",
+  "order": 0,
+  "external": false,
+  "zh": "新增的六套配色改为中性墨色的正文与思考行：Cindy、Ocean、Ember、Forest 之外，Solarized、Gruvbox、Catppuccin、Tokyo Night、Synthwave、GitHub 的主文字、次要文字、说明文字与文字扫光统一采用黑白透明的墨色阶，画布、表面、强调、链接与代码高亮继续跟随各套配色；亮暗两套各自给值，次要文字在六套浅色画布上的对比度均在 4.6:1 以上。",
+  "en": "The six newer palettes now keep their prose and step labels in neutral ink: Solarized, Gruvbox, Catppuccin, Tokyo Night, Synthwave and GitHub share the black-and-white alpha ladder for primary, secondary, caption and shimmer text, while canvas, surfaces, accent, links and code colours stay with each palette; light and dark carry their own values, and secondary text holds at least 4.6:1 on all six light canvases."
+}
