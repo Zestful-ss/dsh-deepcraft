@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.45.3] - 2026-11-29
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.45.3) | [English](#en-0.45.3)
+
+<h3 id="cn-0.45.3">体验优化</h3>
 
 - 新增的六套配色改为中性墨色的正文与思考行：Cindy、Ocean、Ember、Forest 之外，Solarized、Gruvbox、Catppuccin、Tokyo Night、Synthwave、GitHub 的主文字、次要文字、说明文字与文字扫光统一采用黑白透明的墨色阶，画布、表面、强调、链接与代码高亮继续跟随各套配色；亮暗两套各自给值，次要文字在六套浅色画布上的对比度均在 4.6:1 以上。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.45.3">Improvements</h3>
 
 - The six newer palettes now keep their prose and step labels in neutral ink: Solarized, Gruvbox, Catppuccin, Tokyo Night, Synthwave and GitHub share the black-and-white alpha ladder for primary, secondary, caption and shimmer text, while canvas, surfaces, accent, links and code colours stay with each palette; light and dark carry their own values, and secondary text holds at least 4.6:1 on all six light canvases.
 
