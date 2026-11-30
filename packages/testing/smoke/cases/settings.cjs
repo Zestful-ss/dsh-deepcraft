@@ -18,7 +18,7 @@ module.exports = {
     const expected = {
       general: { rows: ['recentSessions', 'subagentModelPicker', 'subagentModelChoice'], disabled: [] },
       appearance: {
-        rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'mascot', 'chatPet', 'mascotScope', 'materialRadius', 'materialShadow', 'materialMotion', 'materialGlass', 'materialAmbient', 'brandName', 'brandMark', 'brandWordmark', 'brandInk', 'backgroundOpacity', 'wallpaperSource', 'wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite'],
+        rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'mascot', 'chatPet', 'mascotScope', 'materialRadius', 'materialShadow', 'materialMotion', 'materialGlass', 'materialAmbient', 'companions', 'ornaments', 'brandName', 'brandMark', 'brandWordmark', 'brandInk', 'backgroundOpacity', 'wallpaperSource', 'wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'wallpaperFilter', 'wallpaperVignette', 'wallpaperGrain', 'wallpaperDynamicId', 'prismRim', 'smoothCaret', 'heroHorizon'],
         // The shipped source is the bundled set, so every wallpaper child acts.
         disabled: [],
       },
@@ -35,7 +35,7 @@ module.exports = {
     }
     const off = settings.parentsOff || {}
     check('a sub-row greys out while its parent is off: the accent, the pet, its scope and the wallpaper controls',
-      !!off.appearance && JSON.stringify(off.appearance.disabled) === '["brandAccent","chatPet","mascotScope","wallpaperVisibility","wallpaperBuiltinId","wallpaperBlur","wallpaperMotion","wallpaperLite"]',
+      !!off.appearance && JSON.stringify(off.appearance.disabled) === '["brandAccent","chatPet","mascotScope","wallpaperVisibility","wallpaperBuiltinId","wallpaperBlur","wallpaperMotion","wallpaperLite","wallpaperAccent","wallpaperFilter","wallpaperVignette","wallpaperGrain","wallpaperDynamicId"]',
       JSON.stringify(off))
     const link = settings.link || {}
     const mark = settings.mark || {}

@@ -1,0 +1,50 @@
+/* ── The composer's prism rim ───────────────────────────────────────────────
+   The card is the ring's containing block and carries the pointer's angle as a
+   custom property (prism-rim.ts). The ring is one band the card's own corner
+   radius shapes: a conic gradient fills the band, a mask pair cuts its middle
+   out, and a hue rotation walks the spectrum round the edge — one endless CSS
+   animation, which the settle rule reads as the page's own life (D66). */
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-prism-rim-anchor] {
+  position: relative;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-prism-rim {
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  display: block;
+  padding: 1.5px;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: var(--dsh-deepcraft-prism-rim-radius, 18px);
+  background: conic-gradient(
+    from var(--dsh-deepcraft-prism-rim-angle, 0deg),
+    var(--dsw-alias-brand-primary) 0deg,
+    color-mix(in oklab, var(--dsw-alias-brand-primary) 42%, #6ad8ff) 60deg,
+    color-mix(in oklab, var(--dsw-alias-brand-primary) 30%, #b07bff) 132deg,
+    color-mix(in oklab, var(--dsw-alias-brand-primary) 34%, #ffc16b) 206deg,
+    color-mix(in oklab, var(--dsw-alias-brand-primary) 55%, #ff8f6b) 268deg,
+    var(--dsw-alias-brand-primary) 360deg
+  );
+  opacity: calc(0.5 + 0.5 * var(--dsh-deepcraft-prism-rim-lean, 0));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: dsh-deepcraft-prism-rim-walk var(--dsh-deepcraft-duration-island-sleep) linear infinite;
+}
+
+/* Reduced motion keeps the ring at its resting colour. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-prism-rim {
+  animation: none;
+}
+
+@keyframes dsh-deepcraft-prism-rim-walk {
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(360deg); }
+}

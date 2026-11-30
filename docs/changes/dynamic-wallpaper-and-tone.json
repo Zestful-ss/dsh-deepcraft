@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-30",
+  "group": "new",
+  "order": 1,
+  "external": false,
+  "zh": "新增内置动态壁纸：极光漂移、星云流动与光格雨三套画面由样式表绘制，不加载任何文件，与自定义壁纸、内置壁纸并列成为第四种壁纸来源；壁纸另增取色、滤镜、暗角与颗粒四项设置，取到的主色同时供首页光幕与棱镜边框使用。",
+  "en": "A built-in dynamic wallpaper joins the sources: aurora drift, nebula flow and a lumen lattice, painted by the stylesheet with no file behind them, standing beside the custom and bundled choices; the wallpaper also gains accent sampling, a colour filter, a vignette and grain, and the sampled colour feeds both the home page's horizon and the prism rim."
+}

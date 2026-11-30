@@ -83,6 +83,58 @@
     "zh": "停住视频并关掉壁纸模糊。",
     "en": "Stills the video and turns the wallpaper's blur off."
   },
+  "wallpaperDynamic": {
+    "zh": "动态",
+    "en": "Dynamic"
+  },
+  "wallpaperAccentTitle": {
+    "zh": "壁纸取色",
+    "en": "Wallpaper accent"
+  },
+  "wallpaperAccentDesc": {
+    "zh": "从当前壁纸提取主色，用于边缘光与地平线光。",
+    "en": "Pulls a dominant colour from the current wallpaper for the prism rim and the horizon glow."
+  },
+  "wallpaperFilterTitle": {
+    "zh": "壁纸滤镜",
+    "en": "Wallpaper filter"
+  },
+  "wallpaperFilterDesc": {
+    "zh": "烘焙进图片壁纸的色调；视频与动态壁纸不受影响。",
+    "en": "A colour treatment baked into image wallpapers; video and dynamic wallpapers keep their own colours."
+  },
+  "wallpaperFilterNone": {
+    "zh": "无",
+    "en": "None"
+  },
+  "wallpaperFilterWarm": {
+    "zh": "暖",
+    "en": "Warm"
+  },
+  "wallpaperFilterCool": {
+    "zh": "冷",
+    "en": "Cool"
+  },
+  "wallpaperFilterMono": {
+    "zh": "黑白",
+    "en": "Mono"
+  },
+  "wallpaperVignetteTitle": {
+    "zh": "壁纸暗角",
+    "en": "Wallpaper vignette"
+  },
+  "wallpaperVignetteDesc": {
+    "zh": "画面四角向边缘压暗的程度。",
+    "en": "How strongly the picture darkens toward its edges."
+  },
+  "wallpaperGrainTitle": {
+    "zh": "壁纸颗粒",
+    "en": "Wallpaper grain"
+  },
+  "wallpaperGrainDesc": {
+    "zh": "覆盖在壁纸上的胶片颗粒强度。",
+    "en": "How much film grain lies over the wallpaper."
+  },
   "wallpaperPercent": {
     "zh": "{value}%",
     "en": "{value}%"

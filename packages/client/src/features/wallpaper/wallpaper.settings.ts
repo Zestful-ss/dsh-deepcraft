@@ -1,5 +1,24 @@
 import * as React from 'react'
-import { BACKGROUND_OPACITY_MAX, BACKGROUND_OPACITY_MIN, BACKGROUND_OPACITY_STEP, WALLPAPER_BLUR_MAX, WALLPAPER_BLUR_MIN, WALLPAPER_BLUR_STEP, WALLPAPER_BUILTIN, WALLPAPER_CUSTOM, WALLPAPER_VISIBILITY_MAX, WALLPAPER_VISIBILITY_MIN, WALLPAPER_VISIBILITY_STEP } from '@dsh-deepcraft/contracts/prefs'
+import {
+  BACKGROUND_OPACITY_MAX,
+  BACKGROUND_OPACITY_MIN,
+  BACKGROUND_OPACITY_STEP,
+  WALLPAPER_BLUR_MAX,
+  WALLPAPER_BLUR_MIN,
+  WALLPAPER_BLUR_STEP,
+  WALLPAPER_BUILTIN,
+  WALLPAPER_CUSTOM,
+  WALLPAPER_DYNAMIC,
+  WALLPAPER_GRAIN_MAX,
+  WALLPAPER_GRAIN_MIN,
+  WALLPAPER_GRAIN_STEP,
+  WALLPAPER_VIGNETTE_MAX,
+  WALLPAPER_VIGNETTE_MIN,
+  WALLPAPER_VIGNETTE_STEP,
+  WALLPAPER_VISIBILITY_MAX,
+  WALLPAPER_VISIBILITY_MIN,
+  WALLPAPER_VISIBILITY_STEP,
+} from '@dsh-deepcraft/contracts/prefs'
 import { BACKGROUND_OPACITY_ATTR, BACKGROUND_OPACITY_VAR } from '../../constants'
 import { WALLPAPER_MAX_BYTES, WALLPAPER_TYPES } from '@dsh-deepcraft/contracts/wallpaper'
 import { WALLPAPERS } from 'virtual:dsh-deepcraft/generated'
@@ -10,9 +29,9 @@ import type { SettingsRowView } from '../../core/feature'
 
 /**
  * The Appearance tab's wallpaper controls (D72): the file picker under the
- * source row, and the two amount sliders. The values are previewed on the
- * document while the handle moves and written when it lands, so the page in
- * front shows the veil and the blur as the reader judges them.
+ * source row, and the amount sliders that follow it. The values are previewed
+ * on the document while the handle moves and written when it lands, so the
+ * page in front shows the veil, the blur and the tone as the reader judges them.
  */
 
 /** One line of this feature's own interface copy. */
@@ -67,6 +86,7 @@ function WallpaperSourceControl(props: SettingsRowView) {
   }
   const custom = props.prefs.wallpaperSource === WALLPAPER_CUSTOM
   const builtin = props.prefs.wallpaperSource === WALLPAPER_BUILTIN
+  const dynamic = props.prefs.wallpaperSource === WALLPAPER_DYNAMIC
   return React.createElement(
     'div',
     { className: 'dsh-deepcraft-settings-wallpaper' },
@@ -75,14 +95,16 @@ function WallpaperSourceControl(props: SettingsRowView) {
       { className: 'dsh-deepcraft-settings-wallpaper-top' },
       React.createElement(
         'div',
-        { className: 'dsh-deepcraft-settings-wallpaper-preview', 'data-empty': file === null && !builtin ? '' : undefined },
-        file === null
-          ? builtin
-            ? React.createElement('img', { src: WALLPAPERS[props.prefs.wallpaperBuiltinId]?.url, alt: '' })
-            : null
-          : file.state.video
-            ? React.createElement('video', { src: file.url, muted: true, playsInline: true, autoPlay: true, loop: true })
-            : React.createElement('img', { src: file.url, alt: '' }),
+        { className: 'dsh-deepcraft-settings-wallpaper-preview', 'data-empty': file === null && !builtin && !dynamic ? '' : undefined },
+        dynamic
+          ? React.createElement('div', { className: 'dsh-deepcraft-settings-wallpaper-dynamic-preview' })
+          : file === null
+            ? builtin
+              ? React.createElement('img', { src: WALLPAPERS[props.prefs.wallpaperBuiltinId]?.url, alt: '' })
+              : null
+            : file.state.video
+              ? React.createElement('video', { src: file.url, muted: true, playsInline: true, autoPlay: true, loop: true })
+              : React.createElement('img', { src: file.url, alt: '' }),
       ),
       React.createElement(
         'div',
@@ -118,9 +140,9 @@ function WallpaperSourceControl(props: SettingsRowView) {
           type: 'button',
           className: 'dsh-deepcraft-segment',
           disabled: props.disabled,
-          'data-active': custom || builtin ? undefined : '',
-          'aria-pressed': custom || builtin ? 'false' : 'true',
-          onClick: () => { if (custom || builtin) props.write({ wallpaperSource: 'off' }) },
+          'data-active': custom || builtin || dynamic ? undefined : '',
+          'aria-pressed': custom || builtin || dynamic ? 'false' : 'true',
+          onClick: () => { if (custom || builtin || dynamic) props.write({ wallpaperSource: 'off' }) },
         }, copy('wallpaperOff')),
         React.createElement('button', {
           type: 'button',
@@ -138,8 +160,16 @@ function WallpaperSourceControl(props: SettingsRowView) {
           'aria-pressed': builtin ? 'true' : 'false',
           onClick: () => { if (!builtin) props.write({ wallpaperSource: WALLPAPER_BUILTIN }) },
         }, copy('wallpaperBuiltin')),
+        React.createElement('button', {
+          type: 'button',
+          className: 'dsh-deepcraft-segment',
+          disabled: props.disabled,
+          'data-active': dynamic ? '' : undefined,
+          'aria-pressed': dynamic ? 'true' : 'false',
+          onClick: () => { if (!dynamic) props.write({ wallpaperSource: WALLPAPER_DYNAMIC }) },
+        }, copy('wallpaperDynamic')),
       ),
-      custom || builtin ? null : React.createElement('span', { className: 'dsh-deepcraft-settings-wallpaper-off' }, copy('wallpaperFileDesc')),
+      custom || builtin || dynamic ? null : React.createElement('span', { className: 'dsh-deepcraft-settings-wallpaper-off' }, copy('wallpaperFileDesc')),
     ),
     error === null ? null : React.createElement('div', { className: 'dsh-deepcraft-settings-wallpaper-error', role: 'alert' }, error),
   )
@@ -153,7 +183,7 @@ function WallpaperSourceControl(props: SettingsRowView) {
  * (or on a keyboard step, which fires `change` already).
  */
 function AmountControl(props: SettingsRowView & {
-  pref: 'wallpaperVisibility' | 'wallpaperBlur' | 'backgroundOpacity'
+  pref: 'wallpaperVisibility' | 'wallpaperBlur' | 'wallpaperVignette' | 'wallpaperGrain' | 'backgroundOpacity'
   min: number
   max: number
   step: number
@@ -278,6 +308,26 @@ export const controls = {
     property: '--dsh-deepcraft-wallpaper-blur',
     unit: 'px',
     format: value => copy('wallpaperPixels', { value }),
+  }),
+  wallpaperVignette: (props: SettingsRowView) => React.createElement(AmountControl, {
+    ...props,
+    pref: 'wallpaperVignette',
+    min: WALLPAPER_VIGNETTE_MIN,
+    max: WALLPAPER_VIGNETTE_MAX,
+    step: WALLPAPER_VIGNETTE_STEP,
+    property: '--dsh-deepcraft-wallpaper-vignette',
+    unit: '',
+    format: value => copy('wallpaperPercent', { value: Math.round(value * 100) }),
+  }),
+  wallpaperGrain: (props: SettingsRowView) => React.createElement(AmountControl, {
+    ...props,
+    pref: 'wallpaperGrain',
+    min: WALLPAPER_GRAIN_MIN,
+    max: WALLPAPER_GRAIN_MAX,
+    step: WALLPAPER_GRAIN_STEP,
+    property: '--dsh-deepcraft-wallpaper-grain',
+    unit: '',
+    format: value => copy('wallpaperPercent', { value: Math.round(value * 100) }),
   }),
   /**
    * The surface opacity dial: the percentage is the stored preference, while

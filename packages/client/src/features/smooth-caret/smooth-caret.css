@@ -1,0 +1,29 @@
+/* ── The composer's smooth caret ────────────────────────────────────────────
+   A two-pixel bar over the text insertion point. The bar is fixed to the
+   viewport and moved by transform; its colour is the theme's accent, and the
+   glow is a shadow of the same accent. Reduced motion removes the glide. */
+
+body[data-dsh-deepcraft] .dsh-deepcraft-smooth-caret {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 1.4em;
+  border-radius: 1px;
+  background: var(--dsw-alias-brand-primary, #d97757);
+  box-shadow:
+    0 0 6px color-mix(in srgb, var(--dsw-alias-brand-primary, #d97757) 65%, transparent),
+    0 0 14px color-mix(in srgb, var(--dsw-alias-brand-primary, #d97757) 30%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  z-index: var(--dsh-deepcraft-layer-float);
+  will-change: transform, opacity;
+  transition:
+    transform var(--dsh-deepcraft-duration-feedback) var(--dsh-deepcraft-ease-standard),
+    height var(--dsh-deepcraft-duration-feedback) var(--dsh-deepcraft-ease-standard),
+    opacity var(--dsh-deepcraft-duration-feedback) var(--dsh-deepcraft-ease-standard);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-smooth-caret {
+  transition: none;
+}

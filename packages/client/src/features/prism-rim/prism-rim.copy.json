@@ -1,0 +1,4 @@
+{
+  "prismRimTitle": { "zh": "棱镜边框", "en": "Prism rim" },
+  "prismRimDesc": { "zh": "在输入框边缘描一圈随指针转动的虹彩棱镜光，颜色与主题强调色相混；指针离开后缓慢漂移。", "en": "An iridescent prism ring around the composer card that turns toward the pointer, mixes the theme accent, and drifts slowly while the pointer is away." }
+}

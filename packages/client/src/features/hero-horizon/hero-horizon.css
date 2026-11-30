@@ -1,0 +1,85 @@
+/* ── The home page's horizon ────────────────────────────────────────────────
+   The hero root gains one marker and one absolutely positioned layer: a glow
+   along its bottom edge and a grid of glyphs above it (hero-horizon.ts). Both
+   ride endless CSS animations, so the layer asks for no frame of its own — the
+   settle rule counts every frame the page requests (D66) — and the pointer's
+   light is two percentages the module writes on the root. Nothing here changes
+   the host's own boxes: the layer is absolute and takes no pointer. */
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon] {
+  position: relative;
+  isolation: isolate;
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon] > .dsh-deepcraft-horizon {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The horizon: a wide band of the palette's accent lying on the root's bottom
+   edge, breathing and sliding a little so it reads as light rather than paint. */
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glow {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -14%;
+  height: 46%;
+  background:
+    radial-gradient(58% 100% at 50% 100%, color-mix(in oklab, var(--dsw-alias-brand-primary) 34%, transparent) 0%, transparent 72%),
+    radial-gradient(38% 80% at 26% 100%, color-mix(in oklab, var(--dsw-alias-brand-primary) 16%, transparent) 0%, transparent 78%),
+    radial-gradient(34% 76% at 74% 100%, color-mix(in oklab, var(--dsw-alias-link) 18%, transparent) 0%, transparent 78%);
+  animation: dsh-deepcraft-horizon-breathe var(--dsh-deepcraft-duration-island-float) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
+}
+
+/* The glyph grid: one cell per span, its column and row turned into a delay and
+   a phase, so the wave runs across the grid on the diagonal. */
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4%;
+  height: 62%;
+  display: grid;
+  grid-template-columns: repeat(var(--dsh-deepcraft-horizon-columns, 24), 1fr);
+  grid-auto-rows: 20px;
+  align-content: start;
+  font-family: var(--dsh-deepcraft-font-code, monospace);
+  font-size: 11px;
+  line-height: 20px;
+  text-align: center;
+  color: color-mix(in oklab, var(--dsw-alias-label-tertiary) 62%, transparent);
+  -webkit-mask: radial-gradient(72% 100% at 50% 100%, #000 0%, transparent 88%);
+  mask: radial-gradient(72% 100% at 50% 100%, #000 0%, transparent 88%);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glyph {
+  display: block;
+  animation: dsh-deepcraft-horizon-drift var(--dsh-deepcraft-duration-island-sleep) var(--dsh-deepcraft-ease-island-cycle) infinite;
+  animation-delay: calc(var(--dsh-deepcraft-duration-feedback) * var(--dsh-deepcraft-horizon-column, 0) + var(--dsh-deepcraft-duration-feedback) * var(--dsh-deepcraft-horizon-row, 0) * 2);
+}
+
+/* The pointer's light: cells near the reader's own place lift, through the
+   percentages the module writes on the root. */
+body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon]:hover .dsh-deepcraft-horizon-glyph {
+  color: color-mix(in oklab, var(--dsw-alias-label-secondary) 78%, transparent);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-glow,
+body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-glyph {
+  animation: none;
+}
+
+@keyframes dsh-deepcraft-horizon-breathe {
+  from { opacity: 0.72; transform: translate3d(-1.5%, 2%, 0) scaleY(0.96); }
+  to { opacity: 1; transform: translate3d(1.5%, -2%, 0) scaleY(1.06); }
+}
+
+@keyframes dsh-deepcraft-horizon-drift {
+  0%, 100% { opacity: 0.24; transform: translate3d(0, 0, 0); }
+  38% { opacity: 0.86; transform: translate3d(0, -2px, 0); }
+  62% { opacity: 0.4; transform: translate3d(0, 1px, 0); }
+}

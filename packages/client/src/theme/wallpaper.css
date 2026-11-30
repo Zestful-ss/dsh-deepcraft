@@ -12,7 +12,7 @@
    the canvas colour against the plugin's clearing, so host dialogs and cards
    stay opaque. "Follow the host" lays no mask (D80). Theme layering from the
    host would let the shell stand aside by layer. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) {
   background-color: transparent;
 }
 
@@ -36,11 +36,11 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
 /* Each of these paints the canvas over the whole window or a whole column:
    the frame holding the sidebar, the center and right columns, the scroll
    holder, the sidebar's own root, and the docked panels inside the rightbar. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) :is([data-dsh-deepcraft-part~="layout-frame"][data-dsh-deepcraft-holds~="sidebar-column"], [data-dsh-deepcraft-part~="center-column"], [data-dsh-deepcraft-part~="rightbar-column"], [data-dsh-deepcraft-holds~="conversation-scroll"], [data-dsh-deepcraft-part~="sidebar-root"], [data-dsh-deepcraft-part~="rightbar-column"] :is([data-dsh-deepcraft-part~="panel-guide"], [data-dsh-deepcraft-part~="panel"])) {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) :is([data-dsh-deepcraft-part~="layout-frame"][data-dsh-deepcraft-holds~="sidebar-column"], [data-dsh-deepcraft-part~="center-column"], [data-dsh-deepcraft-part~="rightbar-column"], [data-dsh-deepcraft-holds~="conversation-scroll"], [data-dsh-deepcraft-part~="sidebar-root"], [data-dsh-deepcraft-part~="rightbar-column"] :is([data-dsh-deepcraft-part~="panel-guide"], [data-dsh-deepcraft-part~="panel"])) {
   background: transparent;
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) :is([data-pane="sidebar"], [data-dsh-deepcraft-part~="sidebar-column"]) {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) :is([data-pane="sidebar"], [data-dsh-deepcraft-part~="sidebar-column"]) {
   --dsw-specific-sidebar-fill: transparent;
   background: transparent;
 }
@@ -51,15 +51,15 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    card's own width, from under the card's top edge to the window's bottom, so
    the dock row and the figures under the card sit on the card's ground. The
    seat is sticky, so the tray goes with it. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-seat] {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-seat] {
   background: transparent;
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-seat]::before {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-seat]::before {
   display: none;
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-seat]::after {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-seat]::after {
   content: "";
   position: absolute;
   top: 16px;
@@ -75,7 +75,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    the card leaves its seat's top alone, and the tray's z-order race can put
    the wallpaper layer over it regardless: the pills' row paints its own
    canvas strip, the same ground the card stands on. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-dock] {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-dock] {
   background: var(--dsh-deepcraft-canvas);
 }
 
@@ -92,7 +92,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    fills keep most of the canvas colour — 70% of it — so the ink on them
    stays readable over any picture, and a lighter blur just settles what
    still shows through instead of frosting the pane. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) {
   --dsw-alias-bg-layer-1: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
   --dsw-alias-bg-layer-2: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
   --dsw-alias-button-elevated-fill: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
@@ -119,16 +119,16 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    of its sticky bar: an opaque slab over the picture. The bar that holds the
    header parts takes the glass fill and the blur, matching the other raised
    surfaces. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) [data-dsh-deepcraft-holds~="plugin-head-bar"]::before {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) [data-dsh-deepcraft-holds~="plugin-head-bar"]::before {
   background: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) [data-dsh-deepcraft-holds~="plugin-head-bar"] {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) [data-dsh-deepcraft-holds~="plugin-head-bar"] {
   -webkit-backdrop-filter: blur(12px) saturate(1.4);
   backdrop-filter: blur(12px) saturate(1.4);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) :is([data-composer-card], [data-dsh-deepcraft-part~="rightbar-column"] :is([data-dsh-deepcraft-part~="panel"], [data-sidebar-right-guide-entry]), .dsh-deepcraft-popover-card, [role="menu"], [role="dialog"]) {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) :is([data-composer-card], [data-dsh-deepcraft-part~="rightbar-column"] :is([data-dsh-deepcraft-part~="panel"], [data-sidebar-right-guide-entry]), .dsh-deepcraft-popover-card, [role="menu"], [role="dialog"]) {
   -webkit-backdrop-filter: blur(12px) saturate(1.4);
   backdrop-filter: blur(12px) saturate(1.4);
 }
@@ -138,7 +138,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    container keeps none. A pane of its own here would put the picture behind
    two layers of glass and leave the column reading darker than the column
    beside it. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) [data-dsh-deepcraft-part~="rightbar-column"] :is([data-dsh-deepcraft-part~="panel"], [data-dsh-deepcraft-part~="panel-guide"]) {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) [data-dsh-deepcraft-part~="rightbar-column"] :is([data-dsh-deepcraft-part~="panel"], [data-dsh-deepcraft-part~="panel-guide"]) {
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -148,7 +148,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    already yields to the transparent column above, and its blur pseudo would
    still read as a milky sheet over the picture. Under a wallpaper the column
    shows the picture the way the conversation column does. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) [data-dsh-deepcraft-part~="sidebar-column"]::before {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) [data-dsh-deepcraft-part~="sidebar-column"]::before {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -158,7 +158,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    column, which flattens the picture behind the guide cards. The pane keeps
    its border and its layout and gives up the fill; a floating pane is not
    this element and keeps its own card. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) [data-dsh-deepcraft-part~="rightbar-column"] [data-dockkit-pane] {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) [data-dsh-deepcraft-part~="rightbar-column"] [data-dockkit-pane] {
   background: transparent;
 }
 
@@ -168,11 +168,11 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    a wallpaper that strip reads as a beige rectangle under the card. The stats
    dock under the card gives up its strip too; the pills read on the picture
    the way the transcript does. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-seat]::after {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-seat]::after {
   display: none;
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-dock] {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-dock] {
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

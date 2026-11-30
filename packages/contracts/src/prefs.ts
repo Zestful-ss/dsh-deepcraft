@@ -36,6 +36,10 @@ export const MOTION_MODES = [MOTION_SYSTEM, MOTION_REDUCED, MOTION_FULL] as cons
  * from Tern's theme collection, paired by appearance.
  */
 export const PALETTE_CINDY = 'cindy'
+export const PALETTE_OBSIDIAN = 'obsidian'
+export const PALETTE_WARM_CARBON = 'warm-carbon'
+export const PALETTE_NORD = 'nord'
+export const PALETTE_ROSE_PINE = 'rose-pine'
 export const PALETTE_OCEAN = 'ocean'
 export const PALETTE_EMBER = 'ember'
 export const PALETTE_FOREST = 'forest'
@@ -47,7 +51,7 @@ export const PALETTE_SYNTHWAVE = 'synthwave'
 export const PALETTE_GITHUB = 'github'
 export const PALETTE_HOST = 'host'
 /** The skin's own palettes, in the settings page's order; `PALETTE_HOST` follows them. */
-export const SKIN_PALETTES = [PALETTE_CINDY, PALETTE_OCEAN, PALETTE_EMBER, PALETTE_FOREST, PALETTE_SOLARIZED, PALETTE_GRUVBOX, PALETTE_CATPPUCCIN, PALETTE_TOKYO_NIGHT, PALETTE_SYNTHWAVE, PALETTE_GITHUB] as const
+export const SKIN_PALETTES = [PALETTE_CINDY, PALETTE_OBSIDIAN, PALETTE_WARM_CARBON, PALETTE_NORD, PALETTE_ROSE_PINE, PALETTE_OCEAN, PALETTE_EMBER, PALETTE_FOREST, PALETTE_SOLARIZED, PALETTE_GRUVBOX, PALETTE_CATPPUCCIN, PALETTE_TOKYO_NIGHT, PALETTE_SYNTHWAVE, PALETTE_GITHUB] as const
 export const PALETTES = [...SKIN_PALETTES, PALETTE_HOST] as const
 
 /**
@@ -112,7 +116,15 @@ export const PET_ID_MAX = 63
 export const WALLPAPER_OFF = 'off'
 export const WALLPAPER_CUSTOM = 'custom'
 export const WALLPAPER_BUILTIN = 'builtin'
-export const WALLPAPER_SOURCES = [WALLPAPER_OFF, WALLPAPER_CUSTOM, WALLPAPER_BUILTIN] as const
+/** A canvas theme the skin paints itself; no file and no video decoder stand behind it. */
+export const WALLPAPER_DYNAMIC = 'dynamic'
+export const WALLPAPER_SOURCES = [WALLPAPER_OFF, WALLPAPER_CUSTOM, WALLPAPER_BUILTIN, WALLPAPER_DYNAMIC] as const
+
+/** The canvas wallpapers the dynamic source offers, in the picker's order. */
+export const DYNAMIC_WALLPAPER_AURORA = 'aurora-drift'
+export const DYNAMIC_WALLPAPER_NEBULA = 'nebula-flow'
+export const DYNAMIC_WALLPAPER_LATTICE = 'lumen-lattice'
+export const DYNAMIC_WALLPAPERS = [DYNAMIC_WALLPAPER_AURORA, DYNAMIC_WALLPAPER_NEBULA, DYNAMIC_WALLPAPER_LATTICE] as const
 
 /**
  * How a wallpaper plays while it is a video: `static` holds its first frame,
@@ -130,6 +142,22 @@ export const WALLPAPER_VISIBILITY_STEP = 0.05
 export const WALLPAPER_BLUR_MIN = 0
 export const WALLPAPER_BLUR_MAX = 20
 export const WALLPAPER_BLUR_STEP = 1
+
+/** The colour treatment baked into the wallpaper's bitmap copy. */
+export const WALLPAPER_FILTER_NONE = 'none'
+export const WALLPAPER_FILTER_WARM = 'warm'
+export const WALLPAPER_FILTER_COOL = 'cool'
+export const WALLPAPER_FILTER_MONO = 'mono'
+export const WALLPAPER_FILTERS = [WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO] as const
+
+/** The darkening at the edges of the wallpaper, as an amount from 0 to 1. */
+export const WALLPAPER_VIGNETTE_MIN = 0
+export const WALLPAPER_VIGNETTE_MAX = 1
+export const WALLPAPER_VIGNETTE_STEP = 0.05
+/** The grain over the wallpaper, as an amount from 0 to 1. */
+export const WALLPAPER_GRAIN_MIN = 0
+export const WALLPAPER_GRAIN_MAX = 1
+export const WALLPAPER_GRAIN_STEP = 0.02
 
 /**
  * The shell's surface opacity toward what stands behind the window, as a
@@ -186,6 +214,16 @@ export const PREFS = {
   subagentModelChoice: { type: 'boolean', default: false },
   /** The composer's own entry for the routes one session delegates on. */
   subagentModelPicker: { type: 'boolean', default: true },
+  /** The composer's prism rim: a pointer-following iridescent edge over the card. */
+  prismRim: { type: 'boolean', default: true },
+  /** The composer's caret glow: a smooth trailing bar at the text insertion point. */
+  smoothCaret: { type: 'boolean', default: true },
+  /** The home page's horizon glow and ASCII rain behind the hero. */
+  heroHorizon: { type: 'boolean', default: true },
+  /** A second island pet beside the chat pet, and the corner ornaments it lives among. */
+  companions: { type: 'boolean', default: true },
+  /** The corner pixel ornaments: cactus, lamp and the hourglass focus timer. */
+  ornaments: { type: 'boolean', default: true },
   palette: { type: 'choice', values: PALETTES, default: PALETTE_CINDY },
   fontUi: { type: 'choice', values: FONT_UI_VALUES, default: FONT_UI_HARMONY },
   fontProse: { type: 'choice', values: FONT_PROSE_VALUES, default: FONT_FOLLOW },
@@ -215,6 +253,16 @@ export const PREFS = {
   wallpaperSource: { type: 'choice', values: WALLPAPER_SOURCES, default: WALLPAPER_BUILTIN },
   /** The bundled wallpaper's id while the source is `builtin`; a text field so the build can hold the set to the files it ships. */
   wallpaperBuiltinId: { type: 'text', default: 'cindy-whisper', max: 40 },
+  /** The canvas theme the `dynamic` source paints. */
+  wallpaperDynamicId: { type: 'choice', values: DYNAMIC_WALLPAPERS, default: DYNAMIC_WALLPAPER_AURORA },
+  /** Whether the wallpaper's dominant colour feeds the prism rim and the horizon glow. */
+  wallpaperAccent: { type: 'boolean', default: true },
+  /** The colour treatment baked into an image wallpaper. */
+  wallpaperFilter: { type: 'choice', values: WALLPAPER_FILTERS, default: WALLPAPER_FILTER_NONE },
+  /** How strongly the wallpaper darkens toward its edges. */
+  wallpaperVignette: { type: 'number', default: 0.35, min: WALLPAPER_VIGNETTE_MIN, max: WALLPAPER_VIGNETTE_MAX, step: WALLPAPER_VIGNETTE_STEP },
+  /** How much grain the wallpaper carries. */
+  wallpaperGrain: { type: 'number', default: 0.18, min: WALLPAPER_GRAIN_MIN, max: WALLPAPER_GRAIN_MAX, step: WALLPAPER_GRAIN_STEP },
   /** How much of it shows through the canvas veil; the value reaches the sheet as `--dsh-deepcraft-wallpaper-visibility`. */
   wallpaperVisibility: { type: 'number', default: 0.4, min: WALLPAPER_VISIBILITY_MIN, max: WALLPAPER_VISIBILITY_MAX, step: WALLPAPER_VISIBILITY_STEP },
   /** The blur over it, in CSS pixels; the value reaches the sheet as `--dsh-deepcraft-wallpaper-blur`. */
@@ -247,6 +295,10 @@ export type PrefKey = keyof typeof PREFS
  */
 export const LIVE_PREFS = [
   'mascot',
+  'companions',
+  'prismRim',
+  'smoothCaret',
+  'heroHorizon',
   'subagentModelPicker',
   'wallpaperSource',
   'recentSessions',

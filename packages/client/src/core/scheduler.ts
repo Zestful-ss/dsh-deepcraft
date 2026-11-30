@@ -11,13 +11,17 @@ import type { HostContext } from '@dsh-deepcraft/engine/host'
  */
 export interface Handles {
   brand: FeatureHandle
+  heroHorizon: FeatureHandle
   mascot: FeatureHandle
   subagentModel: FeatureHandle
   workspacePins: FeatureHandle
   recent: FeatureHandle
   settingsNav: FeatureHandle
   dsBotReturn: FeatureHandle
+  prismRim: FeatureHandle
+  smoothCaret: FeatureHandle
   wallpaper: FeatureHandle
+  dynamicWallpaper: FeatureHandle
 }
 
 export type HandleName = keyof Handles

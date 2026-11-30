@@ -103,8 +103,11 @@ function sheet(key: string): MascotSheet {
  * @param ui - shared handle table.
  * @param petId - the island character's id; the build refuses a sprite without
  *     a file and a face without a config, so a lookup miss throws.
+ * @param options - `variant` names the place a stylesheet gives a second
+ *     character beside the reader's pet; `silent` keeps that second character
+ *     from sounding the pet sounds a second time.
  */
-export function createIslandMascot(ctx: HostContext, ui: FeatureUi<typeof manifest>, petId: IslandPetId) {
+export function createIslandMascot(ctx: HostContext, ui: FeatureUi<typeof manifest>, petId: IslandPetId, options?: { variant?: string, silent?: boolean }) {
   const url = PET_SPRITES[petId]
   const face = FACES[petId]
   if (url === undefined || face === undefined) throw new Error(`dsh-deepcraft-island: "${petId}" carries no sprite or face`)
@@ -115,6 +118,8 @@ export function createIslandMascot(ctx: HostContext, ui: FeatureUi<typeof manife
     sheets,
     scale: SPRITE_EDGE / SPRITE_PX,
     petId,
+    variant: options?.variant,
+    silent: options?.silent,
     extras: ['waving', 'jumping'],
     decorate(sprite, strip) {
       // A skin may stand inside its stage smaller than the frame (boli), and a

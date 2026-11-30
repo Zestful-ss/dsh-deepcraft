@@ -1,0 +1,192 @@
+/* ── The canvas wallpapers ──────────────────────────────────────────────────
+   One fixed layer at the bottom of the body holding four gradient bands
+   (dynamic-wallpaper.ts). The theme the layer carries picks the colours, the
+   shapes and the pace; every band rides an endless CSS animation, so the layer
+   asks for no frame of its own (D66). Reduced motion, low power and a hidden
+   page stand the animations down through the gates at the end. */
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-wallpaper] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The body must be a stacking context for a fixed child at -1 to stay above the
+   document canvas rather than under it; the layer marks the body while it
+   stands (dynamic-wallpaper.ts). */
+body[data-dsh-deepcraft][data-dsh-deepcraft-dynamic-wallpaper] {
+  isolation: isolate;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-dynamic-band {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(46px);
+  will-change: transform;
+}
+
+/* ── Aurora drift: three long bands sliding across the page ───────────────── */
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="aurora-drift"] .dsh-deepcraft-dynamic-band-a {
+  left: -22%;
+  top: 12%;
+  width: 96%;
+  height: 46%;
+  background: linear-gradient(104deg, transparent 0%, color-mix(in oklab, var(--dsw-alias-brand-primary) 46%, transparent) 42%, transparent 88%);
+  animation: dsh-deepcraft-dynamic-aurora-a var(--dsh-deepcraft-duration-island-sleep) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="aurora-drift"] .dsh-deepcraft-dynamic-band-b {
+  left: 8%;
+  top: 34%;
+  width: 84%;
+  height: 40%;
+  background: linear-gradient(84deg, transparent 0%, color-mix(in oklab, var(--dsh-deepcraft-link) 34%, transparent) 52%, transparent 92%);
+  animation: dsh-deepcraft-dynamic-aurora-b var(--dsh-deepcraft-duration-island-float) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="aurora-drift"] .dsh-deepcraft-dynamic-band-c {
+  left: 26%;
+  top: 58%;
+  width: 78%;
+  height: 34%;
+  background: linear-gradient(96deg, transparent 0%, color-mix(in oklab, var(--dsw-alias-state-business-primary) 28%, transparent) 48%, transparent 90%);
+  animation: dsh-deepcraft-dynamic-aurora-c var(--dsh-deepcraft-duration-island-focus) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="aurora-drift"] .dsh-deepcraft-dynamic-band-d {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  border-radius: 0;
+  background: linear-gradient(to top, color-mix(in oklab, var(--dsh-deepcraft-canvas) 88%, transparent), transparent 100%);
+  animation: none;
+}
+
+/* ── Nebula flow: soft clouds breathing over one another ──────────────────── */
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="nebula-flow"] .dsh-deepcraft-dynamic-band-a {
+  left: 4%;
+  top: 6%;
+  width: 62%;
+  height: 62%;
+  background: radial-gradient(circle at 42% 44%, color-mix(in oklab, var(--dsw-alias-brand-primary) 42%, transparent) 0%, transparent 68%);
+  animation: dsh-deepcraft-dynamic-nebula-a var(--dsh-deepcraft-duration-island-sleep) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="nebula-flow"] .dsh-deepcraft-dynamic-band-b {
+  right: 2%;
+  top: 22%;
+  width: 58%;
+  height: 56%;
+  background: radial-gradient(circle at 56% 50%, color-mix(in oklab, var(--dsh-deepcraft-link) 38%, transparent) 0%, transparent 70%);
+  animation: dsh-deepcraft-dynamic-nebula-b var(--dsh-deepcraft-duration-island-float) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="nebula-flow"] .dsh-deepcraft-dynamic-band-c {
+  left: 24%;
+  bottom: 2%;
+  width: 66%;
+  height: 52%;
+  background: radial-gradient(circle at 50% 52%, color-mix(in oklab, var(--dsw-alias-state-business-primary) 30%, transparent) 0%, transparent 72%);
+  animation: dsh-deepcraft-dynamic-nebula-c var(--dsh-deepcraft-duration-island-focus) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="nebula-flow"] .dsh-deepcraft-dynamic-band-d {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  border-radius: 0;
+  background: linear-gradient(to top, color-mix(in oklab, var(--dsh-deepcraft-canvas) 86%, transparent), transparent 100%);
+  animation: none;
+}
+
+/* ── Lumen lattice: falling columns of light ──────────────────────────────── */
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="lumen-lattice"] .dsh-deepcraft-dynamic-band {
+  top: -40%;
+  width: 22%;
+  height: 160%;
+  border-radius: 0;
+  filter: blur(30px);
+  background: linear-gradient(to bottom, transparent 0%, color-mix(in oklab, var(--dsw-alias-brand-primary) 34%, transparent) 46%, transparent 100%);
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="lumen-lattice"] .dsh-deepcraft-dynamic-band-a {
+  left: 4%;
+  animation: dsh-deepcraft-dynamic-lattice-a var(--dsh-deepcraft-duration-island-sleep) linear infinite;
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="lumen-lattice"] .dsh-deepcraft-dynamic-band-b {
+  left: 30%;
+  animation: dsh-deepcraft-dynamic-lattice-b var(--dsh-deepcraft-duration-island-float) linear infinite;
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="lumen-lattice"] .dsh-deepcraft-dynamic-band-c {
+  left: 58%;
+  animation: dsh-deepcraft-dynamic-lattice-c var(--dsh-deepcraft-duration-island-focus) linear infinite;
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-dynamic-theme="lumen-lattice"] .dsh-deepcraft-dynamic-band-d {
+  left: 80%;
+  background: linear-gradient(to bottom, transparent 0%, color-mix(in oklab, var(--dsh-deepcraft-link) 30%, transparent) 52%, transparent 100%);
+  animation: dsh-deepcraft-dynamic-lattice-d var(--dsh-deepcraft-duration-island-hop) linear infinite;
+}
+
+/* ── The gates: a still frame under reduced motion or low power ───────────── */
+body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-dynamic-band,
+body[data-dsh-deepcraft][data-dsh-deepcraft-wallpaper-lite="1"] .dsh-deepcraft-dynamic-band {
+  animation: none;
+}
+
+@keyframes dsh-deepcraft-dynamic-aurora-a {
+  from { transform: translate3d(-6%, 2%, 0) rotate(-6deg) scaleY(0.94); opacity: 0.68; }
+  to { transform: translate3d(8%, -4%, 0) rotate(5deg) scaleY(1.12); opacity: 1; }
+}
+
+@keyframes dsh-deepcraft-dynamic-aurora-b {
+  from { transform: translate3d(6%, 3%, 0) rotate(4deg) scaleY(1.06); opacity: 0.54; }
+  to { transform: translate3d(-8%, -3%, 0) rotate(-5deg) scaleY(0.92); opacity: 0.92; }
+}
+
+@keyframes dsh-deepcraft-dynamic-aurora-c {
+  from { transform: translate3d(-4%, 0, 0) scaleY(0.96); opacity: 0.42; }
+  to { transform: translate3d(6%, -6%, 0) scaleY(1.1); opacity: 0.82; }
+}
+
+@keyframes dsh-deepcraft-dynamic-nebula-a {
+  from { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.58; }
+  to { transform: translate3d(6%, 4%, 0) scale(1.14); opacity: 1; }
+}
+
+@keyframes dsh-deepcraft-dynamic-nebula-b {
+  from { transform: translate3d(4%, -2%, 0) scale(1.08); opacity: 0.86; }
+  to { transform: translate3d(-6%, 5%, 0) scale(0.9); opacity: 0.48; }
+}
+
+@keyframes dsh-deepcraft-dynamic-nebula-c {
+  from { transform: translate3d(-3%, 3%, 0) scale(1.02); opacity: 0.5; }
+  to { transform: translate3d(5%, -5%, 0) scale(1.18); opacity: 0.88; }
+}
+
+@keyframes dsh-deepcraft-dynamic-lattice-a {
+  from { transform: translate3d(0, -18%, 0); opacity: 0.4; }
+  to { transform: translate3d(0, 42%, 0); opacity: 0.9; }
+}
+
+@keyframes dsh-deepcraft-dynamic-lattice-b {
+  from { transform: translate3d(0, 26%, 0); opacity: 0.72; }
+  to { transform: translate3d(0, -22%, 0); opacity: 0.34; }
+}
+
+@keyframes dsh-deepcraft-dynamic-lattice-c {
+  from { transform: translate3d(0, -8%, 0); opacity: 0.56; }
+  to { transform: translate3d(0, 52%, 0); opacity: 0.94; }
+}
+
+@keyframes dsh-deepcraft-dynamic-lattice-d {
+  from { transform: translate3d(0, 34%, 0); opacity: 0.82; }
+  to { transform: translate3d(0, -26%, 0); opacity: 0.3; }
+}

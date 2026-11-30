@@ -123,6 +123,22 @@
     "zh": "Cindy",
     "en": "Cindy"
   },
+  "paletteObsidian": {
+    "zh": "深空黑曜 / 白昼冷晶",
+    "en": "Obsidian / Crystal"
+  },
+  "paletteWarmCarbon": {
+    "zh": "暖炭玄岩 / 暖白画册",
+    "en": "Warm Carbon"
+  },
+  "paletteNord": {
+    "zh": "极地冰川 Nord",
+    "en": "Nord"
+  },
+  "paletteRosePine": {
+    "zh": "松间玫瑰 Rosé Pine",
+    "en": "Rosé Pine"
+  },
   "paletteOcean": {
     "zh": "Ocean",
     "en": "Ocean"

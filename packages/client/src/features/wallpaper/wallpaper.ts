@@ -1,10 +1,11 @@
-import { QUIET_ATTR, WALLPAPER_BUILTIN, WALLPAPER_MEDIA_ATTR, WALLPAPER_MOUNT_ATTR, WALLPAPER_MOTION_DYNAMIC } from '../../constants'
+import { QUIET_ATTR, WALLPAPER_BUILTIN, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO, WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_MEDIA_ATTR, WALLPAPER_MOUNT_ATTR, WALLPAPER_MOTION_DYNAMIC } from '../../constants'
 import { PALETTE_HOST } from '@dsh-deepcraft/contracts/prefs'
 import { WALLPAPERS } from 'virtual:dsh-deepcraft/generated'
 import { motionReduced, readPrefs, subscribePrefs } from '../../core/prefs'
 import { motionMs } from '../../shared/motion'
 import { loadWallpaper, readWallpaper, subscribeWallpaper } from '../../shared/custom-wallpaper'
 import { subscribeMutations } from '@dsh-deepcraft/engine/bus'
+import { createWallpaperTone } from './wallpaper-tone'
 import type { WallpaperFile } from '../../shared/custom-wallpaper'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
@@ -22,6 +23,13 @@ const LAYER_ATTR = 'data-dsh-deepcraft-wallpaper-layer'
 const VEIL_PROPERTY = '--dsh-deepcraft-wallpaper-veil'
 /** The media answer, as a CSS url() painted into the html background under the veil. */
 const IMAGE_PROPERTY = '--dsh-deepcraft-wallpaper-image'
+/** The canvas filter each colour treatment bakes into the bitmap copy; `none` leaves the pixels untouched. */
+const FILTER_CSS: Record<string, string> = {
+  [WALLPAPER_FILTER_NONE]: 'none',
+  [WALLPAPER_FILTER_WARM]: 'sepia(.25) saturate(1.15)',
+  [WALLPAPER_FILTER_COOL]: 'hue-rotate(-12deg) saturate(1.1)',
+  [WALLPAPER_FILTER_MONO]: 'grayscale(1)',
+}
 
 /**
  * The reader's wallpaper paints under the whole shell. An image rides the
@@ -43,6 +51,10 @@ const IMAGE_PROPERTY = '--dsh-deepcraft-wallpaper-image'
  * and `data-dsh-deepcraft-wallpaper-media="video"` gates the stylesheet's
  * body::after veil to it alone, so an image is never dimmed twice.
  *
+ * A tone layer (`wallpaper-tone.ts`) rides the same mount: its vignette and
+ * grain lie over either media, and the dominant colour it samples feeds the
+ * prism rim and the horizon glow while `wallpaperAccent` is on.
+ *
  * It installs while `wallpaperSource` is `custom` or `builtin` (the manifest's
  * live switch, D72); both surfaces stay bare while the host half holds no
  * file, no bundled pick is stored, or the palette follows the host (the
@@ -60,6 +72,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
   let paintedKey: string | null = null
   let paintedUrl: string | null = null
   let paintSeq = 0
+  const tone = createWallpaperTone()
 
   /** Whether the video plays right now: the reader's choices plus the page's own visibility. */
   const plays = () =>
@@ -102,8 +115,12 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     return `color-mix(in srgb, ${canvas} ${(1 - cap) * opacity * 100}%, transparent)`
   }
 
-  /** A blur is baked into a bitmap copy: a background image cannot be filtered alone. */
-  const blurToUrl = (file: WallpaperFile, blur: number): Promise<string> =>
+  /**
+   * A filter and a blur are baked into one bitmap copy: a background image
+   * cannot be filtered alone. The blur's equivalent grows with the natural
+   * size against the painted size because the sheet's filter reads CSS pixels.
+   */
+  const processToUrl = (file: WallpaperFile, blur: number, filter: string): Promise<string> =>
     new Promise((resolve, reject) => {
       const img = new Image()
       img.onload = () => {
@@ -113,9 +130,11 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
           canvas.height = img.naturalHeight
           const ctx = canvas.getContext('2d')
           if (ctx === null) throw new Error('canvas 2d unavailable')
-          // The sheet's filter reads CSS pixels; the bitmap's equivalent grows
-          // with the natural size against the painted size.
-          ctx.filter = `blur(${blur * (img.naturalWidth / Math.max(window.innerWidth, 1))}px)`
+          const parts: string[] = []
+          const treatment = FILTER_CSS[filter] ?? 'none'
+          if (treatment !== 'none') parts.push(treatment)
+          if (blur > 0) parts.push(`blur(${blur * (img.naturalWidth / Math.max(window.innerWidth, 1))}px)`)
+          ctx.filter = parts.length === 0 ? 'none' : parts.join(' ')
           ctx.drawImage(img, 0, 0)
           canvas.toBlob(blob => {
             if (blob === null) reject(new Error('canvas toBlob returned null'))
@@ -175,8 +194,9 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     }).finished.then(done, done)
   }
 
-  /** Take both wallpaper surfaces down: the html canvas and the body's layer. */
+  /** Take both wallpaper surfaces down: the html canvas, the body's layer and the tone over them. */
   const clearSurfaces = () => {
+    tone.clear()
     document.documentElement.removeAttribute(WALLPAPER_MOUNT_ATTR)
     document.documentElement.style.removeProperty(IMAGE_PROPERTY)
     document.documentElement.style.removeProperty(VEIL_PROPERTY)
@@ -207,13 +227,15 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
   const paintImage = (file: WallpaperFile) => {
     const prefs = readPrefs()
     const blur = wallpaperAmount('--dsh-deepcraft-wallpaper-blur', prefs.wallpaperBlur)
-    const key = `${file.state.version}\t${blur}\t${prefs.wallpaperLite}`
+    const filter = prefs.wallpaperFilter
+    const key = `${file.state.version}:${filter}\t${blur}\t${prefs.wallpaperLite}`
     document.documentElement.style.setProperty(VEIL_PROPERTY, veilColor())
     if (key !== paintedKey) {
       paintedKey = key
       const seq = ++paintSeq
-      const urlPromise = blur > 0 && !prefs.wallpaperLite
-        ? blurToUrl(file, blur)
+      const bake = filter !== WALLPAPER_FILTER_NONE || (blur > 0 && !prefs.wallpaperLite)
+      const urlPromise = bake
+        ? processToUrl(file, prefs.wallpaperLite ? 0 : blur, filter)
         : Promise.resolve(file.url)
       void urlPromise.then(url => {
         if (dead || seq !== paintSeq || paintedKey !== key) {
@@ -224,14 +246,16 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
         paintedUrl = url
         document.documentElement.style.setProperty(IMAGE_PROPERTY, `url("${url.replace(/["\\]/g, '\\$&')}")`)
         document.documentElement.setAttribute(WALLPAPER_MOUNT_ATTR, 'image')
+        tone.extractFromImage(file.url)
         if (outgoing !== null && outgoing !== url) fadeOut(outgoing)
       }, () => {
-        // A blur pass that fails or a file that cannot decode leaves the page
-        // without wallpaper rather than a broken half-state (D12).
+        // A filter or blur pass that fails, or a file that cannot decode,
+        // leaves the page without wallpaper rather than a broken half-state (D12).
         if (seq === paintSeq) {
           paintedKey = null
           document.documentElement.style.removeProperty(IMAGE_PROPERTY)
           document.documentElement.removeAttribute(WALLPAPER_MOUNT_ATTR)
+          tone.clear()
         }
       })
     }
@@ -257,6 +281,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       clearSurfaces()
       return
     }
+    tone.sync(prefs)
     if (current.state.video === true) {
       document.documentElement.removeAttribute(WALLPAPER_MOUNT_ATTR)
       document.documentElement.style.removeProperty(IMAGE_PROPERTY)
@@ -265,7 +290,11 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       paintedUrl = null
       paintedKey = null
       if (video === null) {
-        video = document.createElement('video')
+        const element = document.createElement('video')
+        element.addEventListener('loadeddata', () => {
+          if (!dead && video === element) tone.extractFromVideo(element)
+        })
+        video = element
         layer.replaceChildren(video)
       }
       if (video.getAttribute('src') !== current.url) {
@@ -278,6 +307,9 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       if (!mounted) {
         document.body.appendChild(layer)
         mounted = true
+        // Both the layer and the tone sit at z-index -1; appending the tone
+        // again keeps it after the video it covers.
+        tone.sync(prefs)
       }
       // The ghost lands after the video in the layer, so it dissolves over it.
       if (outgoing !== null) fadeOut(outgoing)
@@ -336,6 +368,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     document.removeEventListener('visibilitychange', onVisibility)
     if (video !== null) video.pause()
     clearSurfaces()
+    tone.dispose()
     layer.remove()
   }
 }

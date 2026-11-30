@@ -1,0 +1,277 @@
+/* ── The second pet and the corner ornaments ───────────────────────────────
+   The companion is one more .dsh-deepcraft-island in the chat pet's window:
+   its root sits one window further left and its sprite container is mirrored,
+   so the strip keeps its own island transforms and plays them backwards. Its
+   playback runs one lean behind the chat pet. The greet attribute on the shared
+   anchor gives both roots the same lean; the companion's mirror turns that into
+   the opposite direction, so the pair bows toward each other.
+
+   The ornaments are a fixed corner shelf rather than host controls. Their
+   pigment is the toy's own — a cactus stays green on every palette — while the
+   surfaces around them keep reading palette tokens. */
+
+/* The companion stands left of the chat pet, one window and its gap apart. */
+body[data-dsh-deepcraft] .dsh-deepcraft-island[data-dsh-deepcraft-island-variant="companion"] {
+  right: calc(var(--dsh-deepcraft-island-edge, 0px) + 84px);
+}
+
+/* Mirror the whole sprite container: the strip keeps the island states and the
+   frame offsets it animates, and the flip never fights either of them. */
+body[data-dsh-deepcraft] .dsh-deepcraft-island[data-dsh-deepcraft-island-variant="companion"] .dsh-deepcraft-island-sprite {
+  transform: scaleX(-1);
+}
+
+/* One lean behind the chat pet, so the pair never breathes in lockstep. */
+body[data-dsh-deepcraft] .dsh-deepcraft-island[data-dsh-deepcraft-island-variant="companion"] .dsh-deepcraft-island-strip {
+  animation-delay: var(--dsh-deepcraft-duration-island-lean);
+}
+
+/* The greeting: the island state plays on the strip, a Petdex package on its
+   sprite container (its strip carries the atlas translation). */
+body[data-dsh-deepcraft] [data-dsh-deepcraft-island-greet] > .dsh-deepcraft-island .dsh-deepcraft-island-strip,
+body[data-dsh-deepcraft] [data-dsh-deepcraft-island-greet] > .dsh-deepcraft-petdex .dsh-deepcraft-petdex-sprite {
+  animation: dsh-deepcraft-island-lean-right var(--dsh-deepcraft-duration-island-hop) var(--dsh-deepcraft-ease-island-hop);
+}
+
+/* ── The corner shelf ─────────────────────────────────────────────────────── */
+body[data-dsh-deepcraft] .dsh-deepcraft-ornaments {
+  --dsh-deepcraft-ornament-leaf: #5f8f5a;
+  --dsh-deepcraft-ornament-terracotta: #a9764f;
+  --dsh-deepcraft-ornament-terracotta-dark: #86593b;
+  --dsh-deepcraft-ornament-metal: #857b6a;
+  --dsh-deepcraft-ornament-warm: #e2b25f;
+  --dsh-deepcraft-ornament-light: #f4d79b;
+  --dsh-deepcraft-ornament-sand: #d9a94f;
+  --dsh-deepcraft-ornament-glass: rgba(150, 174, 158, 0.35);
+  position: fixed;
+  right: 18px;
+  bottom: 14px;
+  z-index: 9;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+}
+
+body[data-dsh-deepcraft] button.dsh-deepcraft-ornament {
+  cursor: pointer;
+}
+
+body[data-dsh-deepcraft] button.dsh-deepcraft-ornament:hover {
+  filter: brightness(1.08);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 2px;
+}
+
+/* ── Cactus: stacked pixel blocks ─────────────────────────────────────────── */
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-cactus-stem {
+  position: absolute;
+  left: 11px;
+  bottom: 9px;
+  width: 8px;
+  height: 18px;
+  border-radius: 1px;
+  background: var(--dsh-deepcraft-ornament-leaf);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-cactus-arm {
+  position: absolute;
+  width: 5px;
+  height: 11px;
+  border-radius: 1px;
+  background: var(--dsh-deepcraft-ornament-leaf);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-cactus-arm-left {
+  left: 4px;
+  bottom: 15px;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-cactus-arm-right {
+  right: 4px;
+  bottom: 17px;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-cactus-arm-left::after,
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-cactus-arm-right::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 6px;
+  height: 5px;
+  background: var(--dsh-deepcraft-ornament-leaf);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-cactus-arm-left::after {
+  right: -6px;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-cactus-arm-right::after {
+  left: -6px;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-cactus-pot {
+  position: absolute;
+  left: 6px;
+  bottom: 0;
+  width: 18px;
+  height: 8px;
+  border-radius: 0 0 2px 2px;
+  background: var(--dsh-deepcraft-ornament-terracotta);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-cactus-pot::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -3px;
+  width: 22px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--dsh-deepcraft-ornament-terracotta-dark);
+}
+
+/* ── Lamp: a warm shade over a pixel base ─────────────────────────────────── */
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-lamp {
+  width: 34px;
+  height: 38px;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-lamp-glow {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 50px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(244, 215, 155, 0.55), rgba(244, 215, 155, 0));
+  opacity: 0;
+  transition: opacity var(--dsh-deepcraft-timing-feedback);
+  pointer-events: none;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-lamp[data-dsh-deepcraft-ornament-lit] .dsh-deepcraft-ornament-lamp-glow {
+  opacity: 1;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-lamp-shade {
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  width: 20px;
+  height: 8px;
+  border-radius: 2px 2px 0 0;
+  background: var(--dsh-deepcraft-ornament-warm);
+  transition: background-color var(--dsh-deepcraft-timing-feedback);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-lamp[data-dsh-deepcraft-ornament-lit] .dsh-deepcraft-ornament-lamp-shade {
+  background: var(--dsh-deepcraft-ornament-light);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-lamp-neck {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 3px;
+  height: 12px;
+  background: var(--dsh-deepcraft-ornament-metal);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-lamp-base {
+  position: absolute;
+  left: 10px;
+  bottom: 0;
+  width: 14px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--dsh-deepcraft-ornament-metal);
+}
+
+/* ── Hourglass: the 25-minute focus timer ─────────────────────────────────── */
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-hourglass {
+  width: 28px;
+  height: 38px;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-hourglass-frame-top,
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-hourglass-frame-bottom {
+  position: absolute;
+  left: 3px;
+  width: 22px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--dsh-deepcraft-ornament-metal);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-hourglass-frame-top {
+  top: 4px;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-hourglass-frame-bottom {
+  bottom: 0;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-hourglass-glass {
+  position: absolute;
+  left: 5px;
+  top: 7px;
+  width: 18px;
+  height: 24px;
+  background: var(--dsh-deepcraft-ornament-glass);
+  clip-path: polygon(0 0, 100% 0, 56% 50%, 100% 100%, 0 100%, 44% 50%);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-hourglass-sand-top {
+  position: absolute;
+  left: 8px;
+  top: 9px;
+  width: 12px;
+  height: 7px;
+  background: var(--dsh-deepcraft-ornament-sand);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-hourglass-sand-bottom {
+  position: absolute;
+  left: 8px;
+  bottom: 4px;
+  width: 12px;
+  height: 7px;
+  background: var(--dsh-deepcraft-ornament-sand);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-hourglass[data-dsh-deepcraft-ornament-flash] {
+  animation: dsh-deepcraft-ornament-flash var(--dsh-deepcraft-duration-fade) var(--dsh-deepcraft-ease-standard) 2;
+}
+
+@keyframes dsh-deepcraft-ornament-flash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-ornament-timer {
+  align-self: flex-end;
+  padding-bottom: 2px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

@@ -5,5 +5,16 @@
   "mascotOff": { "zh": "关闭", "en": "Off" },
   "mascotScopeTitle": { "zh": "出现位置", "en": "Where it appears" },
   "mascotScopeHome": { "zh": "首页", "en": "Home" },
-  "mascotScopeAll": { "zh": "首页与对话", "en": "Home and conversation" }
+  "mascotScopeAll": { "zh": "首页与对话", "en": "Home and conversation" },
+  "companionsTitle": { "zh": "第二只宠物", "en": "Companion pet" },
+  "companionsDesc": { "zh": "在主宠左边再站一只岛屿宠物，两只宠物会不时互相打招呼。", "en": "A second island pet stands left of the chat pet; the two greet each other now and then." },
+  "ornamentsTitle": { "zh": "角隅摆件", "en": "Corner ornaments" },
+  "ornamentsDesc": { "zh": "窗口角落的一盆仙人掌、一盏台灯和一个 25 分钟专注沙漏。", "en": "A cactus, a lamp and a 25-minute focus hourglass in the window's corner." },
+  "ornamentLamp": { "zh": "台灯", "en": "Lamp" },
+  "ornamentLampOn": { "zh": "已点亮", "en": "lit" },
+  "ornamentLampOff": { "zh": "已熄灭", "en": "unlit" },
+  "ornamentFocusStart": { "zh": "开始 25 分钟专注", "en": "Start a 25-minute focus" },
+  "ornamentFocusPause": { "zh": "暂停专注计时", "en": "Pause the focus timer" },
+  "ornamentFocusMinutes": { "zh": "{minutes} 分钟", "en": "{minutes} min" },
+  "ornamentFocusDone": { "zh": "专注结束", "en": "Focus finished" }
 }

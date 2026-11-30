@@ -8,6 +8,7 @@ export default {
   prefValues: ['custom', 'builtin'],
   stylesheets: [
     { file: 'wallpaper-ui.css', rank: 367 },
+    { file: 'wallpaper-tone.css', rank: 368 },
   ],
   settingsRows: [{
     tab: 'appearance',
@@ -62,6 +63,37 @@ export default {
     parent: 'wallpaperSource',
     title: 'wallpaperLiteTitle',
     desc: 'wallpaperLiteDesc',
+  }, {
+    tab: 'appearance',
+    rank: 66,
+    pref: 'wallpaperAccent',
+    parent: 'wallpaperSource',
+    title: 'wallpaperAccentTitle',
+    desc: 'wallpaperAccentDesc',
+  }, {
+    tab: 'appearance',
+    rank: 67,
+    pref: 'wallpaperFilter',
+    parent: 'wallpaperSource',
+    title: 'wallpaperFilterTitle',
+    desc: 'wallpaperFilterDesc',
+    choiceLabels: { none: 'wallpaperFilterNone', warm: 'wallpaperFilterWarm', cool: 'wallpaperFilterCool', mono: 'wallpaperFilterMono' },
+  }, {
+    tab: 'appearance',
+    rank: 68,
+    pref: 'wallpaperVignette',
+    parent: 'wallpaperSource',
+    control: 'wallpaperVignette',
+    title: 'wallpaperVignetteTitle',
+    desc: 'wallpaperVignetteDesc',
+  }, {
+    tab: 'appearance',
+    rank: 69,
+    pref: 'wallpaperGrain',
+    parent: 'wallpaperSource',
+    control: 'wallpaperGrain',
+    title: 'wallpaperGrainTitle',
+    desc: 'wallpaperGrainDesc',
   }],
   cases: [],
 } satisfies FeatureManifest

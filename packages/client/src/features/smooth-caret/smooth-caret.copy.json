@@ -1,0 +1,4 @@
+{
+  "smoothCaretTitle": { "zh": "平滑光标", "en": "Smooth caret" },
+  "smoothCaretDesc": { "zh": "在输入光标的位置画一根发光的竖条，换行时平滑滑过去；焦点离开输入框后隐藏。", "en": "A glowing bar at the text insertion point that glides to a new line, hidden while focus is outside the composer." }
+}

@@ -1,0 +1,22 @@
+{
+  "dynamicWallpaperTitle": {
+    "zh": "动态壁纸",
+    "en": "Dynamic wallpaper"
+  },
+  "dynamicWallpaperDesc": {
+    "zh": "由本插件绘制极光、星云或光格雨；低功耗、减少动态效果或页面隐藏时停止绘制。",
+    "en": "The plugin paints an aurora, a nebula or a lattice of light; drawing stops under low power, reduced motion or a hidden page."
+  },
+  "dynamicWallpaperAurora": {
+    "zh": "极光漂移",
+    "en": "Aurora drift"
+  },
+  "dynamicWallpaperNebula": {
+    "zh": "星云流动",
+    "en": "Nebula flow"
+  },
+  "dynamicWallpaperLattice": {
+    "zh": "光格雨",
+    "en": "Lumen lattice"
+  }
+}
