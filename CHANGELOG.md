@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.46.2] - 2026-11-30
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.46.2) | [English](#en-0.46.2)
+
+<h3 id="cn-0.46.2">体验优化</h3>
 
 - 字符矩阵与地平线光带改为常驻对话区：矩阵铺满中间列，字符按云状明暗分布并沿对角线缓慢起伏，地平线光带横贯列底；首页与会话页都在，壁纸打开时自动淡出。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.46.2">Improvements</h3>
 
 - The glyph field and its horizon now stand on the conversation column itself: the field fills the center column with a cloud-shaped brightness drifting on the diagonal, above a horizon band across the column's floor, on the home page and in a conversation alike, fading under a wallpaper.
 
