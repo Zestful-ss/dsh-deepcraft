@@ -29,10 +29,10 @@ const POINTER_ATTR = 'data-dsh-deepcraft-horizon-pointer'
 /** The host's center column, which the parts pass marks inside the root slot. */
 const COLUMN_SELECTOR = '[data-dsh-deepcraft-part~="center-column"]'
 /** The grid's pitch and the type size drawn in it, in CSS pixels. */
-const CELL_W = 16
-const CELL_H = 18
+const CELL_W = 22
+const CELL_H = 24
 /** The most cells one rebuild makes, so a very large window stays cheap. */
-const MAX_CELLS = 6000
+const MAX_CELLS = 1500
 const DIGITS = '0123456789'
 const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 /** How many of the field's cells read as digits rather than letters. */
@@ -66,7 +66,7 @@ function fractalNoise(x: number, y: number) {
 const CLOUD_SCALE = 7
 const CLOUD_FLOOR = 0.08
 /** The cloud brightness from which a cell joins the drifting part of the field. */
-const LIVE_CLOUD = 0.5
+const LIVE_CLOUD = 0.78
 
 /**
  * How bright one cell stands: a smooth cloud, so the field reads as patches of
@@ -94,7 +94,7 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   function buildGrid() {
     if (grid === null || host === null) return
     box = host.getBoundingClientRect()
-    const nextColumns = Math.max(1, Math.min(Math.ceil(box.width / CELL_W), 96))
+    const nextColumns = Math.max(1, Math.min(Math.ceil(box.width / CELL_W), 64))
     const nextRows = Math.max(1, Math.min(Math.ceil(box.height / CELL_H), Math.ceil(MAX_CELLS / nextColumns)))
     if (nextColumns === columns && nextRows === rows) return
     columns = nextColumns
@@ -105,23 +105,23 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
         const cell = document.createElement('span')
         const cloud = cloudAt(column, row)
         // Only the bright patches drift: an animation on every cell would give
-        // thousands of elements their own compositing work for a field whose
-        // valleys are meant to stand still.
-        cell.className = cloud >= LIVE_CLOUD
+        // the whole field its own compositing work for valleys meant to stand
+        // still, and one span per cell keeps a large column cheap to build.
+        const live = cloud >= LIVE_CLOUD
+        cell.className = live
           ? 'dsh-deepcraft-horizon-glyph dsh-deepcraft-horizon-glyph-live'
           : 'dsh-deepcraft-horizon-glyph'
         cell.style.setProperty('--dsh-deepcraft-horizon-cell-alpha', cloud.toFixed(2))
-        const glyph = document.createElement('span')
-        glyph.className = 'dsh-deepcraft-horizon-glyph-text'
         const digit = hash(column * 7 + row * 13, row * 11 + column * 3) < DIGIT_RATIO
-        glyph.textContent = digit
+        cell.textContent = digit
           ? DIGITS[Math.floor(hash(column * 131, row * 197) * DIGITS.length)]
           : LETTERS[Math.floor(hash(column * 131 + 7, row * 197 + 3) * LETTERS.length)]
-        // Two indices the stylesheet turns into a delay and a phase: a diagonal
-        // wave, so neighbouring cells never rise together.
-        glyph.style.setProperty('--dsh-deepcraft-horizon-column', String(column))
-        glyph.style.setProperty('--dsh-deepcraft-horizon-row', String(row))
-        cell.appendChild(glyph)
+        if (live) {
+          // Two indices the stylesheet turns into a delay and a phase: a
+          // diagonal wave, so neighbouring cells never rise together.
+          cell.style.setProperty('--dsh-deepcraft-horizon-column', String(column))
+          cell.style.setProperty('--dsh-deepcraft-horizon-row', String(row))
+        }
         fragment.appendChild(cell)
       }
     }
@@ -155,6 +155,11 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     node.className = 'dsh-deepcraft-horizon'
     node.setAttribute('aria-hidden', 'true')
     node.setAttribute('data-dsh-deepcraft-quiet', '')
+    // Out of flow by construction, so the layer takes no room on a page whose
+    // sheet is disabled: the skin adds no layout to the host (D81).
+    node.style.position = 'absolute'
+    node.style.inset = '0'
+    node.style.pointerEvents = 'none'
     const glow = document.createElement('span')
     glow.className = 'dsh-deepcraft-horizon-glow'
     grid = document.createElement('span')
