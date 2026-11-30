@@ -4,15 +4,17 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.46.0] - 2026-11-30
 
-<h3 id="cn-unreleased">新增功能</h3>
+[中文](#cn-0.46.0) | [English](#en-0.46.0)
+
+<h3 id="cn-0.46.0">新增功能</h3>
 
 - 新增四套光学配色：深空黑曜与白昼冷晶、暖炭玄岩、极地冰川 Nord、松间玫瑰 Rosé Pine，每套各自给亮暗两种主题的全部色值，配色选择器随之排到十四张卡片；输入框上沿新增一圈随指针转动的棱镜边框，并新增跟随插入点的平滑光标，两者可在外观页分别关闭。
 - 新增内置动态壁纸：极光漂移、星云流动与光格雨三套画面由样式表绘制，不加载任何文件，与自定义壁纸、内置壁纸并列成为第四种壁纸来源；壁纸另增取色、滤镜、暗角与颗粒四项设置，取到的主色同时供首页光幕与棱镜边框使用。
 - 首页新增地平线光幕与 ASCII 字符矩阵：光幕贴着对话区底边呼吸，字符网格沿对角线起伏，指针经过时整体提亮；聊天框宠物旁边可以再站一只岛屿宠物，两只错开节拍并在固定的间隔互相招呼，窗口右下角另有一盆仙人掌、一盏可点亮的台灯和一个可暂停的二十五分钟专注沙漏。
 
-<h3 id="en-unreleased">New Features</h3>
+<h3 id="en-0.46.0">New Features</h3>
 
 - Four optical palettes join the picker: Obsidian with its Crystal light half, Warm Carbon, Nord and Rosé Pine, each stating both themes for every token and bringing the grid to fourteen cards; the composer card gains a prism rim that turns toward the pointer, and the insertion point gains a smooth caret, both switchable on the appearance page.
 - A built-in dynamic wallpaper joins the sources: aurora drift, nebula flow and a lumen lattice, painted by the stylesheet with no file behind them, standing beside the custom and bundled choices; the wallpaper also gains accent sampling, a colour filter, a vignette and grain, and the sampled colour feeds both the home page's horizon and the prism rim.
