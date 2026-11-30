@@ -4,6 +4,18 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+## [0.46.3] - 2026-11-30
+
+[中文](#cn-0.46.3) | [English](#en-0.46.3)
+
+<h3 id="cn-0.46.3">问题修复</h3>
+
+- 修复字符矩阵在样式表停用时挤动宿主布局：图层与网格的定位写在元素上，页面在皮肤停用后保持原有位置；单元格改为单层，只让亮区参与动画。
+
+<h3 id="en-0.46.3">Bug Fixes</h3>
+
+- Fix the glyph field shifting the host's layout when the skin's sheet is disabled: the layer and its grid carry their own placement, so the page keeps its own boxes, and each cell is a single span with only the bright patches animating.
+
 ## [0.46.2] - 2026-11-30
 
 [中文](#cn-0.46.2) | [English](#en-0.46.2)
