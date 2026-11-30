@@ -1,8 +1,0 @@
-{
-  "at": "2026-11-30",
-  "group": "improvements",
-  "order": 0,
-  "external": false,
-  "zh": "第二只宠物改为 Cindy 角色：聊天框宠物不是 Cindy 时由 Cindy 陪伴，本身就是 Cindy 时改由 Erika 陪伴，替换原先固定出现的黑猫。",
-  "en": "The second pet is now Cindy: she stands beside any chat pet that is not herself, and Erika takes her place when the chat pet already is Cindy, replacing the black cat that used to stand there."
-}

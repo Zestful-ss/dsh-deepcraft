@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.46.1] - 2026-11-30
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.46.1) | [English](#en-0.46.1)
+
+<h3 id="cn-0.46.1">体验优化</h3>
 
 - 第二只宠物改为 Cindy 角色：聊天框宠物不是 Cindy 时由 Cindy 陪伴，本身就是 Cindy 时改由 Erika 陪伴，替换原先固定出现的黑猫。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.46.1">Improvements</h3>
 
 - The second pet is now Cindy: she stands beside any chat pet that is not herself, and Erika takes her place when the chat pet already is Cindy, replacing the black cat that used to stand there.
 
