@@ -1,4 +1,3 @@
-import { ISLAND_PETS } from '@dsh-deepcraft/contracts/pets'
 import type { IslandPetId } from '@dsh-deepcraft/contracts/pets'
 import { buildElement, setAttributeIfChanged, writeTextInPlace } from '@dsh-deepcraft/engine/dom'
 import { featureCopy } from '../../core/i18n'
@@ -41,10 +40,9 @@ const ORNAMENTS_ATTR = 'data-dsh-deepcraft-ornaments'
 const LAMP_LIT_ATTR = 'data-dsh-deepcraft-ornament-lit'
 const HOURGLASS_FLASH_ATTR = 'data-dsh-deepcraft-ornament-flash'
 
-/** Pair `cindy` with `blackcat`; an installed package gets the black cat and another island character gets `cindy`. */
+/** The companion is Cindy herself unless the chat pet already is; a Petdex package or another island id gets her. */
 function companionFor(chatPet: string): IslandPetId {
-  if (chatPet === 'blackcat') return 'cindy'
-  if (chatPet === 'cindy' || !(ISLAND_PETS as readonly string[]).includes(chatPet)) return 'blackcat'
+  if (chatPet === 'cindy') return 'erika'
   return 'cindy'
 }
 
