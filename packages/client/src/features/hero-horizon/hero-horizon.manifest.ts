@@ -3,7 +3,7 @@ import type { FeatureManifest } from '../../core/feature'
 export default {
   id: 'heroHorizon',
   order: 25,
-  contracts: ['shell.phase', 'composer.card', 'shell.dark-theme'],
+  contracts: ['shell.dark-theme'],
   pref: 'heroHorizon',
   stylesheets: [{ file: 'hero-horizon.css', rank: 373 }],
   settingsRows: [{

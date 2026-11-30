@@ -1,10 +1,14 @@
-/* ── The home page's horizon ────────────────────────────────────────────────
-   The hero root gains one marker and one absolutely positioned layer: a glow
-   along its bottom edge and a grid of glyphs above it (hero-horizon.ts). Both
-   ride endless CSS animations, so the layer asks for no frame of its own — the
-   settle rule counts every frame the page requests (D66) — and the pointer's
-   light is two percentages the module writes on the root. Nothing here changes
-   the host's own boxes: the layer is absolute and takes no pointer. */
+/* ── The conversation column's glyph field ──────────────────────────────────
+   The center column carries one marker and one absolutely positioned layer: a
+   grid of monospace glyphs across the whole column, a horizon glow along its
+   bottom edge, and a light that follows the pointer (hero-horizon.ts). The
+   column isolates itself so the layer's -1 sits over the column's own ground
+   and under the transcript, and the layer takes no pointer.
+
+   Both ambient motions are endless CSS animations, the page's own life: a frame
+   loop would keep the page from ever settling (D66). The alphabet, the digit
+   share and the dim resting alpha follow `0DNANCY/agy-claude-style` (MIT,
+   THIRD_PARTY_NOTICES.md). */
 
 body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon] {
   position: relative;
@@ -14,72 +18,109 @@ body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon] {
 body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon] > .dsh-deepcraft-horizon {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   display: block;
   overflow: hidden;
   pointer-events: none;
 }
 
-/* The horizon: a wide band of the palette's accent lying on the root's bottom
-   edge, breathing and sliding a little so it reads as light rather than paint. */
-body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glow {
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  bottom: -14%;
-  height: 46%;
-  background:
-    radial-gradient(58% 100% at 50% 100%, color-mix(in oklab, var(--dsw-alias-brand-primary) 34%, transparent) 0%, transparent 72%),
-    radial-gradient(38% 80% at 26% 100%, color-mix(in oklab, var(--dsw-alias-brand-primary) 16%, transparent) 0%, transparent 78%),
-    radial-gradient(34% 76% at 74% 100%, color-mix(in oklab, var(--dsw-alias-link) 18%, transparent) 0%, transparent 78%);
-  animation: dsh-deepcraft-horizon-breathe var(--dsh-deepcraft-duration-island-float) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
-}
-
-/* The glyph grid: one cell per span, its column and row turned into a delay and
-   a phase, so the wave runs across the grid on the diagonal. */
+/* The field: one cell per span, its column and row turned into a delay and a
+   phase, so the wave runs across the grid on the diagonal. The mask fades the
+   field toward the top and the edges, where the header and the composer's own
+   ground take over. */
 body[data-dsh-deepcraft] .dsh-deepcraft-horizon-grid {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 4%;
-  height: 62%;
+  inset: 0;
   display: grid;
-  grid-template-columns: repeat(var(--dsh-deepcraft-horizon-columns, 24), 1fr);
-  grid-auto-rows: 20px;
+  grid-template-columns: repeat(var(--dsh-deepcraft-horizon-columns, 40), 1fr);
+  grid-auto-rows: 18px;
   align-content: start;
   font-family: var(--dsh-deepcraft-font-code, monospace);
   font-size: 11px;
-  line-height: 20px;
+  line-height: 18px;
   text-align: center;
-  color: color-mix(in oklab, var(--dsw-alias-label-tertiary) 62%, transparent);
-  -webkit-mask: radial-gradient(72% 100% at 50% 100%, #000 0%, transparent 88%);
-  mask: radial-gradient(72% 100% at 50% 100%, #000 0%, transparent 88%);
+  color: var(--dsw-alias-label-tertiary);
+  opacity: 0.34;
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 26%, #000 78%, transparent 100%);
+  mask: linear-gradient(to bottom, transparent 0%, #000 26%, #000 78%, transparent 100%);
+}
+
+/* Each cell carries the cloud's brightness as its own opacity, so the field
+   reads as patches of light over the column's dark ground. */
+/* A wallpaper already carries the column's texture: the field steps back so the
+   reader's own picture stays the ground, the way the reference's ripple layer
+   fades under one. */
+body[data-dsh-deepcraft]:is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) .dsh-deepcraft-horizon-grid {
+  opacity: 0.16;
 }
 
 body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glyph {
   display: block;
+  opacity: var(--dsh-deepcraft-horizon-cell-alpha, 0.4);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glyph-text {
+  display: block;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glyph-live .dsh-deepcraft-horizon-glyph-text {
   animation: dsh-deepcraft-horizon-drift var(--dsh-deepcraft-duration-island-sleep) var(--dsh-deepcraft-ease-island-cycle) infinite;
   animation-delay: calc(var(--dsh-deepcraft-duration-feedback) * var(--dsh-deepcraft-horizon-column, 0) + var(--dsh-deepcraft-duration-feedback) * var(--dsh-deepcraft-horizon-row, 0) * 2);
 }
 
-/* The pointer's light: cells near the reader's own place lift, through the
-   percentages the module writes on the root. */
-body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon]:hover .dsh-deepcraft-horizon-glyph {
-  color: color-mix(in oklab, var(--dsw-alias-label-secondary) 78%, transparent);
+/* The horizon: a wide band of the palette's accent rising off the column's
+   bottom edge, breathing and sliding a little so it reads as light rather than
+   paint. The band fades out at both ends, so the composer seat's own ground
+   cuts it without leaving a hard edge. */
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glow {
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  bottom: 16%;
+  height: 40%;
+  background:
+    radial-gradient(44% 78% at 50% 82%, color-mix(in oklab, var(--dsw-alias-brand-primary) 78%, transparent) 0%, transparent 70%),
+    radial-gradient(36% 66% at 22% 84%, color-mix(in oklab, var(--dsw-alias-brand-primary) 34%, transparent) 0%, transparent 74%),
+    radial-gradient(32% 64% at 78% 84%, color-mix(in oklab, var(--dsw-alias-link) 36%, transparent) 0%, transparent 74%);
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 34%, #000 78%, transparent 100%);
+  mask: linear-gradient(to bottom, transparent 0%, #000 34%, #000 78%, transparent 100%);
+  animation: dsh-deepcraft-horizon-breathe var(--dsh-deepcraft-duration-island-float) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
+}
+
+/* The pointer's light: one wash at the percentages the module writes on the
+   column, standing only while the pointer is inside it. */
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    22% 26% at var(--dsh-deepcraft-horizon-x, 50%) var(--dsh-deepcraft-horizon-y, 50%),
+    color-mix(in oklab, var(--dsw-alias-brand-primary) 26%, transparent) 0%,
+    transparent 72%
+  );
+  transition: opacity var(--dsh-deepcraft-duration-fade) var(--dsh-deepcraft-ease-standard);
+}
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon][data-dsh-deepcraft-horizon-pointer] .dsh-deepcraft-horizon-light {
+  opacity: 1;
 }
 
 body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-glow,
-body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-glyph {
+body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-glyph-live .dsh-deepcraft-horizon-glyph-text,
+body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-light {
   animation: none;
+  transition: none;
 }
 
 @keyframes dsh-deepcraft-horizon-breathe {
-  from { opacity: 0.72; transform: translate3d(-1.5%, 2%, 0) scaleY(0.96); }
-  to { opacity: 1; transform: translate3d(1.5%, -2%, 0) scaleY(1.06); }
+  from { opacity: 0.7; transform: translate3d(-1.5%, 2%, 0) scaleY(0.94); }
+  to { opacity: 1; transform: translate3d(1.5%, -2%, 0) scaleY(1.08); }
 }
 
+/* Opacity alone: a transform per cell would give every glyph its own compositing
+   layer, and the field carries thousands of them. */
 @keyframes dsh-deepcraft-horizon-drift {
-  0%, 100% { opacity: 0.24; transform: translate3d(0, 0, 0); }
-  38% { opacity: 0.86; transform: translate3d(0, -2px, 0); }
-  62% { opacity: 0.4; transform: translate3d(0, 1px, 0); }
+  0%, 100% { opacity: 0.24; }
+  38% { opacity: 1; }
+  62% { opacity: 0.44; }
 }

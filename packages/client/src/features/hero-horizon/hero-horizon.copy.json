@@ -1,4 +1,4 @@
 {
-  "heroHorizonTitle": { "zh": "地平线光幕", "en": "Horizon light" },
-  "heroHorizonDesc": { "zh": "首页背后的地平线光幕与 ASCII 字符矩阵；字符随正弦波缓慢起伏，指针靠近时局部提亮。", "en": "A horizon glow and ASCII matrix behind the home page; the glyphs drift on a slow sine wave and brighten near the pointer." }
+  "heroHorizonTitle": { "zh": "字符矩阵与地平线", "en": "Glyph field and horizon" },
+  "heroHorizonDesc": { "zh": "对话区背后铺满的等宽字符矩阵，字符沿对角线缓慢起伏，底部一条随配色变化的地平线光带；首页与会话页都在。", "en": "A monospace glyph field across the conversation column, drifting on the diagonal above a horizon glow that follows the palette; it stands on the home page and in a conversation alike." }
 }
