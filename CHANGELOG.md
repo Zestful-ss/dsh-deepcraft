@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.46.6] - 2026-12-01
 
-<h3 id="cn-unreleased">移除</h3>
+[中文](#cn-0.46.6) | [English](#en-0.46.6)
+
+<h3 id="cn-0.46.6">移除</h3>
 
 - 移除首页和会话页的地平线光带与鼠标跟随光晕，保留字符矩阵开关。
 
-<h3 id="en-unreleased">Removals</h3>
+<h3 id="en-0.46.6">Removals</h3>
 
 - Remove the horizon glow and pointer-following halo from the home and conversation pages while retaining the glyph field switch.
 
