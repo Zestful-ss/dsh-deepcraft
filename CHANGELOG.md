@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.46.7] - 2026-12-01
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.46.7) | [English](#en-0.46.7)
+
+<h3 id="cn-0.46.7">体验优化</h3>
 
 - 将侧栏底部的「返回 DS Bot」、远程工作区和「论文伴读」统一为保留悬停提示的图标按钮。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.46.7">Improvements</h3>
 
 - Show Back to DS Bot, Remote Workspace and Paper Reader as icon buttons with tooltips in the sidebar footer.
 
