@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-01",
-  "group": "fixes",
-  "order": 0,
-  "external": false,
-  "zh": "修复字符矩阵被对话区底色遮住：宿主滚动容器铺满整列的底色在矩阵挂载时让位，首页与会话页的字符云都重新显现。",
-  "en": "Fix the glyph field being hidden behind the conversation ground: the host's scroll holder, which paints the palette's fill across the whole column, now stands down while the field is mounted, so the glyph cloud shows on the home page and in a conversation alike."
-}

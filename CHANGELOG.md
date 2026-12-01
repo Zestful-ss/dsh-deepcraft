@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.46.4] - 2026-12-01
 
-<h3 id="cn-unreleased">问题修复</h3>
+[中文](#cn-0.46.4) | [English](#en-0.46.4)
+
+<h3 id="cn-0.46.4">问题修复</h3>
 
 - 修复字符矩阵被对话区底色遮住：宿主滚动容器铺满整列的底色在矩阵挂载时让位，首页与会话页的字符云都重新显现。
 
-<h3 id="en-unreleased">Bug Fixes</h3>
+<h3 id="en-0.46.4">Bug Fixes</h3>
 
 - Fix the glyph field being hidden behind the conversation ground: the host's scroll holder, which paints the palette's fill across the whole column, now stands down while the field is mounted, so the glyph cloud shows on the home page and in a conversation alike.
 
