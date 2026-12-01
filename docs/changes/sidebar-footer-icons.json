@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-01",
+  "group": "improvements",
+  "order": 0,
+  "external": false,
+  "zh": "将侧栏底部的「返回 DS Bot」、远程工作区和「论文伴读」统一为保留悬停提示的图标按钮。",
+  "en": "Show Back to DS Bot, Remote Workspace and Paper Reader as icon buttons with tooltips in the sidebar footer."
+}

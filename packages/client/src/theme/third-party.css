@@ -23,3 +23,44 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
 }
 
 
+/* The host's rail can hold one footer button per line (D81). */
+body[data-dsh-deepcraft] [data-dsh-deepcraft-part~="footer-actions"]:has(.bt-return, .dshRemoteSidebarEntry) {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+body[data-dsh-deepcraft] [data-slot="sidebar.footer.action"] :is(.bt-return, [data-dpr-mode]) {
+  box-sizing: border-box;
+  flex: none;
+  align-self: center;
+  justify-content: center;
+  width: 36px;
+  max-width: 36px;
+  height: 36px;
+}
+
+body[data-dsh-deepcraft] [data-slot="sidebar.footer.action"] .bt-return {
+  padding-inline: 0;
+}
+
+body[data-dsh-deepcraft] [data-slot="sidebar.footer.action"] .bt-return > :is(.bt-return-name, .bt-return-swap) {
+  display: none;
+}
+
+/* Paper Reader derives its accessible name from this label in the wide sidebar. */
+body[data-dsh-deepcraft] [data-slot="sidebar.footer.action"] [data-dpr-mode] > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* A narrow flex parent makes Remote render its own icon button, including the
+   connected state's exit action. The slot item has inline display: contents. */
+body[data-dsh-deepcraft] [data-slot="sidebar.footer.action"] > [data-slot-item]:has(> .dshRemoteSidebarEntry) {
+  display: flex !important;
+  flex: none;
+  justify-content: center;
+  width: 36px;
+}

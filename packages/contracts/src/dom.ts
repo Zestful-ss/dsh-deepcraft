@@ -42,6 +42,10 @@ export const WORKSPACE_LIST_AREA_SELECTOR = '[data-dsh-deepcraft-part~="list-are
 export const WORKSPACE_TREE_ROW_SELECTOR = '[data-row-key], [data-dsh-deepcraft-part~="session-row"], [data-dsh-deepcraft-part~="project-row"]'
 /** The sidebar footer block; the settings page's entry lives inside it. */
 export const FOOT_AREA_SELECTOR = '[data-dsh-deepcraft-part~="foot-area"]'
+/** The host's list slot for plugin buttons above the account row. */
+export const SIDEBAR_FOOTER_ACTION_SLOT_SELECTOR = '[data-slot="sidebar.footer.action"]'
+/** Each registered footer entry's inline display: contents wrapper. */
+export const SIDEBAR_FOOTER_ACTION_ITEM_SELECTOR = `${SIDEBAR_FOOTER_ACTION_SLOT_SELECTOR} > [data-slot-item]`
 /** The sidebar's own column, where the pinned aggregate is scoped. */
 export const SIDEBAR_ROOT_SELECTOR = '[data-slot="sidebar"] > [data-dsh-deepcraft-part~="sidebar-root"]'
 /** The sidebar's slot anchor: the region the part walk reads the sidebar's own class names in (D3). */
