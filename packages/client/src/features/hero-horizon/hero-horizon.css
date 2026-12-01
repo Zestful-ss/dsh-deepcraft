@@ -24,6 +24,24 @@ body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon] > .dsh-deepcraft-horizon {
   pointer-events: none;
 }
 
+/* The host's scroll holder paints the palette's base fill across the whole
+   column, and it is in flow above the layer, so the field would sit behind an
+   opaque ground and never show. It stands down while the field is mounted: the
+   column's own canvas (tokens.css) stays behind both, and the composer card and
+   the transcript keep their own surfaces. */
+body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon] [data-dsh-deepcraft-holds~="conversation-scroll"] {
+  background-color: transparent;
+}
+
+/* Below 100 (settings › Appearance) the shell's surface opacity paints the same
+   veil on the scroll holder and on the column (theme/chrome.css); that rule
+   outranks the one above by its gates. The holder's share goes too: the
+   column's own veil still carries the share the reader asked for, and the field
+   stays the ground it was. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"])[data-dsh-deepcraft-background-opacity] [data-dsh-deepcraft-horizon] [data-dsh-deepcraft-holds~="conversation-scroll"] {
+  background: transparent;
+}
+
 /* The field: one cell per span, its column and row turned into a delay and a
    phase, so the wave runs across the grid on the diagonal. The mask fades the
    field toward the top and the edges, where the header and the composer's own
@@ -40,7 +58,7 @@ body[data-dsh-deepcraft] .dsh-deepcraft-horizon-grid {
   line-height: 24px;
   text-align: center;
   color: var(--dsw-alias-label-tertiary);
-  opacity: 0.5;
+  opacity: 0.58;
   -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
   mask: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
 }
@@ -49,9 +67,10 @@ body[data-dsh-deepcraft] .dsh-deepcraft-horizon-grid {
    reads as patches of light over the column's dark ground. */
 /* A wallpaper already carries the column's texture: the field steps back so the
    reader's own picture stays the ground, the way the reference's ripple layer
-   fades under one. */
+   fades under one. The step is a share of the plain reading, not a fixed
+   opacity, so the field stays legible over a light bundled wallpaper too. */
 body[data-dsh-deepcraft]:is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) .dsh-deepcraft-horizon-grid {
-  opacity: 0.16;
+  opacity: 0.34;
 }
 
 body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glyph {
