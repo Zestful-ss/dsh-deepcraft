@@ -137,6 +137,9 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     layer = null
     grid = null
     if (host !== null) {
+      host.removeEventListener('pointermove', onPointerMove)
+      host.removeEventListener('pointerleave', clearPointer)
+      clearPointer()
       host.removeAttribute(HORIZON_ATTR)
       host.style.removeProperty('--dsh-deepcraft-horizon-x')
       host.style.removeProperty('--dsh-deepcraft-horizon-y')
@@ -169,6 +172,8 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     node.append(glow, grid, light)
     layer = node
     next.prepend(node)
+    next.addEventListener('pointermove', onPointerMove, { passive: true })
+    next.addEventListener('pointerleave', clearPointer)
     // The grid rebuild re-reads the box, so the pointer's cached one follows the
     // column's own resizes without a read per move.
     stopSize = observeSize(next, () => { buildGrid() })
@@ -187,13 +192,17 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     if (layer.parentNode !== host) host.prepend(layer)
   }
 
+  function clearPointer() {
+    host?.removeAttribute(POINTER_ATTR)
+  }
+
   /** The pointer's own light: two percentages the stylesheet reads for a local lift. */
   function onPointerMove(event: PointerEvent) {
     if (host === null || box === null || box.width === 0 || box.height === 0) return
     const inside = event.clientX >= box.left && event.clientX <= box.right
       && event.clientY >= box.top && event.clientY <= box.bottom
     if (!inside) {
-      host.removeAttribute(POINTER_ATTR)
+      clearPointer()
       return
     }
     if (host.getAttribute(POINTER_ATTR) === null) host.setAttribute(POINTER_ATTR, '')
@@ -217,7 +226,7 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     sync,
     reposition() { sync() },
   }
-  document.addEventListener('pointermove', onPointerMove, { passive: true })
+  window.addEventListener('blur', clearPointer)
   document.addEventListener('scroll', onScroll, { passive: true, capture: true })
   window.addEventListener('resize', onScroll, { passive: true })
   sync()
@@ -225,7 +234,7 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   return () => {
     alive = false
     offTheme()
-    document.removeEventListener('pointermove', onPointerMove)
+    window.removeEventListener('blur', clearPointer)
     document.removeEventListener('scroll', onScroll, { capture: true })
     window.removeEventListener('resize', onScroll)
     detach()

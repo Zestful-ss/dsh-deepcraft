@@ -271,6 +271,7 @@ The table below is generated from `packages/client/src/theme/tokens.json` by
 | `--dsh-deepcraft-ease-spring` | `cubic-bezier(0.34, 1.45, 0.64, 1)` | a small overshoot as something lands: a switch’s knob bouncing past its end |
 | `--dsh-deepcraft-ease-settle` | `cubic-bezier(0.22, 1, 0.36, 1)` | a surface or a page settling into place out of its anchor: menus and dialogs opening and closing, a settings page sliding |
 | `--dsh-deepcraft-distance-travel` | `8px` | a settings page’s slide |
+| `--dsh-deepcraft-distance-horizon-glide` | `8%` | the horizon glow’s travel to either side |
 | `--dsh-deepcraft-blur-enter` | `3px` | the blur a settings page or a line of the home greeting passes through as it slides or rises in |
 | `--dsh-deepcraft-scale-dropdown` | `0.97` | the scale a menu grows from out of its trigger |
 | `--dsh-deepcraft-scale-dropdown-exit` | `0.99` | the scale a menu shrinks to while it fades on closing |

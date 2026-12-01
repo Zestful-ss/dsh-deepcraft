@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-01",
+  "group": "fixes",
+  "order": 0,
+  "external": false,
+  "zh": "将地平线光带收窄为会话区底部横移的一线淡光，并让指针底光在鼠标离开时淡出。",
+  "en": "Keep the horizon glow in a faint strip that drifts along the foot of the conversation column, and fade the pointer light when the cursor leaves."
+}

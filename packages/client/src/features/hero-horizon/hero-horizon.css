@@ -83,23 +83,20 @@ body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glyph-live {
   animation-delay: calc(var(--dsh-deepcraft-duration-feedback) * var(--dsh-deepcraft-horizon-column, 0) + var(--dsh-deepcraft-duration-feedback) * var(--dsh-deepcraft-horizon-row, 0) * 2);
 }
 
-/* The horizon: a wide band of the palette's accent rising off the column's
-   bottom edge, breathing and sliding a little so it reads as light rather than
-   paint. The band fades out at both ends, so the composer seat's own ground
-   cuts it without leaving a hard edge. */
+/* Keep the accent in a shallow band near the foot of the column, where it can
+   drift sideways without tinting the transcript. */
 body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glow {
   position: absolute;
-  left: -14%;
-  right: -14%;
-  bottom: 16%;
-  height: 40%;
-  background:
-    radial-gradient(44% 78% at 50% 82%, color-mix(in oklab, var(--dsw-alias-brand-primary) 78%, transparent) 0%, transparent 70%),
-    radial-gradient(36% 66% at 22% 84%, color-mix(in oklab, var(--dsw-alias-brand-primary) 34%, transparent) 0%, transparent 74%),
-    radial-gradient(32% 64% at 78% 84%, color-mix(in oklab, var(--dsw-alias-link) 36%, transparent) 0%, transparent 74%);
-  -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 34%, #000 78%, transparent 100%);
-  mask: linear-gradient(to bottom, transparent 0%, #000 34%, #000 78%, transparent 100%);
-  animation: dsh-deepcraft-horizon-breathe var(--dsh-deepcraft-duration-island-float) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
+  inset-inline: 8%;
+  bottom: min(72px, 12%);
+  height: min(36px, 7%);
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in oklab, var(--dsw-alias-brand-primary) 18%, transparent),
+    transparent
+  );
+  opacity: 0.65;
+  animation: dsh-deepcraft-horizon-glide var(--dsh-deepcraft-duration-island-float) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
 }
 
 /* The pointer's light: one wash at the percentages the module writes on the
@@ -109,8 +106,8 @@ body[data-dsh-deepcraft] .dsh-deepcraft-horizon-light {
   inset: 0;
   opacity: 0;
   background: radial-gradient(
-    22% 26% at var(--dsh-deepcraft-horizon-x, 50%) var(--dsh-deepcraft-horizon-y, 50%),
-    color-mix(in oklab, var(--dsw-alias-brand-primary) 26%, transparent) 0%,
+    140px 100px at var(--dsh-deepcraft-horizon-x, 50%) var(--dsh-deepcraft-horizon-y, 50%),
+    color-mix(in oklab, var(--dsw-alias-brand-primary) 7%, transparent) 0%,
     transparent 72%
   );
   transition: opacity var(--dsh-deepcraft-duration-fade) var(--dsh-deepcraft-ease-standard);
@@ -127,9 +124,9 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-hor
   transition: none;
 }
 
-@keyframes dsh-deepcraft-horizon-breathe {
-  from { opacity: 0.7; transform: translate3d(-1.5%, 2%, 0) scaleY(0.94); }
-  to { opacity: 1; transform: translate3d(1.5%, -2%, 0) scaleY(1.08); }
+@keyframes dsh-deepcraft-horizon-glide {
+  from { opacity: 0.45; transform: translateX(calc(-1 * var(--dsh-deepcraft-distance-horizon-glide))); }
+  to { opacity: 0.85; transform: translateX(var(--dsh-deepcraft-distance-horizon-glide)); }
 }
 
 /* Opacity alone: a transform per cell would give every glyph its own compositing

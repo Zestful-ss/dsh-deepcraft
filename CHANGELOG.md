@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">问题修复</h3>
+
+- 将地平线光带收窄为会话区底部横移的一线淡光，并让指针底光在鼠标离开时淡出。
+
+<h3 id="en-unreleased">Bug Fixes</h3>
+
+- Keep the horizon glow in a faint strip that drifts along the foot of the conversation column, and fade the pointer light when the cursor leaves.
+
 ## [0.46.4] - 2026-12-01
 
 [中文](#cn-0.46.4) | [English](#en-0.46.4)

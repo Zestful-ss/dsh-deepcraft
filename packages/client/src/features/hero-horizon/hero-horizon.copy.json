@@ -1,4 +1,4 @@
 {
   "heroHorizonTitle": { "zh": "字符矩阵与地平线", "en": "Glyph field and horizon" },
-  "heroHorizonDesc": { "zh": "对话区背后铺满的等宽字符矩阵，字符沿对角线缓慢起伏，底部一条随配色变化的地平线光带；首页与会话页都在。", "en": "A monospace glyph field across the conversation column, drifting on the diagonal above a horizon glow that follows the palette; it stands on the home page and in a conversation alike." }
+  "heroHorizonDesc": { "zh": "对话区背后铺满的等宽字符矩阵，字符沿对角线缓慢起伏，底部一线淡光随配色轻轻横移。首页与会话页都可见。", "en": "A monospace glyph field drifts diagonally behind the conversation, above a faint band of light that drifts from side to side. Both appear on the home page and in a conversation." }
 }
