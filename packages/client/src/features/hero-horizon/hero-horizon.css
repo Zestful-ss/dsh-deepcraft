@@ -1,14 +1,6 @@
-/* ── The conversation column's glyph field ──────────────────────────────────
-   The center column carries one marker and one absolutely positioned layer: a
-   grid of monospace glyphs across the whole column, a horizon glow along its
-   bottom edge, and a light that follows the pointer (hero-horizon.ts). The
-   column isolates itself so the layer's -1 sits over the column's own ground
-   and under the transcript, and the layer takes no pointer.
-
-   Both ambient motions are endless CSS animations, the page's own life: a frame
-   loop would keep the page from ever settling (D66). The alphabet, the digit
-   share and the dim resting alpha follow `0DNANCY/agy-claude-style` (MIT,
-   THIRD_PARTY_NOTICES.md). */
+/* The center column isolates its glyph field above its own canvas and below
+   the transcript. The alphabet, digit share and dim resting alpha follow
+   `0DNANCY/agy-claude-style` (MIT, THIRD_PARTY_NOTICES.md). */
 
 body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon] {
   position: relative;
@@ -83,50 +75,8 @@ body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glyph-live {
   animation-delay: calc(var(--dsh-deepcraft-duration-feedback) * var(--dsh-deepcraft-horizon-column, 0) + var(--dsh-deepcraft-duration-feedback) * var(--dsh-deepcraft-horizon-row, 0) * 2);
 }
 
-/* Keep the accent in a shallow band near the foot of the column, where it can
-   drift sideways without tinting the transcript. */
-body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glow {
-  position: absolute;
-  inset-inline: 8%;
-  bottom: min(72px, 12%);
-  height: min(36px, 7%);
-  background: radial-gradient(
-    ellipse closest-side,
-    color-mix(in oklab, var(--dsw-alias-brand-primary) 18%, transparent),
-    transparent
-  );
-  opacity: 0.65;
-  animation: dsh-deepcraft-horizon-glide var(--dsh-deepcraft-duration-island-float) var(--dsh-deepcraft-ease-island-cycle) infinite alternate;
-}
-
-/* The pointer's light: one wash at the percentages the module writes on the
-   column, standing only while the pointer is inside it. */
-body[data-dsh-deepcraft] .dsh-deepcraft-horizon-light {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(
-    140px 100px at var(--dsh-deepcraft-horizon-x, 50%) var(--dsh-deepcraft-horizon-y, 50%),
-    color-mix(in oklab, var(--dsw-alias-brand-primary) 7%, transparent) 0%,
-    transparent 72%
-  );
-  transition: opacity var(--dsh-deepcraft-duration-fade) var(--dsh-deepcraft-ease-standard);
-}
-
-body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon][data-dsh-deepcraft-horizon-pointer] .dsh-deepcraft-horizon-light {
-  opacity: 1;
-}
-
-body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-glow,
-body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-glyph-live,
-body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-light {
+body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-glyph-live {
   animation: none;
-  transition: none;
-}
-
-@keyframes dsh-deepcraft-horizon-glide {
-  from { opacity: 0.45; transform: translateX(calc(-1 * var(--dsh-deepcraft-distance-horizon-glide))); }
-  to { opacity: 0.85; transform: translateX(var(--dsh-deepcraft-distance-horizon-glide)); }
 }
 
 /* Opacity alone: a transform per cell would give every glyph its own compositing

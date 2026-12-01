@@ -92,8 +92,8 @@
     "en": "Wallpaper accent"
   },
   "wallpaperAccentDesc": {
-    "zh": "从当前壁纸提取主色，用于边缘光与地平线光。",
-    "en": "Pulls a dominant colour from the current wallpaper for the prism rim and the horizon glow."
+    "zh": "从当前图片壁纸提取主色，供主题样式使用。",
+    "en": "Samples an accent colour from the current image wallpaper for theme styles."
   },
   "wallpaperFilterTitle": {
     "zh": "壁纸滤镜",

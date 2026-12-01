@@ -51,9 +51,8 @@ const FILTER_CSS: Record<string, string> = {
  * and `data-dsh-deepcraft-wallpaper-media="video"` gates the stylesheet's
  * body::after veil to it alone, so an image is never dimmed twice.
  *
- * A tone layer (`wallpaper-tone.ts`) rides the same mount: its vignette and
- * grain lie over either media, and the dominant colour it samples feeds the
- * prism rim and the horizon glow while `wallpaperAccent` is on.
+ * The tone layer (`wallpaper-tone.ts`) supplies the vignette and grain and
+ * publishes the sampled image colour while `wallpaperAccent` is on.
  *
  * It installs while `wallpaperSource` is `custom` or `builtin` (the manifest's
  * live switch, D72); both surfaces stay bare while the host half holds no

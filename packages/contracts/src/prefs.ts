@@ -218,7 +218,7 @@ export const PREFS = {
   prismRim: { type: 'boolean', default: true },
   /** The composer's caret glow: a smooth trailing bar at the text insertion point. */
   smoothCaret: { type: 'boolean', default: true },
-  /** The home page's horizon glow and ASCII rain behind the hero. */
+  /** The monospace glyph field behind the home and conversation pages. */
   heroHorizon: { type: 'boolean', default: true },
   /** A second island pet beside the chat pet, and the corner ornaments it lives among. */
   companions: { type: 'boolean', default: true },
@@ -255,7 +255,7 @@ export const PREFS = {
   wallpaperBuiltinId: { type: 'text', default: 'cindy-whisper', max: 40 },
   /** The canvas theme the `dynamic` source paints. */
   wallpaperDynamicId: { type: 'choice', values: DYNAMIC_WALLPAPERS, default: DYNAMIC_WALLPAPER_AURORA },
-  /** Whether the wallpaper's dominant colour feeds the prism rim and the horizon glow. */
+  /** Whether to publish the image wallpaper's sampled accent colour. */
   wallpaperAccent: { type: 'boolean', default: true },
   /** The colour treatment baked into an image wallpaper. */
   wallpaperFilter: { type: 'choice', values: WALLPAPER_FILTERS, default: WALLPAPER_FILTER_NONE },

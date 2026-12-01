@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-01",
+  "group": "removals",
+  "order": 0,
+  "external": false,
+  "zh": "移除首页和会话页的地平线光带与鼠标跟随光晕，保留字符矩阵开关。",
+  "en": "Remove the horizon glow and pointer-following halo from the home and conversation pages while retaining the glyph field switch."
+}

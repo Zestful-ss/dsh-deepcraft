@@ -1,31 +1,12 @@
-import { observeSize, subscribeMutations } from '@dsh-deepcraft/engine/bus'
+import { observeSize } from '@dsh-deepcraft/engine/bus'
 import { cacheFirstMatch } from '@dsh-deepcraft/engine/host'
-import { DARK_THEME_ATTRIBUTE } from '@dsh-deepcraft/contracts/dom'
-import { PALETTE_ATTR } from '../../constants'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
 import type manifest from './hero-horizon.manifest'
 
-/**
- * The conversation column's glyph field and its horizon (hero-horizon.css): one
- * absolutely positioned layer inside the center column, carrying a grid of
- * monospace glyphs and a glow along the column's bottom edge. The layer is the
- * column's own child, so it stands under the hero and under a running
- * conversation alike and never re-mounts when the phase flips.
- *
- * Nothing here runs a frame loop: the settle rule counts every
- * `requestAnimationFrame` the page asks for, and a loop would keep the page from
- * ever settling (D66). The glyphs ride endless CSS animations — the page's own
- * life — and the grid is rebuilt only when the column's size crosses a cell.
- *
- * The glyph alphabet, the digit share and the dim resting alpha follow the
- * optical matrix of `0DNANCY/agy-claude-style` (MIT, THIRD_PARTY_NOTICES.md);
- * the field is painted as DOM cells rather than a canvas because a canvas needs
- * a frame loop this skin refuses to own.
- */
+// The column owns the layer across both phases. The cells animate in CSS so
+// their motion never keeps the page's frame scheduler from settling (D66).
 const HORIZON_ATTR = 'data-dsh-deepcraft-horizon'
-/** Present while the pointer stands inside the column, which is when its light shows. */
-const POINTER_ATTR = 'data-dsh-deepcraft-horizon-pointer'
 /** The host's center column, which the parts pass marks inside the root slot. */
 const COLUMN_SELECTOR = '[data-dsh-deepcraft-part~="center-column"]'
 /** The grid's pitch and the type size drawn in it, in CSS pixels. */
@@ -87,13 +68,11 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   let alive = true
   let columns = 0
   let rows = 0
-  /** The column's box, kept between pointer moves so a move costs no layout read. */
-  let box: DOMRect | null = null
 
   /** Build the glyph grid for the column's current box; the stylesheet times each cell off its own index. */
   function buildGrid() {
     if (grid === null || host === null) return
-    box = host.getBoundingClientRect()
+    const box = host.getBoundingClientRect()
     const nextColumns = Math.max(1, Math.min(Math.ceil(box.width / CELL_W), 64))
     const nextRows = Math.max(1, Math.min(Math.ceil(box.height / CELL_H), Math.ceil(MAX_CELLS / nextColumns)))
     if (nextColumns === columns && nextRows === rows) return
@@ -136,16 +115,8 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     layer?.remove()
     layer = null
     grid = null
-    if (host !== null) {
-      host.removeEventListener('pointermove', onPointerMove)
-      host.removeEventListener('pointerleave', clearPointer)
-      clearPointer()
-      host.removeAttribute(HORIZON_ATTR)
-      host.style.removeProperty('--dsh-deepcraft-horizon-x')
-      host.style.removeProperty('--dsh-deepcraft-horizon-y')
-    }
+    host?.removeAttribute(HORIZON_ATTR)
     host = null
-    box = null
     columns = 0
     rows = 0
   }
@@ -163,19 +134,11 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     node.style.position = 'absolute'
     node.style.inset = '0'
     node.style.pointerEvents = 'none'
-    const glow = document.createElement('span')
-    glow.className = 'dsh-deepcraft-horizon-glow'
     grid = document.createElement('span')
     grid.className = 'dsh-deepcraft-horizon-grid'
-    const light = document.createElement('span')
-    light.className = 'dsh-deepcraft-horizon-light'
-    node.append(glow, grid, light)
+    node.appendChild(grid)
     layer = node
     next.prepend(node)
-    next.addEventListener('pointermove', onPointerMove, { passive: true })
-    next.addEventListener('pointerleave', clearPointer)
-    // The grid rebuild re-reads the box, so the pointer's cached one follows the
-    // column's own resizes without a read per move.
     stopSize = observeSize(next, () => { buildGrid() })
     buildGrid()
   }
@@ -192,51 +155,15 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     if (layer.parentNode !== host) host.prepend(layer)
   }
 
-  function clearPointer() {
-    host?.removeAttribute(POINTER_ATTR)
-  }
-
-  /** The pointer's own light: two percentages the stylesheet reads for a local lift. */
-  function onPointerMove(event: PointerEvent) {
-    if (host === null || box === null || box.width === 0 || box.height === 0) return
-    const inside = event.clientX >= box.left && event.clientX <= box.right
-      && event.clientY >= box.top && event.clientY <= box.bottom
-    if (!inside) {
-      clearPointer()
-      return
-    }
-    if (host.getAttribute(POINTER_ATTR) === null) host.setAttribute(POINTER_ATTR, '')
-    host.style.setProperty('--dsh-deepcraft-horizon-x', `${(((event.clientX - box.left) / box.width) * 100).toFixed(1)}%`)
-    host.style.setProperty('--dsh-deepcraft-horizon-y', `${(((event.clientY - box.top) / box.height) * 100).toFixed(1)}%`)
-  }
-
-  /** A scroll moves the column's box without resizing it. */
-  function onScroll() {
-    if (host === null) return
-    box = host.getBoundingClientRect()
-  }
-
-  const offTheme = subscribeMutations(document.body, {
-    attributes: true,
-    attributeFilter: [DARK_THEME_ATTRIBUTE, PALETTE_ATTR],
-  }, () => { sync() })
-
   ui.heroHorizon = {
     measure() { sync() },
     sync,
     reposition() { sync() },
   }
-  window.addEventListener('blur', clearPointer)
-  document.addEventListener('scroll', onScroll, { passive: true, capture: true })
-  window.addEventListener('resize', onScroll, { passive: true })
   sync()
 
   return () => {
     alive = false
-    offTheme()
-    window.removeEventListener('blur', clearPointer)
-    document.removeEventListener('scroll', onScroll, { capture: true })
-    window.removeEventListener('resize', onScroll)
     detach()
     delete ui.heroHorizon
   }
