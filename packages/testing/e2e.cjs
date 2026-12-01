@@ -209,10 +209,9 @@ async function runScenario(name, options) {
     delayMs: scenario.delayMs ?? options.delayMs,
     vars: { workspace, workspaceCode: workspace.replaceAll('\\', '\\\\') },
   })
-  // A scenario that draws the account surfaces signs in against the scripted
-  // platform: the host's account provider reads it over loopback, from a store
-  // of this boot's own, and the account's model route answers from the same
-  // scripted model service as the key route.
+  // The signed-in host reads profile and notifications at separate origins,
+  // both served by the scripted platform. The account and key model routes
+  // use the same scripted model service.
   const platform = scenario.account === true ? await startMockPlatform() : null
   const accountPatch = []
   if (platform !== null) {
@@ -221,7 +220,8 @@ async function runScenario(name, options) {
     accountStore(store, platform.url)
     accountPatch.push(
       '- id: credentials', '  config:', `    path: ${JSON.stringify(store)}`,
-      '- id: deepseek-account', '  config:', `    platformOrigin: ${platform.url}`, '    allowLoopbackHttp: true', `    inferenceOrigin: ${mock.url}`,
+      '- id: deepseek-account', '  config:', '    allowLoopbackHttp: true',
+      `    platformOrigin: ${platform.url}`, `    harnessOrigin: ${platform.url}`, `    inferenceOrigin: ${mock.url}`,
       '- id: llm-deepseek-account', '  config:', `    baseURL: ${mock.url}`,
     )
   }

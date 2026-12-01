@@ -3,15 +3,13 @@
  * mock-platform.cjs — the scripted DeepSeek account platform for the
  * end-to-end lane (D66).
  *
- * The host's own account provider (`@deepseek-ai/dsh-deepseek-account-platform`)
- * reads a signed-in reader's profile and wallets from the platform origin its
- * config names, and accepts a loopback HTTP origin when `allowLoopbackHttp` is
- * set. A scenario that needs the account surfaces drawn — the account menu, the
- * avatar picture, the balance row — points that origin here and stores a grant
- * issued by it (`accountStore`), so the host walks its real sign-in state
- * against answers this file scripts: one reader, a picture, one wallet and no
- * bonuses. Every answer wears the platform's envelope, and an unknown path is a
- * 404 the host reports, so a request this script does not know fails loudly.
+ * The host's account provider reads the signed-in reader's profile, wallets
+ * and notifications from its configured origins. It accepts loopback HTTP
+ * when `allowLoopbackHttp` is set. A scenario that needs the account surfaces
+ * drawn points both origins here and stores a grant issued by this service
+ * (`accountStore`). The fixture answers with one reader, a picture, one wallet
+ * and empty bonus and notification lists. Every answer uses the platform's
+ * envelope, and unknown paths return a 404 the host reports.
  *
  * Usage: node packages/testing/mock-platform.cjs [--port <n>]
  */
@@ -43,6 +41,7 @@ const ROUTES = {
   'GET /api/v0/users/get_user_summary': () => ({ normal_wallets: [{ currency: 'CNY', balance: '12.34' }], bonus_wallets: [] }),
   'GET /api/v0/users/get_unnotified_bonuses': () => [],
   'POST /api/v0/users/ack_bonus_notified': () => ({}),
+  'GET /api/v0/users/notifications/list': () => ({ next_poll_after: 60, notifications: [] }),
   'POST /auth-api/v0/users/logout': () => ({}),
 }
 
