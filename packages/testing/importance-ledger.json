@@ -134,11 +134,6 @@
       "prop": "display",
       "verdict": "unmatched"
     },
-    "body[data-dsh-deepcraft] [data-slot=\"sidebar.footer.action\"]>[data-slot-item]:has(>.dshRemoteSidebarEntry){display:flex!;flex:none;justify-content:center;width:36px}|display": {
-      "selector": "body[data-dsh-deepcraft] [data-slot=\"sidebar.footer.action\"]>[data-slot-item]:has(>.dshRemoteSidebarEntry)",
-      "prop": "display",
-      "verdict": "third-party"
-    },
     "html[data-dsh-theme-transitioning] body[data-dsh-deepcraft][data-dsh-theme-transitioning] *{transition:none!}|transition": {
       "selector": "html[data-dsh-theme-transitioning] body[data-dsh-deepcraft][data-dsh-theme-transitioning] *",
       "prop": "transition",

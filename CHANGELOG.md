@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">问题修复</h3>
+
+- 修复桌面端侧栏底部的远程工作区入口仍显示文字的问题，三个插件入口保持图标按钮。
+
+<h3 id="en-unreleased">Bug Fixes</h3>
+
+- Fix the Remote Workspace entry in the desktop sidebar footer still showing its label, so the three plugin entries stay icon buttons.
+
 ## [0.46.7] - 2026-12-01
 
 [中文](#cn-0.46.7) | [English](#en-0.46.7)

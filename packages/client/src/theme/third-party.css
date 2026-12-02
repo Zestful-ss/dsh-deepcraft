@@ -23,12 +23,9 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
 }
 
 
-/* The host's rail can hold one footer button per line (D81). */
-body[data-dsh-deepcraft] [data-dsh-deepcraft-part~="footer-actions"]:has(.bt-return, .dshRemoteSidebarEntry) {
-  max-width: 100%;
-  flex-wrap: wrap;
-}
-
+/* Remote reads the footer row's seats and drops its label once a third entry
+   shares the row; a wrapping row pins its label form, so the row keeps the
+   host's own nowrap layout. These two draw their label inline and collapse. */
 body[data-dsh-deepcraft] [data-slot="sidebar.footer.action"] :is(.bt-return, [data-dpr-mode]) {
   box-sizing: border-box;
   flex: none;
@@ -56,11 +53,3 @@ body[data-dsh-deepcraft] [data-slot="sidebar.footer.action"] [data-dpr-mode] > s
   clip-path: inset(50%);
 }
 
-/* A narrow flex parent makes Remote render its own icon button, including the
-   connected state's exit action. The slot item has inline display: contents. */
-body[data-dsh-deepcraft] [data-slot="sidebar.footer.action"] > [data-slot-item]:has(> .dshRemoteSidebarEntry) {
-  display: flex !important;
-  flex: none;
-  justify-content: center;
-  width: 36px;
-}
