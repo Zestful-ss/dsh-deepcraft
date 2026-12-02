@@ -11,9 +11,6 @@ export default {
   stylesheets: [
     { file: 'petdex.css', rank: 365 },
     { file: 'island.css', rank: 366 },
-    // The second pet and the corner ornaments: after island.css so the
-    // companion's offset and the greet lean win over the base states.
-    { file: 'companions.css', rank: 376 },
   ],
   settingsRows: [{
     tab: 'appearance',
@@ -40,20 +37,6 @@ export default {
     parent: 'mascot',
     title: 'mascotScopeTitle',
     choiceLabels: { home: 'mascotScopeHome', all: 'mascotScopeAll' },
-  }, {
-    // The second pet and its corner shelf follow the chat pet.
-    tab: 'appearance',
-    rank: 45,
-    pref: 'companions',
-    title: 'companionsTitle',
-    desc: 'companionsDesc',
-  }, {
-    tab: 'appearance',
-    rank: 46,
-    pref: 'ornaments',
-    parent: 'companions',
-    title: 'ornamentsTitle',
-    desc: 'ornamentsDesc',
   }],
   cases: ['petdex-claude', 'petdex-deepseek']
 } satisfies FeatureManifest

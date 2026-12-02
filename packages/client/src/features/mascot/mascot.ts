@@ -1,7 +1,6 @@
 import { MASCOT_OFF, MASCOT_PETDEX, MASCOT_SCOPE_ALL } from '../../constants'
 import { readPrefs, resolveMascot } from '../../core/prefs'
 import { createPetdexMascot } from './petdex'
-import { createCompanions } from './companions'
 import { createIslandMascot, isIslandPet } from './island'
 import { decodePet, ensurePet, loadPetLibrary } from '../../shared/petdex'
 import { loadPetSounds, resetPetSounds } from '../../shared/pet-sound'
@@ -16,15 +15,13 @@ import type manifest from './mascot.manifest'
  *
  * `brand` means the reader's current pet choice (`chatPet`): an island id
  * draws the packaged still sprite, every other id a Petdex package drawn from
- * its own atlas; `off` retires the composer guest. `companions` adds a second
- * island pet beside it with the corner ornaments, and `ornaments` keeps the
- * furniture alone. `mascotScope` decides whether the guest also stands in the
- * conversation. One chat instance is on the page at a time. A package that
+ * its own atlas; `off` retires the composer guest. `mascotScope` decides whether
+ * the guest also stands in the conversation. One chat instance is on the page
+ * at a time. A package that
  * cannot be fetched or decoded leaves the previous instance in place instead
  * of blanking the corner.
  */
 export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
-  const companions = createCompanions(ctx, ui)
   let petdex: { id: string, player: ReturnType<typeof createPetdexMascot> } | null = null
   /** The package the current request is for, so a pass does not start it twice. */
   let requested: string | null = null
@@ -113,9 +110,6 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     const mascot = resolveMascot(prefs)
     const conversation = prefs.mascotScope === MASCOT_SCOPE_ALL
     if (mascot === MASCOT_PETDEX) {
-      // The companion goes first: rebuilding or retiring it rewrites the anchor
-      // mark the chat pet shares, and the chat pet's own sync writes it last.
-      companions.sync(conversation, prefs)
       if (petdex !== null) petdex.player.sync(conversation)
       void openPetdex(prefs.chatPet, conversation)
     } else if (mascot === MASCOT_OFF) {
@@ -125,7 +119,6 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
 
   function onActivity() {
     petdex?.player.onActivity()
-    companions.onActivity()
   }
 
   ui.mascot = { sync, onActivity }
@@ -133,7 +126,6 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
 
   return () => {
     releaseChat()
-    companions.dispose()
     resetPetSounds()
     delete ui.mascot
   }

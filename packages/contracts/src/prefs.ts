@@ -220,10 +220,6 @@ export const PREFS = {
   smoothCaret: { type: 'boolean', default: true },
   /** The monospace glyph field behind the home and conversation pages. */
   heroHorizon: { type: 'boolean', default: true },
-  /** A second island pet beside the chat pet, and the corner ornaments it lives among. */
-  companions: { type: 'boolean', default: true },
-  /** The corner pixel ornaments: cactus, lamp and the hourglass focus timer. */
-  ornaments: { type: 'boolean', default: true },
   palette: { type: 'choice', values: PALETTES, default: PALETTE_CINDY },
   fontUi: { type: 'choice', values: FONT_UI_VALUES, default: FONT_UI_HARMONY },
   fontProse: { type: 'choice', values: FONT_PROSE_VALUES, default: FONT_FOLLOW },
@@ -295,7 +291,6 @@ export type PrefKey = keyof typeof PREFS
  */
 export const LIVE_PREFS = [
   'mascot',
-  'companions',
   'prismRim',
   'smoothCaret',
   'heroHorizon',

@@ -3,7 +3,6 @@ import { CHAIN_OVERLAY_FALLBACK_ATTRIBUTE, PHASE_ATTRIBUTE } from '@dsh-deepcraf
 import { motionReduced, readPrefs } from '../../core/prefs'
 import { createMascotSignals } from './mascot-signals'
 import type { PetdexState } from '@dsh-deepcraft/contracts/pets'
-import type { PetSoundEvent } from '@dsh-deepcraft/contracts/pet-sound'
 import type { MascotMoment } from './mascot-signals'
 import { decideStage, finishStage, freshStage, nextDecisionAt, switchSettles, takeMoment } from './mascot-stage'
 import { playPetSound, soundOfMoment } from './pet-sound'
@@ -87,14 +86,6 @@ export interface MascotCharacter {
   scale: number
   /** The installed package this character draws, when it is a Petdex pet. */
   petId?: string
-  /**
-   * A second character standing beside the reader's pet: the stylesheet keys
-   * its place and orientation on this value, written to
-   * `data-dsh-deepcraft-island-variant` when the root is built.
-   */
-  variant?: string
-  /** A companion answers the same signals without speaking the one pet's sounds. */
-  silent?: boolean
   extras: string[]
   /** Append the character's own decorations inside the strip's frame (eyes, sparkles), once per root build; decorations on the strip ride its motion. */
   decorate?(sprite: HTMLElement, strip: HTMLElement): void
@@ -171,11 +162,6 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
   /** The character's sheet pipeline. */
   const sheets = character.createSheets(onSheetReady)
 
-  /** One pet speaks for the pair; a companion beside it plays the same movements in silence. */
-  function speak(event: PetSoundEvent) {
-    if (character.silent !== true) playPetSound(event, readPrefs())
-  }
-
   /** A sheet became playable: read the state again and play what it asks for. */
   function onSheetReady() {
     if (root !== null) step()
@@ -185,7 +171,6 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
   function build() {
     const built = buildElement('span', PREFIX)
     built.setAttribute('aria-hidden', 'true')
-    if (character.variant !== undefined) built.setAttribute('data-dsh-deepcraft-island-variant', character.variant)
     sprite = buildElement('span', `${PREFIX}-sprite`)
     strip = buildElement('span', `${PREFIX}-strip`)
     sprite.appendChild(strip)
@@ -251,7 +236,7 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
     if (root === null) root = build()
     if (signals === null) {
       stage.quietSince = Date.now()
-      signals = createMascotSignals(ctx, onMoment, refresh, speak)
+      signals = createMascotSignals(ctx, onMoment, refresh, (event) => playPetSound(event, readPrefs()))
     }
     if (root.parentNode !== stand.element) stand.element.appendChild(root)
     anchorStamp.mark(stand.element, stand.place)
@@ -276,7 +261,7 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
   function onMoment(name: MascotMoment) {
     if (takeMoment(stage, name, Date.now())) step()
     const event = soundOfMoment(name)
-    if (event !== null) speak(event)
+    if (event !== null) playPetSound(event, readPrefs())
   }
 
   /** A once animation reached its last frame: whoever asked for it lets go. */
@@ -481,7 +466,7 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
     const now = Date.now()
     if (stage.clicks.length > 0 && now - stage.clicks[stage.clicks.length - 1] > TICKLE_GAP_MS) stage.clicks = []
     stage.clicks.push(now)
-    speak('select')
+    playPetSound('select', readPrefs())
     if (stage.clicks.length >= TICKLE_CLICKS) {
       stage.clicks = []
       react('tickle', 'once')
@@ -530,10 +515,5 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
     strip = null
   }
 
-  /** The element the character stands on, while it stands; null once it leaves the page. */
-  function anchor(): Element | null {
-    return anchorStamp.current()
-  }
-
-  return { sync, release, onActivity, dispose, anchor }
+  return { sync, release, onActivity, dispose }
 }
