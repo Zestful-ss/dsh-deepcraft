@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.46.9] - 2026-12-02
 
-<h3 id="cn-unreleased">移除</h3>
+[中文](#cn-0.46.9) | [English](#en-0.46.9)
+
+<h3 id="cn-0.46.9">移除</h3>
 
 - 移除输入框上方的第二只宠物，以及窗口右下角的摆件与专注沙漏。
 
-<h3 id="en-unreleased">Removals</h3>
+<h3 id="en-0.46.9">Removals</h3>
 
 - Remove the second pet above the composer and the corner ornaments with the focus hourglass.
 
