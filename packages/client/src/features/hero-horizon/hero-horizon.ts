@@ -13,7 +13,7 @@ const COLUMN_SELECTOR = '[data-dsh-deepcraft-part~="center-column"]'
 const CELL_W = 22
 const CELL_H = 24
 /** The most cells one rebuild makes, so a very large window stays cheap. */
-const MAX_CELLS = 1500
+const MAX_CELLS = 6144
 const DIGITS = '0123456789'
 const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 /** How many of the field's cells read as digits rather than letters. */
@@ -45,7 +45,7 @@ function fractalNoise(x: number, y: number) {
 
 /** The cloud scale and coverage of the field's brightness, and the floor its valleys keep. */
 const CLOUD_SCALE = 7
-const CLOUD_FLOOR = 0.08
+const CLOUD_FLOOR = 0.22
 /** The cloud brightness from which a cell joins the drifting part of the field. */
 const LIVE_CLOUD = 0.78
 
@@ -73,8 +73,8 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   function buildGrid() {
     if (grid === null || host === null) return
     const box = host.getBoundingClientRect()
-    const nextColumns = Math.max(1, Math.min(Math.ceil(box.width / CELL_W), 64))
-    const nextRows = Math.max(1, Math.min(Math.ceil(box.height / CELL_H), Math.ceil(MAX_CELLS / nextColumns)))
+    const nextColumns = Math.max(1, Math.min(Math.ceil(box.width / CELL_W), Math.ceil(MAX_CELLS / Math.ceil(box.height / CELL_H))))
+    const nextRows = Math.max(1, Math.ceil(box.height / CELL_H))
     if (nextColumns === columns && nextRows === rows) return
     columns = nextColumns
     rows = nextRows

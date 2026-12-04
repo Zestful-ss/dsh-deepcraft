@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-04",
+  "group": "fixes",
+  "order": 0,
+  "external": false,
+  "zh": "修复字符背景在较高窗口底部留空、浅色模式下字符稀疏成空白斑块的问题。",
+  "en": "Fix the glyph background leaving the lower part of tall windows blank and thinning out into empty patches in light mode."
+}
