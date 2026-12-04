@@ -4,9 +4,11 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.46.10] - 2026-12-04
 
-<h3 id="cn-unreleased">问题修复</h3>
+[中文](#cn-0.46.10) | [English](#en-0.46.10)
+
+<h3 id="cn-0.46.10">问题修复</h3>
 
 - 修复字符背景在较高窗口底部留空、浅色模式下字符稀疏成空白斑块的问题。
 
@@ -14,7 +16,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 - 构建的语法树读取迁移到 TypeScript 异步通道，恢复 Windows 上的本地构建。
 
-<h3 id="en-unreleased">Bug Fixes</h3>
+<h3 id="en-0.46.10">Bug Fixes</h3>
 
 - Fix the glyph background leaving the lower part of tall windows blank and thinning out into empty patches in light mode.
 

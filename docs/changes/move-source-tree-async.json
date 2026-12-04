@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-04",
-  "group": "chores",
-  "order": 1,
-  "external": false,
-  "zh": "构建的语法树读取迁移到 TypeScript 异步通道，恢复 Windows 上的本地构建。",
-  "en": "Move the build's source-tree read onto TypeScript's async channel, restoring local builds on Windows."
-}
