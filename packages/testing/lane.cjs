@@ -99,8 +99,15 @@ function watchPage(page, read, arg) {
     observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true })
     const started = performance.now()
     let lastChange = started
-    const landed = () => document.getAnimations().every((animation) => (animation.playState !== 'running' && animation.playState !== 'pending') ||
-      animation.effect?.getComputedTiming().iterations === Infinity)
+    // A scroll-driven animation reports running for as long as its scroller
+    // exists: its progress answers the scroll position, not the clock, and it
+    // never finishes. Infinite loops and scroll timelines are both steady
+    // state, and the verdict waits on what still moves on its own clock.
+    const landed = () => document.getAnimations().every((animation) => {
+      if (animation.playState !== 'running' && animation.playState !== 'pending') return true
+      if (animation.effect?.getComputedTiming().iterations === Infinity) return true
+      return animation.timeline !== null && !(animation.timeline instanceof DocumentTimeline)
+    })
     const look = () => {
       if (reader !== null) frames.push(reader(input))
       quiet = changed ? 0 : quiet + 1

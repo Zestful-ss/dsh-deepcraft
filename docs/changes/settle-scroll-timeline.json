@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-06",
+  "group": "chores",
+  "order": 0,
+  "external": false,
+  "zh": "端到端车道的稳定判据把滚动驱动的动画视作常态：滚动时间线永远处于运行态，其进度回答的是滚动位置而非时钟，等待它结束等同于等待永不发生的事件。",
+  "en": "The end-to-end lane's settle judge treats scroll-driven animations as steady state: a scroll timeline runs forever because its progress answers the scroll position rather than a clock, and waiting for it to finish is waiting for an event that never comes."
+}
