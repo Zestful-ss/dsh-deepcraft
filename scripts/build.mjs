@@ -418,7 +418,17 @@ async function main() {
     ...loadModule('packages/assets/fonts-catalogue.ts'),
     ...loadModule('packages/client/src/theme/fonts.ts'),
   }
-  const css = buildStylesheet({ sheets, srcDir: SRC, sources, tokenDoc, fonts: fontCatalog, gates: CONSTANTS.gates, images })
+  // A deferred feature's stylesheets leave the main sheet with it (D72): they
+  // style elements only that feature writes, so the page needs them when the
+  // feature installs, and paying them in the bundle defeats the split. The
+  // split is keyed on the manifest's own sheets list — the feature directory a
+  // stylesheet sits in is what names its owner.
+  const deferredOwners = Object.fromEntries(
+    manifests
+      .filter((manifest) => manifest.load === 'deferred')
+      .flatMap((manifest) => manifest.stylesheets.map((sheet) => [`features/${manifest.dir}/${sheet.file}`, manifest.id])),
+  )
+  const css = buildStylesheet({ sheets, deferredOwners, srcDir: SRC, sources, tokenDoc, fonts: fontCatalog, gates: CONSTANTS.gates, images })
   // The @font-face sheet is a routed asset, hashed like the chunks: the slice
   // registrations are hundreds of rules of pure data the page's script would
   // otherwise parse and hold as one string on top of the CSSOM. The link the
@@ -429,6 +439,18 @@ async function main() {
     type: 'text/css; charset=utf-8',
     text: fontFacesSheet(fontCatalog),
   })
+  // Each deferred feature's sheet is a routed asset on the font sheet's own
+  // mechanism: a `<link>` the feature's install mounts (core/stylesheet.ts),
+  // so the rules reach the CSSOM with the chunk that carries the elements they
+  // style, and never re-enter the page's JavaScript.
+  const featureSheets = Object.fromEntries(
+    Object.entries(css.deferred).map(([id, text]) => [id, routeText(plan, {
+      file: `generated/${id}.css`,
+      name: `${createHash('sha256').update(text).digest('hex').slice(0, 12)}.css`,
+      type: 'text/css; charset=utf-8',
+      text,
+    }).url]),
+  )
   if (writeTokenTable(STYLE_GUIDE, tokenDoc, CONSTANTS.gates.palette.ids)) console.log('built docs/STYLE.md token table from packages/client/src/theme/tokens.json')
   if (writeMotionTable(STYLE_GUIDE, tokenDoc)) console.log('built docs/STYLE.md motion table from packages/client/src/theme/tokens.json')
   if (writeLayerTable(STYLE_GUIDE, tokenDoc)) console.log('built docs/STYLE.md layer table from packages/client/src/theme/tokens.json')
@@ -438,6 +460,9 @@ async function main() {
   const generated = generatedModule({
     STYLESHEET: css.main,
     FONT_FACES_URL: facesEntry.url,
+    // The deferred features' own sheets, by feature id, as asset route
+    // addresses (D72): the entry mounts one when the feature installs.
+    FEATURE_SHEETS: featureSheets,
     // Vendor lockups: one markup table plus the word each lockup stands in for.
     COMBINE_SVGS: Object.fromEntries(Object.entries(combines).map(([id, item]) => [id, item.svg])),
     COMBINE_WORDS: Object.fromEntries(Object.entries(combines).map(([id, item]) => [id, item.word])),
@@ -585,6 +610,9 @@ async function main() {
   console.log(`built lib/client.js (${Buffer.byteLength(bundle)} bytes, build ${buildId}) from packages/client/src/ (${bundled.size} modules + ${sheets.length} stylesheets + ${Object.keys(combines).length} lockups)`)
   for (const [id, url] of Object.entries(chunkUrls)) {
     console.log(`built the deferred feature "${id}" as ${url} (${Buffer.byteLength(plan.entries.get(`chunks/${id}.js`).text)} bytes)`)
+  }
+  for (const [id, url] of Object.entries(featureSheets)) {
+    console.log(`routed the deferred feature "${id}"'s sheet as ${url} (${Buffer.byteLength(plan.entries.get(`generated/${id}.css`).text)} bytes)`)
   }
   const pruned = cache.prune()
   const { hits, misses } = cache.counts()

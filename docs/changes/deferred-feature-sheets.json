@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-05",
+  "group": "improvements",
+  "order": 0,
+  "external": false,
+  "zh": "延迟加载功能的样式表移出主样式表，按功能拆分为路由资产，随功能块到达时装配、随功能拆卸时卸载，启动包体随之减小约二十四千字节。",
+  "en": "Deferred features' stylesheets leave the main stylesheet for per-feature routed assets, linked when the feature's chunk installs and unlinked with its teardown, shrinking the boot bundle by about 24 kilobytes."
+}

@@ -10,7 +10,7 @@ import { adoptPrefs, adoptSettingsForm, clearPrefsAttributes, disposePrefsBindin
 import { reportFeatureFailure } from '@dsh-deepcraft/engine/scheduler'
 import { installScheduler } from './core/scheduler'
 import type { HandleName, Ui } from './core/scheduler'
-import { mountFontFaces, mountStylesheet, parkForeignSheets } from './core/stylesheet'
+import { mountFeatureSheet, mountFontFaces, mountStylesheet, parkForeignSheets } from './core/stylesheet'
 import { pageOwner, subscribePageOwner } from './shared/visual-owner'
 import type { PageOwner } from './shared/visual-owner'
 import { loadFeatureChunk } from './core/chunks'
@@ -219,7 +219,10 @@ export function apply(ctx: HostContext) {
 
   /**
    * Install one feature, or, for a deferred one whose chunk has not arrived
-   * yet, send for the chunk: the arrival installs it (D72).
+   * yet, send for the chunk: the arrival installs it (D72). A deferred
+   * feature's own sheet links in the same move and unlinks with its teardown
+   * — the rules style elements only that feature writes, so they arrive with
+   * the elements and leave with them (core/stylesheet.ts).
    */
   function installFeature(feature: Feature) {
     if (feature.chunk === undefined) {
@@ -229,7 +232,12 @@ export function apply(ctx: HostContext) {
     }
     const run = arrived.get(feature.id)
     if (run === undefined) awaitFeature(feature, feature.chunk)
-    else install(feature.id, handleName(feature), () => run(ctx, ui))
+    else install(feature.id, handleName(feature), () => {
+      const unlink = mountFeatureSheet(feature.id)
+      const stop = run(ctx, ui)
+      if (typeof stop === 'function') return () => { stop(); unlink() }
+      return unlink
+    })
   }
 
   /**
@@ -256,7 +264,7 @@ export function apply(ctx: HostContext) {
       awaited.delete(feature.id)
       arrived.set(feature.id, run)
       if (!belongs(feature)) return
-      install(feature.id, handleName(feature), () => run(ctx, ui))
+      installFeature(feature)
       // The feature's handle joins the next pass, which nothing else asks for.
       if (typeof ui.schedule === 'function') ui.schedule()
     }, (error: unknown) => {

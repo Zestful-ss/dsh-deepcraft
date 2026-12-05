@@ -7,6 +7,8 @@ declare module 'virtual:dsh-deepcraft/generated' {
   export const STYLESHEET: string
   /** The @font-face sheet's hashed address on the asset route (scripts/shared/design-tokens.mjs fontFacesSheet); the page links it rather than carrying it in this bundle. */
   export const FONT_FACES_URL: string
+  /** The deferred features' own sheets, by feature id, as hashed addresses on the asset route (D72); the entry links one when the feature installs and unlinks it with the feature's teardown. */
+  export const FEATURE_SHEETS: Record<string, string>
   /** Vendor lockup markup by brand id (packages/assets/src/icons/combine/). */
   export const COMBINE_SVGS: Record<string, string>
   /** The vendor's own word each lockup draws, by brand id. */

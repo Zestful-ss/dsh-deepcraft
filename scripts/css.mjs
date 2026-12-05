@@ -442,19 +442,33 @@ function checkHolds(relations) {
 }
 
 /**
- * Every sheet in cascade order, checked, gated and joined.
+ * Every sheet in cascade order, checked, gated, and split into the sheet the
+ * bundle mounts at once and one sheet per deferred feature (D72).
+ *
+ * The checks read the sheets whole, before the split — the joined text in
+ * rank order is what they know — so a scope, token, part, hold or keyframes
+ * rule is checked the same whether its sheet ships with the bundle or with a
+ * chunk. The document order stops matching the ranks for the deferred sheets,
+ * which link after the main sheet; that holds because the skin's rules are
+ * scoped to their own features' elements and marks — the overlap analysis
+ * this change carries reads every equal-weight pair and finds no element the
+ * two sides can both name.
  *
  * @param options.sheets - `{ file, rank, scope? }` in cascade order (TOKEN_SHEET generated).
+ * @param options.deferredOwners - a stylesheet's path from `srcDir` → the deferred
+ *     feature's id its sheet leaves the main one with; sheets no deferred feature
+ *     owns stay immediate.
  * @param options.srcDir - the source directory.
  * @param options.sources - the browser half on its syntax tree (scripts/source-tree.mjs).
  * @param options.tokenDoc - packages/client/src/theme/tokens.json (loadTokens).
  * @param options.fonts - packages/assets/fonts-catalogue.ts and packages/client/src/theme/fonts.ts: the faces and role stacks.
  * @param options.gates - `{ palette: { attribute, ids, host } }`.
  * @param options.images - brand mark name → its address, for the token sheet.
- * @returns `{ main }`: the theme's sheet, minified once every check has read
- *     every sheet.
+ * @returns `{ main, deferred }`: the theme's sheet and each deferred feature's
+ *     own sheets in cascade order, minified once every check has read every
+ *     sheet.
  */
-export function buildStylesheet({ sheets, srcDir, sources, tokenDoc, fonts, gates, images }) {
+export function buildStylesheet({ sheets, deferredOwners, srcDir, sources, tokenDoc, fonts, gates, images }) {
   const names = { skin: new Set(), host: new Set() }
   const read = new Map()
   const parts = new Map()
@@ -466,7 +480,6 @@ export function buildStylesheet({ sheets, srcDir, sources, tokenDoc, fonts, gate
       : fs.readFileSync(path.join(srcDir, sheet.file), 'utf8').replace(/\r\n/g, '\n')
     return { sheet, text: processSheet(sheet, source, gates, names, read, parts, relations, keyframes).replace(/\n+$/, '') }
   })
-  const joined = () => processed.map((item) => item.text).join('\n\n')
   for (const name of names.skin) {
     if (!names.host.has(name)) throw new Error(`build: ${name} is defined under a skin palette but has no alias under the host's`)
   }
@@ -480,9 +493,29 @@ export function buildStylesheet({ sheets, srcDir, sources, tokenDoc, fonts, gate
     ...tokenDoc.motion.map((item) => item.value),
   ].join('\n')
   checkTokensRead(tokenDoc, readers, sources)
-  const main = minifyCss(joined())
-  checkImportance(main, srcDir)
-  return { main }
+  // The split comes last: one group per deferred feature, its own sheets in
+  // cascade order inside it, and everything else the immediate sheet.
+  const groups = new Map()
+  for (const item of processed) {
+    const owner = deferredOwners[item.sheet.file] ?? ''
+    if (!groups.has(owner)) groups.set(owner, [])
+    groups.get(owner).push(item.text)
+  }
+  for (const file of Object.keys(deferredOwners)) {
+    if (!processed.some((item) => item.sheet.file === file)) throw new Error(`build: the deferred owners list names ${file}, which no manifest's sheets carry`)
+  }
+  const emit = (texts) => {
+    const sheet = minifyCss(texts.join('\n\n'))
+    checkImportance(sheet, srcDir)
+    return sheet
+  }
+  const main = emit(groups.get(''))
+  const deferred = Object.fromEntries(
+    [...groups.entries()]
+      .filter(([owner]) => owner !== '')
+      .map(([owner, texts]) => [owner, emit(texts)]),
+  )
+  return { main, deferred }
 }
 
 /**
