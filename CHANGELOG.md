@@ -4,6 +4,42 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">体验优化</h3>
+
+- 改善启动速度：四百多个字体声明移出主包，按内容哈希独立下发，主题脚本体积缩小三分之二。
+- 改善滚动与流式输出时的流畅度：变更观察改为增量注册、静默属性判定按批共享、订阅风暴不再反复重挂观察器。
+- 改善壁纸加载速度：滤镜与模糊的烘焙结果按输入缓存，重复启动与重复调节直接回放。
+
+### 问题修复
+
+- 修复一帧之内取消后重新请求的任务永久不再运行的问题，代际语义确保取消只作数于它拿到的那次请求。
+- 修复页面移交他方期间关闭开关的特性在收回页面后仍然复活的问题。
+- 修复客户端中途断开的上传请求使宿主处理流程永久悬挂的问题。
+- 修复单个特性在帧调度或指针分发中抛错时波及其他特性同帧环节的问题。
+
+### 移除
+
+- 移除宿主从未向任何界面开放的用量统计通道及其账本、记录与会话日志折叠模块，共约一千三百行。
+
+<h3 id="en-unreleased">Improvements</h3>
+
+- Improve startup: the four hundred font-face declarations leave the main bundle for a content-hashed sheet of their own, shrinking the theme script by two thirds.
+- Improve smoothness while scrolling and streaming: mutation observation registers incrementally, quiet-attribute checks are shared per batch, and subscription bursts no longer reattach the observer per feature.
+- Improve wallpaper loading: filter and blur bakes are cached by their inputs, so repeat startups and repeated adjustments replay them directly.
+
+### Bug Fixes
+
+- Fix a task cancelled and re-requested inside one frame never running again; generation semantics make a cancel count only for the request it was handed.
+- Fix features switched off while another owner holds the page reviving once the page is taken back.
+- Fix uploads abandoned mid-way by the client hanging the host's handler forever.
+- Fix one feature throwing inside the frame scheduler or pointer dispatch taking down the other features' phases in the same frame.
+
+### Removals
+
+- Remove the usage roll-up channel the host never exposed to any surface, with its ledger, records and session-log folding modules, about thirteen hundred lines in all.
+
 ## [0.46.10] - 2026-12-04
 
 [中文](#cn-0.46.10) | [English](#en-0.46.10)
