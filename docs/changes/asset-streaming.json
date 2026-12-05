@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-05",
+  "group": "improvements",
+  "order": 0,
+  "external": false,
+  "zh": "宿主静态资产按大小分流：一兆字节以内的路由资产保留内存缓存，超出阈值的媒体文件改为流式下发，不再整读进内存、也不阻塞事件循环。",
+  "en": "Host static assets are split by size: routed assets under one megabyte keep their in-memory cache, while media beyond the threshold streams per request instead of being read whole into memory or blocking the event loop."
+}

@@ -8,6 +8,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 <h3 id="cn-unreleased">体验优化</h3>
 
+- 宿主静态资产按大小分流：一兆字节以内的路由资产保留内存缓存，超出阈值的媒体文件改为流式下发，不再整读进内存、也不阻塞事件循环。
 - 匹配观察只订阅选择器敏感的属性，流式期间的大量类名写入不再送达无关的观察回调。
 
 ### 其他变更
@@ -16,6 +17,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 <h3 id="en-unreleased">Improvements</h3>
 
+- Host static assets are split by size: routed assets under one megabyte keep their in-memory cache, while media beyond the threshold streams per request instead of being read whole into memory or blocking the event loop.
 - Match observation subscribes only to the attributes its selector is sensitive to, so the class writes of a streaming frame no longer reach unrelated observers.
 
 ### Chores

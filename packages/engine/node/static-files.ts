@@ -2,7 +2,7 @@
  * Serving the files a plugin ships beside its code: one static file per request,
  * and the content-hashed assets a build routed rather than inlined.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliDecompressSync } from 'node:zlib'
 import type { DshContext, DshRequest, DshResponse } from './dsh'
@@ -19,13 +19,15 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
   /** The decompressed payload of each brotli-stored asset served to a client that cannot take it. */
   const unpressed = new Map<string, Buffer>()
   /**
-   * The stored bytes of each routed asset already read, compressed or plain.
-   * The names are content hashes — `immutable` in the cache-control below is
-   * the same promise — so the bytes cannot change under one name, and the
-   * video walls (megabytes each) stop blocking the host's event loop with a
-   * synchronous read per request.
+   * The stored bytes of each small routed asset already read, compressed or
+   * plain. The names are content hashes — `immutable` in the cache-control
+   * below is the same promise — so the bytes cannot change under one name.
+   * Large assets are streamed per request instead: a wall video held whole in
+   * memory per host would be the cache costing more than the read it saves.
    */
   const storedBytes = new Map<string, Buffer | null>()
+  /** The size under which a routed asset is cached in memory; above it the file streams per request. */
+  const CACHED_ASSET_BYTES = 1024 * 1024
 
   /**
    * Answer one request with a static file.
@@ -36,13 +38,23 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
    * @param body - the payload, when the caller already holds it.
    */
   function sendFile(res: DshResponse, method: string, path: string, headers: Record<string, string>, body: Buffer | null = null) {
-    // Read per request: the files are small, and an in-place edit then shows
-    // up on reload without restarting the host. An optional file the user
-    // never dropped in, or a name no build shipped — including one removed
-    // between the manifest's read and this one — is absent: 404.
-    let payload: Buffer
+    // An optional file the user never dropped in, or a name no build shipped —
+    // including one removed between the manifest's read and this one — is
+    // absent: 404. Small files are read whole: an in-place edit then shows up
+    // on reload without restarting the host. A file beyond the in-memory
+    // threshold streams: a wall video read synchronously would block the
+    // host's event loop per request.
+    if (body !== null) {
+      res.writeHead(200, {
+        ...headers,
+        'content-length': String(body.byteLength),
+      })
+      res.end(method === 'HEAD' ? undefined : body)
+      return
+    }
+    let size: number
     try {
-      payload = body ?? readFileSync(path)
+      size = statSync(path).size
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
         res.writeHead(404)
@@ -51,11 +63,39 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
       }
       throw error
     }
+    if (size <= CACHED_ASSET_BYTES) {
+      let payload: Buffer
+      try {
+        payload = readFileSync(path)
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+          res.writeHead(404)
+          res.end()
+          return
+        }
+        throw error
+      }
+      res.writeHead(200, {
+        ...headers,
+        'content-length': String(payload.byteLength),
+      })
+      res.end(method === 'HEAD' ? undefined : payload)
+      return
+    }
     res.writeHead(200, {
       ...headers,
-      'content-length': String(payload.byteLength),
+      'content-length': String(size),
     })
-    res.end(method === 'HEAD' ? undefined : payload)
+    if (method === 'HEAD') {
+      res.end()
+      return
+    }
+    // The stream is opened after the stat, so a file removed in between fails
+    // the stream after the head was written: the response ends truncated,
+    // which the content-length mismatch reports to the client as an error.
+    const stream = createReadStream(path)
+    stream.on('error', () => res.end())
+    stream.pipe(res)
   }
 
   /** The build's asset manifest, or undefined when the build has not run. */
@@ -99,11 +139,17 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
      * is cached too: a name the manifest still lists while its file is being
      * rewritten does not re-read the disk per request.
      */
+    /**
+     * The stored bytes: a small asset from memory, null for an absent file
+     * (cached either way), and undefined for a file too large to hold — its
+     * requests fall through to sendFile's own read, which streams them.
+     */
     const readStored = () => {
       const hit = storedBytes.get(name)
       if (hit !== undefined) return hit
       let bytes: Buffer | null = null
       try {
+        if (statSync(stored).size > CACHED_ASSET_BYTES) return undefined
         bytes = readFileSync(stored)
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
@@ -118,7 +164,7 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
         res.end()
         return true
       }
-      sendFile(res, method, stored, headers, bytes)
+      sendFile(res, method, stored, headers, bytes ?? null)
       return true
     }
     if (/\bbr\b/.test(req.headers['accept-encoding'] ?? '')) {
@@ -128,7 +174,7 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
         res.end()
         return true
       }
-      sendFile(res, method, stored, { ...headers, 'content-encoding': 'br' }, bytes)
+      sendFile(res, method, stored, { ...headers, 'content-encoding': 'br' }, bytes ?? null)
       return true
     }
     // A client that does not take brotli: the sheet is decompressed, so it
