@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-06",
+  "group": "fixes",
+  "order": 0,
+  "external": false,
+  "zh": "修复构建重写资产期间的两个损坏窗口：资产文件经临时文件原子替换，请求不再读到半成品；缺席文件的缓存不再把构建窗口里的 404 钉到进程余生。",
+  "en": "Fix two corruption windows while a build rewrites the assets: the files are replaced atomically through a temporary file, so a request never reads a half-written payload; an absent file is no longer cached, so a 404 caught in the window no longer lasts the process's life."
+}

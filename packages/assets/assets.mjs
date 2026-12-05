@@ -229,10 +229,24 @@ export function writeAssets(libDir, plan, { retain = false, compress = brotliCom
     : {}
   const assets = {}
   let bytes = 0
+  // Writes go through a temporary file and a rename: the host half serves
+  // these files while a rebuild is in flight, and a direct overwrite shows
+  // the name a partial payload for the rewrite's duration. A file already in
+  // place at the payload's size is the same bytes — the names are content
+  // hashes — so it is left alone, which keeps the steady-state build from
+  // touching what the live page is reading. The reaper below removes a
+  // temporary file a killed build leaves behind, since the manifest never
+  // names it.
+  const put = (target, payload) => {
+    if (fs.existsSync(target) && fs.statSync(target).size === payload.byteLength) return
+    const temporary = `${target}.tmp-${process.pid}`
+    fs.writeFileSync(temporary, payload)
+    fs.renameSync(temporary, target)
+  }
   for (const entry of plan.routed) {
     const compressed = entry.text !== undefined
     const payload = compressed ? compress(entry.bytes) : entry.bytes
-    fs.writeFileSync(path.join(dir, entry.name + (compressed ? '.br' : '')), payload)
+    put(path.join(dir, entry.name + (compressed ? '.br' : '')), payload)
     assets[entry.name] = { type: entry.type, encoding: compressed ? 'br' : null, bytes: entry.bytes.byteLength }
     bytes += payload.byteLength
   }
@@ -244,7 +258,7 @@ export function writeAssets(libDir, plan, { retain = false, compress = brotliCom
     assets[name] = asset
     kept += 1
   }
-  fs.writeFileSync(manifestPath, JSON.stringify({ version: 1, assets }, null, 2) + '\n')
+  put(manifestPath, Buffer.from(JSON.stringify({ version: 1, assets }, null, 2) + '\n'))
   for (const file of fs.readdirSync(dir)) {
     if (file === ASSETS_MANIFEST) continue
     // A stored asset is its own name, or that name plus `.br`; no asset name
