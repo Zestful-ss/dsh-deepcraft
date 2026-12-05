@@ -56,7 +56,7 @@ body[data-dsh-deepcraft] button[data-dsh-deepcraft-part~="brand-button"] {
 
 /* The host gives its sidebar rows their own `font:` shorthands, so the family is
    re-stated wherever those land; size, weight and line height stay the host's. */
-body[data-dsh-deepcraft] :is([data-pane="sidebar"], [data-dsh-deepcraft-part~="sidebar-column"], [role="tree"]) :is(
+body[data-dsh-deepcraft] :is([data-dsh-deepcraft-part~="sidebar-column"], [role="tree"]) :is(
   [data-dsh-deepcraft-part~="row-title"],
   [data-dsh-deepcraft-part~="row-project-text"],
   [data-dsh-deepcraft-part~="section-label"],
