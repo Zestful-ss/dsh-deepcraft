@@ -43,7 +43,7 @@ export function confirmDelete(options: { anchor: HTMLElement, title: string, ses
   closeOtherPopovers(POPOVER)
   const card = document.createElement('div')
   card.className = 'dsh-deepcraft-popover-card dsh-deepcraft-session-delete-card'
-  card.setAttribute('role', 'dialog')
+  card.setAttribute('role', 'alertdialog')
   card.setAttribute('aria-label', copy('deleteTitle'))
   const body = document.createElement('div')
   body.className = 'dsh-deepcraft-popover-body'

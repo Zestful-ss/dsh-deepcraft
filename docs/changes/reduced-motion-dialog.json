@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-06",
+  "group": "fixes",
+  "order": 1,
+  "external": false,
+  "zh": "修复系统偏好减少动态效果时设置预览里的宠物仍逐帧走动；修复删除确认的对话框角色，屏幕阅读器现在把它作为警告对话框播报。",
+  "en": "Fix the settings preview's pet walking frame by frame while the system prefers reduced motion; fix the deletion confirmation's dialog role, which screen readers now announce as an alert dialog."
+}

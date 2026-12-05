@@ -13,7 +13,7 @@ import {
 } from '../../shared/petdex'
 import { loadPetSounds, readPetSounds, subscribePetSounds, uploadPetSound, removePetSound } from '../../shared/pet-sound'
 import type { PetSoundEvent, PetSounds } from '../../shared/pet-sound'
-import { readPrefs } from '../../core/prefs'
+import { motionReduced, readPrefs } from '../../core/prefs'
 import { playPetSound } from './pet-sound'
 import { PET_SOUND_CHOICES, PET_SOUND_CUSTOM, PET_SOUND_OFF } from '@dsh-deepcraft/contracts/prefs'
 import { PET_SOUND_EVENTS } from '@dsh-deepcraft/contracts/pet-sound'
@@ -57,6 +57,10 @@ function PetPreview(props: { pet: PetDescriptor }) {
   const [frame, setFrame] = React.useState(0)
   React.useEffect(() => {
     setFrame(0)
+    // Reduced motion answers the preview with its first frame: the animation
+    // is the control's whole purpose, but a press on an action still swaps
+    // the pose once, so the stay costs no information.
+    if (motionReduced()) return
     const durations = PETDEX_ACTIONS[action].frameDurationsMs
     let current = 0
     let timer = 0
