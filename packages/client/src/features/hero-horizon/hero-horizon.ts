@@ -182,6 +182,10 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     alive = false
     detach()
     delete ui.heroHorizon
+    // The finder's invalidating subscription pins its generation to the bus
+    // while it lives (core/host.ts): the release keeps one document scan per
+    // added batch off every generation the page reloads through.
+    findColumn.release()
   }
 }
 

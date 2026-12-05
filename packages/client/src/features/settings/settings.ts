@@ -374,6 +374,11 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
       delete ui.settingsNav
     }
     slotsApi = null
+    // The finder's invalidating subscription pins its generation to the bus
+    // while it lives (core/host.ts): a teardown that skips the release keeps
+    // one more document scan per added batch for every generation the page
+    // has reloaded through.
+    settingsNavList.release()
     if (fiber && typeof fiber.dispose === 'function') fiber.dispose()
   }
 }
