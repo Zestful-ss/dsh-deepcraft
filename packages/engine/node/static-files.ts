@@ -36,8 +36,9 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
    * @param path - absolute file to read.
    * @param headers - content-type / cache-control pair for the payload.
    * @param body - the payload, when the caller already holds it.
+   * @param rangeHeader - the request's range header, when it carries one.
    */
-  function sendFile(res: DshResponse, method: string, path: string, headers: Record<string, string>, body: Buffer | null = null) {
+  function sendFile(res: DshResponse, method: string, path: string, headers: Record<string, string>, body: Buffer | null = null, rangeHeader?: string) {
     // An optional file the user never dropped in, or a name no build shipped —
     // including one removed between the manifest's read and this one — is
     // absent: 404. Small files are read whole: an in-place edit then shows up
@@ -82,8 +83,42 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
       res.end(method === 'HEAD' ? undefined : payload)
       return
     }
+    /**
+     * One byte range, for the media a `<video>` element asks for in pieces:
+     * a browser that cannot seek refuses the file outright on some engines,
+     * and a moov atom at the tail costs the whole download without it. A
+     * start beyond the end is a 416; anything richer than a single byte
+     * range falls through to the full body, which the spec allows a server
+     * to answer any range request with. Only the streamed path needs this:
+     * a cached body is cheap to send whole and small enough not to seek in.
+     */
+    const range = /^bytes=(\d+)-(\d*)$/.exec(rangeHeader ?? '')
+    if (range !== null) {
+      const start = Number(range[1])
+      const end = range[2] === '' ? size - 1 : Math.min(Number(range[2]), size - 1)
+      if (start >= size || end < start) {
+        res.writeHead(416, { 'content-range': `bytes */${size}` })
+        res.end()
+        return
+      }
+      res.writeHead(206, {
+        ...headers,
+        'accept-ranges': 'bytes',
+        'content-range': `bytes ${start}-${end}/${size}`,
+        'content-length': String(end - start + 1),
+      })
+      if (method === 'HEAD') {
+        res.end()
+        return
+      }
+      const stream = createReadStream(path, { start, end })
+      stream.on('error', () => res.end())
+      stream.pipe(res)
+      return
+    }
     res.writeHead(200, {
       ...headers,
+      'accept-ranges': 'bytes',
       'content-length': String(size),
     })
     if (method === 'HEAD') {
@@ -135,14 +170,13 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
     }
     const method = req.method ?? 'GET'
     /**
-     * The stored bytes, from memory where a request has read them before. null
-     * is cached too: a name the manifest still lists while its file is being
-     * rewritten does not re-read the disk per request.
-     */
-    /**
-     * The stored bytes: a small asset from memory, null for an absent file
-     * (cached either way), and undefined for a file too large to hold — its
-     * requests fall through to sendFile's own read, which streams them.
+     * The stored bytes: a small asset from memory, undefined for a file too
+     * large to hold — its requests fall through to sendFile's own read, which
+     * streams them. An absent file is never cached: the bytes are immutable
+     * under one content hash, but absence is not — the build rewrites assets
+     * in place while the host keeps serving, and a negative entry cached in
+     * that window would answer 404 for the process's remaining life. The
+     * re-read costs one stat per request of a name that should not exist.
      */
     const readStored = () => {
       const hit = storedBytes.get(name)
@@ -154,7 +188,7 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
       }
-      storedBytes.set(name, bytes)
+      if (bytes !== null) storedBytes.set(name, bytes)
       return bytes
     }
     if (asset.encoding !== 'br') {
@@ -164,7 +198,7 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
         res.end()
         return true
       }
-      sendFile(res, method, stored, headers, bytes ?? null)
+      sendFile(res, method, stored, headers, bytes ?? null, req.headers.range)
       return true
     }
     if (/\bbr\b/.test(req.headers['accept-encoding'] ?? '')) {

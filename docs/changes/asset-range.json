@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-06",
+  "group": "improvements",
+  "order": 0,
+  "external": false,
+  "zh": "路由的大资产应答范围请求：视频壁纸的播放与拖动进度不再依赖浏览器对全量响应的容错。",
+  "en": "Large routed assets answer range requests: a video wallpaper's playback and seek no longer depend on the browser tolerating a full-body response."
+}
