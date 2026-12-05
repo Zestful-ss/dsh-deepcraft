@@ -62,3 +62,43 @@ test('requesting a task that is already waiting throws', () => {
   expect(() => requestFrame(task)).toThrow()
   cancel()
 })
+
+test('a task cancelled mid-frame and requested again runs next frame', async () => {
+  // The write phase drops a task from the live set before running it, so a
+  // cancel issued inside another task's write cannot keep a re-request from
+  // belonging to the frame after this one.
+  const calls: string[] = []
+  let cancel: (() => void) | null = null
+  const task = { write: () => calls.push('task') }
+  cancel = requestFrame(task)
+  requestFrame({
+    write() {
+      cancel?.()
+      cancel = requestFrame(task)
+    },
+  })
+  await nextFrame()
+  await nextFrame()
+  expect(calls).toEqual(['task', 'task'])
+})
+
+test('a task cancelled before its own write does not write, and its re-request runs next frame', async () => {
+  // The re-requester is queued before the task itself: its cancel strikes the
+  // waiting task and its re-request puts it back. The cancel cancels the
+  // request it was handed — this frame's write must not run — while the newer
+  // request is another one entirely, which the frame after this one runs.
+  const calls: string[] = []
+  let cancel: (() => void) | null = null
+  const task = { write: () => calls.push('task') }
+  requestFrame({
+    write() {
+      cancel?.()
+      cancel = requestFrame(task)
+    },
+  })
+  cancel = requestFrame(task)
+  await nextFrame()
+  expect(calls).toEqual([])
+  await nextFrame()
+  expect(calls).toEqual(['task'])
+})
