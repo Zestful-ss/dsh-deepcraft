@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-05",
+  "group": "improvements",
+  "order": 2,
+  "external": false,
+  "zh": "改善壁纸加载速度：滤镜与模糊的烘焙结果按输入缓存，重复启动与重复调节直接回放。",
+  "en": "Improve wallpaper loading: filter and blur bakes are cached by their inputs, so repeat startups and repeated adjustments replay them directly."
+}

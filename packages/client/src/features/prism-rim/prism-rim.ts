@@ -1,5 +1,6 @@
 import { subscribePrefs } from '../../core/prefs'
 import { observeSize, subscribeMutations } from '@dsh-deepcraft/engine/bus'
+import { requestFrame } from '@dsh-deepcraft/engine/frame'
 import { findComposerCard } from '@dsh-deepcraft/engine/host'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
@@ -97,11 +98,24 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     if (ring.parentNode !== card) card.appendChild(ring)
   }
 
-  function onPointerMove(event: PointerEvent) {
+  /**
+   * The pointer's last position, or null when it has no say in the ring's
+   * lean. A move hands the frame pipeline no more than one pending task
+   * (D40): the events a stride holds apart far outnumber the frames, and a
+   * rect read per event forced a layout under every one of them.
+   */
+  let pointer: { x: number, y: number } | null = null
+  let cancelPointerFrame: (() => void) | null = null
+
+  /** Point the ring at the position the frame pipeline hands over, and wait out a pointer that has none. */
+  function applyPointer(position: { x: number, y: number } | null, rect: DOMRect | null) {
     if (card === null) return
-    const rect = card.getBoundingClientRect()
-    const dx = event.clientX - (rect.left + rect.width / 2)
-    const dy = event.clientY - (rect.top + rect.height / 2)
+    if (position === null || rect === null) {
+      rest()
+      return
+    }
+    const dx = position.x - (rect.left + rect.width / 2)
+    const dy = position.y - (rect.top + rect.height / 2)
     const away = Math.hypot(Math.max(Math.abs(dx) - rect.width / 2, 0), Math.max(Math.abs(dy) - rect.height / 2, 0))
     if (away > POINTER_REACH) {
       rest()
@@ -110,29 +124,68 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     lean((Math.atan2(dy, dx) * 180) / Math.PI, 1 - (away / POINTER_REACH) * 0.62)
   }
 
+  /** Coalesce a stride of pointer events into one rect read and one write a frame; the rect is the read phase's (D40). */
+  function requestPointerFrame() {
+    if (!alive || cancelPointerFrame !== null) return
+    let rect: DOMRect | null = null
+    cancelPointerFrame = requestFrame({
+      read() {
+        // The pointer may still move between this read and the write: the
+        // write reads `pointer` again, which is the newer position under the
+        // rect this frame measured.
+        rect = card === null ? null : card.getBoundingClientRect()
+      },
+      write() {
+        cancelPointerFrame = null
+        if (alive) applyPointer(pointer, rect)
+      },
+    })
+  }
+
+  function onPointerMove(event: PointerEvent) {
+    if (card === null) return
+    pointer = { x: event.clientX, y: event.clientY }
+    requestPointerFrame()
+  }
+
+  function onPointerLeave() {
+    pointer = null
+    requestPointerFrame()
+  }
+
   const offPrefs = subscribePrefs(() => { sync() })
   const offTheme = subscribeMutations(document.body, {
     attributes: true,
     attributeFilter: ['data-ds-dark-theme', 'data-dsh-deepcraft-palette', 'data-dsh-deepcraft-accent'],
   }, () => { sync() })
   document.addEventListener('pointermove', onPointerMove, { passive: true })
-  document.addEventListener('pointerleave', rest)
+  document.addEventListener('pointerleave', onPointerLeave)
 
   ui.prismRim = {
     sync,
     reposition() { sync() },
     onPointerDown(target) {
-      if (card !== null && target instanceof Node && !card.contains(target)) rest()
+      if (card !== null && target instanceof Node && !card.contains(target)) {
+        pointer = null
+        requestPointerFrame()
+      }
     },
+    // The ring hangs off the composer card itself; a batch inside the
+    // conversation column touches neither the card's identity nor its ring (D40).
+    skipOnContentOnly: true,
   }
   sync()
 
   return () => {
     alive = false
+    if (cancelPointerFrame !== null) {
+      cancelPointerFrame()
+      cancelPointerFrame = null
+    }
     offPrefs()
     offTheme()
     document.removeEventListener('pointermove', onPointerMove)
-    document.removeEventListener('pointerleave', rest)
+    document.removeEventListener('pointerleave', onPointerLeave)
     detach()
     delete ui.prismRim
   }

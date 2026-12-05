@@ -143,10 +143,19 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     buildGrid()
   }
 
+  /**
+   * The pass's read phase: the column resolution is the one layout-adjacent
+   * read sync does, so it lands here once and sync consumes it. A write
+   * running without this frame's read (a reposition, the install pass) reads
+   * the column itself — the answer expires with the sync that consumes it.
+   */
+  let measured: HTMLElement | null | undefined
+
   /** The column changed, or a host re-render dropped the layer: put it back without touching layout. */
   function sync() {
     if (!alive) return
-    const next = findColumn()
+    const next = measured === undefined ? findColumn() : measured
+    measured = undefined
     if (next !== host) {
       if (next === null) detach()
       else attach(next)
@@ -156,9 +165,16 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   }
 
   ui.heroHorizon = {
-    measure() { sync() },
+    measure() {
+      if (!alive) return
+      measured = findColumn()
+    },
     sync,
     reposition() { sync() },
+    // The layer hangs off the center column, and its grid rebuild is the size
+    // observer's own; nothing the sync reads lives inside the conversation
+    // column (D40).
+    skipOnContentOnly: true,
   }
   sync()
 

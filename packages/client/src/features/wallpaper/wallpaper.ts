@@ -6,6 +6,7 @@ import { motionMs } from '../../shared/motion'
 import { loadWallpaper, readWallpaper, subscribeWallpaper } from '../../shared/custom-wallpaper'
 import { subscribeMutations } from '@dsh-deepcraft/engine/bus'
 import { createWallpaperTone } from './wallpaper-tone'
+import { createBakeCache } from './bake-cache'
 import type { WallpaperFile } from '../../shared/custom-wallpaper'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
@@ -114,34 +115,61 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     return `color-mix(in srgb, ${canvas} ${(1 - cap) * opacity * 100}%, transparent)`
   }
 
+  const bakeCache = createBakeCache()
+
+  /** The bitmap copy of one bake, with its treatment and blur painted in. */
+  const bakeBitmap = (img: HTMLImageElement, blur: number, filter: string): Promise<Blob> =>
+    new Promise((resolve, reject) => {
+      try {
+        const canvas = document.createElement('canvas')
+        canvas.width = img.naturalWidth
+        canvas.height = img.naturalHeight
+        const ctx = canvas.getContext('2d')
+        if (ctx === null) throw new Error('canvas 2d unavailable')
+        const parts: string[] = []
+        const treatment = FILTER_CSS[filter] ?? 'none'
+        if (treatment !== 'none') parts.push(treatment)
+        // The blur's equivalent grows with the natural size against the
+        // painted size because the sheet's filter reads CSS pixels.
+        if (blur > 0) parts.push(`blur(${blur * (img.naturalWidth / Math.max(window.innerWidth, 1))}px)`)
+        ctx.filter = parts.length === 0 ? 'none' : parts.join(' ')
+        ctx.drawImage(img, 0, 0)
+        canvas.toBlob(blob => {
+          if (blob === null) reject(new Error('canvas toBlob returned null'))
+          else resolve(blob)
+        }, 'image/webp')
+      } catch (error) {
+        reject(error instanceof Error ? error : new Error(String(error)))
+      }
+    })
+
   /**
    * A filter and a blur are baked into one bitmap copy: a background image
-   * cannot be filtered alone. The blur's equivalent grows with the natural
-   * size against the painted size because the sheet's filter reads CSS pixels.
+   * cannot be filtered alone. The bake is keyed on its whole input — the
+   * file's version, the treatment, the blur, and the window width the blur
+   * scales against, bucketed so a small drag still hits — and the store
+   * (`bake-cache.ts`) keeps it across page loads, so a restart replays the
+   * bytes instead of the full-size filtered draw.
    */
   const processToUrl = (file: WallpaperFile, blur: number, filter: string): Promise<string> =>
     new Promise((resolve, reject) => {
       const img = new Image()
       img.onload = () => {
-        try {
-          const canvas = document.createElement('canvas')
-          canvas.width = img.naturalWidth
-          canvas.height = img.naturalHeight
-          const ctx = canvas.getContext('2d')
-          if (ctx === null) throw new Error('canvas 2d unavailable')
-          const parts: string[] = []
-          const treatment = FILTER_CSS[filter] ?? 'none'
-          if (treatment !== 'none') parts.push(treatment)
-          if (blur > 0) parts.push(`blur(${blur * (img.naturalWidth / Math.max(window.innerWidth, 1))}px)`)
-          ctx.filter = parts.length === 0 ? 'none' : parts.join(' ')
-          ctx.drawImage(img, 0, 0)
-          canvas.toBlob(blob => {
-            if (blob === null) reject(new Error('canvas toBlob returned null'))
-            else resolve(URL.createObjectURL(blob))
-          }, 'image/webp')
-        } catch (error) {
-          reject(error instanceof Error ? error : new Error(String(error)))
-        }
+        const key = `${file.state.version}\t${filter}\t${blur}\t${img.naturalWidth}\t${Math.ceil(window.innerWidth / 64) * 64}`
+        void bakeCache.read(key).then(cached => {
+          if (dead) {
+            reject(new Error('wallpaper feature retired'))
+            return
+          }
+          if (cached !== null) {
+            resolve(URL.createObjectURL(cached))
+            return
+          }
+          bakeBitmap(img, blur, filter).then(blob => {
+            bakeCache.write(key, blob)
+            resolve(URL.createObjectURL(blob))
+          }, reject)
+        })
       }
       img.onerror = () => reject(new Error('wallpaper image failed to decode'))
       img.src = file.url
@@ -157,6 +185,9 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
    * rules gate on img/video, and the outgoing copy must look like the veiled
    * canvas it stood in for, not a second picture at full brightness.
    */
+  /** The ghosts a surfaces wipe already revoked: settling their fades must not revoke the same blob again. */
+  const clearedGhosts = new WeakSet<Element>()
+
   const fadeOut = (url: string) => {
     if (motionReduced()) {
       if (url.startsWith('blob:')) URL.revokeObjectURL(url)
@@ -174,13 +205,15 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       mounted = true
     }
     // On a layer wipe mid-fade the animation cancels; the blob and the
-    // mount still clean up exactly once.
+    // mount still clean up exactly once. The wipe marks the ghosts whose
+    // blobs it revoked, and a settle that finds its ghost marked leaves the
+    // revocation to it — the same blob revoked twice is what this settles.
     let settled = false
     const done = () => {
       if (settled) return
       settled = true
       ghost.remove()
-      if (url.startsWith('blob:')) URL.revokeObjectURL(url)
+      if (url.startsWith('blob:') && !clearedGhosts.has(ghost)) URL.revokeObjectURL(url)
       if (video === null && layer.childElementCount === 0 && mounted) {
         layer.remove()
         mounted = false
@@ -208,7 +241,12 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     if (video !== null) video.pause()
     for (const ghost of layer.querySelectorAll('div[data-src]')) {
       const src = ghost.getAttribute('data-src') ?? ''
-      if (src.startsWith('blob:')) URL.revokeObjectURL(src)
+      if (src.startsWith('blob:')) {
+        // The fade's own settle can still arrive after this wipe; the mark
+        // tells it the blob is already revoked (D12).
+        clearedGhosts.add(ghost)
+        URL.revokeObjectURL(src)
+      }
       ghost.remove()
     }
     if (mounted) {
@@ -368,6 +406,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     if (video !== null) video.pause()
     clearSurfaces()
     tone.dispose()
+    bakeCache.dispose()
     layer.remove()
   }
 }

@@ -66,7 +66,13 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
       },
     }, React.createElement(primitives.IconTrashOutlineRegular, { size: 14 })),
   })
-  ui.recent = { sync: block.sync }
+  ui.recent = {
+    sync: block.sync,
+    // Every source the block follows is a subscription that schedules its own
+    // pass; what it reads sits in the sidebar, which a batch inside the
+    // conversation column never touches (D40).
+    skipOnContentOnly: true,
+  }
   return () => {
     // An open confirmation is body-mounted, so the block's own teardown does
     // not reach it: a reload would leave its buttons answering a dead page.

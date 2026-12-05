@@ -131,8 +131,10 @@ export function createWallpaperTone(): WallpaperTone {
     }
     // Both the tone and a video's layer sit at z-index -1 among the body's
     // children; appending again keeps the tone after whatever mounted last,
-    // and the body's marker lets the sheet make it a stacking context.
-    document.body.appendChild(root)
+    // and the body's marker lets the sheet make it a stacking context. The
+    // guard keeps an idle pass from re-ordering the tree: a re-append is a
+    // mutation pair the shared observer counts (D40).
+    if (root.parentNode !== document.body || root.nextSibling !== null) document.body.appendChild(root)
     document.body.setAttribute('data-dsh-deepcraft-wallpaper-tone', '')
   }
 

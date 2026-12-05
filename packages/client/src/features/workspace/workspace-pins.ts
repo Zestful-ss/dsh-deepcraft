@@ -36,7 +36,12 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     schedule: () => ui.schedule?.(),
     gather: services => gather(ctx, services),
   })
-  ui.workspacePins = { sync: block.sync }
+  ui.workspacePins = {
+    sync: block.sync,
+    // The same subscriptions as the recent block's, over the same sidebar
+    // seats: a conversation-column batch cannot change either (D40).
+    skipOnContentOnly: true,
+  }
   return () => {
     delete ui.workspacePins
     block.dispose()
