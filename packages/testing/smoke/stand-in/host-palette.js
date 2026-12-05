@@ -17,7 +17,7 @@
       '  --dsw-font-family: "Host Sans", sans-serif; --ds-font-family-code: "Host Mono", monospace; }',
       'body[data-ds-dark-theme] { --dsw-alias-bg-base: rgb(20, 22, 30); --dsw-alias-bg-overlay: rgb(36, 38, 48); --dsw-specific-sidebar-fill: rgb(24, 26, 34);',
       '  --dsw-specific-input-major: rgb(14, 15, 20); --dsw-alias-interactive-bg-hover: rgba(240, 240, 255, 0.08); --dsw-alias-label-primary: rgb(236, 238, 245); }',
-      '[data-pane="sidebar"] { background: var(--dsw-specific-sidebar-fill); }',
+      '[data-dsh-deepcraft-part~="sidebar-column"] { background: var(--dsw-specific-sidebar-fill); }',
       'body[data-we-wallpaper] { --dsw-alias-bg-base: transparent; --dsw-specific-sidebar-fill: transparent;',
       '  --dsw-alias-bg-overlay: rgba(255, 255, 255, 0.6); --dsw-specific-input-major: rgba(255, 255, 255, 0.5); }',
     ].join('\n')

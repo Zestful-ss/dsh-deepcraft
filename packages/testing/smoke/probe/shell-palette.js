@@ -23,9 +23,22 @@
         document.body.appendChild(holder.firstChild)
         return document.body.lastChild
       }
+      // The elements model the host's columns as the host builds them: a
+      // CSS-module class in the layout frame's row, which the skin's marking
+      // pass reads into its own part attribute. The frame row sits in the root
+      // slot — the parts pass stamps nothing outside its regions, and a part
+      // attribute written by hand is stripped as stale.
+      var frame = hostProbe('<div class="_frame_x_1"></div>')
+      document.querySelector('[data-slot="root"]').appendChild(frame)
       var hostNodes = {
-        sidebar: hostProbe('<div data-pane="sidebar">s</div>'),
-        conversation: hostProbe('<div data-pane="conversation">c</div>'),
+        sidebar: (function () {
+          frame.innerHTML = '<div class="_sidebarCol_x_1">s</div>'
+          return frame.firstChild
+        })(),
+        conversation: (function () {
+          frame.insertAdjacentHTML('beforeend', '<div class="_centerCol_x_1">c</div>')
+          return frame.lastChild
+        })(),
         popover: hostProbe('<div class="dsh-deepcraft-popover-card" data-open="true">p</div>'),
         heading: hostProbe('<h1>h</h1>'),
         code: hostProbe('<pre><code>c</code></pre>'),
@@ -71,6 +84,10 @@
       }
       document.body.removeAttribute('data-we-wallpaper')
       await sleep(120)
+      // The fills-back check reads the state after the removal, not the
+      // pre-wallpaper snapshot: a mask or fill the teardown forgot would
+      // otherwise pass unseen.
+      r.hostPalette.cindyRestored = await readHost(null, false)
       for (var hostKey in hostNodes) hostNodes[hostKey].remove()
     })
     // The settings page, rendered through the stand-in React into a plain tree:

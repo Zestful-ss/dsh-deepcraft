@@ -3,7 +3,18 @@ const { check, basicChecks, commonChecks } = require('./_shared.cjs')
 
 /** The shell surfaces a wallpaper plugin shows through, and what the skin palette paints them */
 const CINDY_SHELL = ['body', 'sidebar', 'conversation']
-const CINDY_FILLS = [['body', 'rgb(242, 242, 237)'], ['sidebar', 'rgb(238, 238, 233)'], ['conversation', 'rgb(242, 242, 237)']]
+// Fully transparent reads two ways in the computed style: the keyword as
+// `rgba(0, 0, 0, 0)`, and transparent black through a color-mix as
+// `color(srgb 0 0 0 / 0)`. Both are the same absence of paint.
+const CLEAR = (value) => value === 'rgba(0, 0, 0, 0)' || value === 'color(srgb 0 0 0 / 0)'
+// The glass sidebar is the material layer's default (D84), orthogonal to the
+// palette: under the host's colours it is the host's own fill at the glass
+// weight, so the frame keeps the host's colour read through the material.
+const HOST_GLASS = 'color(srgb 0.956863 0.960784 0.980392 / 0.62)'
+// Under cindy the glass is the palette's own acrylic: the warm ivory at the
+// same weight (material.css).
+const CINDY_GLASS = 'rgba(238, 238, 233, 0.62)'
+const CINDY_FILLS = [['body', 'rgb(242, 242, 237)'], ['sidebar', CINDY_GLASS], ['conversation', 'rgb(242, 242, 237)']]
 
 module.exports = {
   // The three font roles: bundled choices, host leave-alone, and a custom list.
@@ -118,9 +129,9 @@ module.exports = {
       host.base === 'rgb(250, 250, 252)' && host.family === '"Host Sans", sans-serif', JSON.stringify(host))
     check('host leaves Shiki tokens unset under Follow the host',
       host.shikiKeyword === '', JSON.stringify(host.shikiKeyword))
-    check('and paints none of the host\'s frame: the sidebar keeps the host\'s fill, the conversation column and the canvases stay unpainted',
-      host.sidebar === 'rgb(244, 245, 250)' && host.conversation === 'rgba(0, 0, 0, 0)' &&
-        host.body === 'rgba(0, 0, 0, 0)' && host.html === 'rgba(0, 0, 0, 0)',
+    check('and paints none of the host\'s frame: the sidebar keeps the host\'s fill through the default glass, the conversation column and the canvases stay unpainted',
+      host.sidebar === HOST_GLASS && CLEAR(host.conversation) &&
+        CLEAR(host.body) && CLEAR(host.html),
       JSON.stringify(host))
     check('the skin\'s own cards take the host\'s overlay layer, blurred behind',
       host.popover === 'rgb(240, 241, 250)' && /blur\(16px\)/.test(host.popoverBlur || ''),
@@ -129,7 +140,7 @@ module.exports = {
       host.heading === '"Host Sans", sans-serif', JSON.stringify(host.heading))
     const wall = hp.wallpaper || {}
     check('a wallpaper plugin\'s cleared canvas and glass reach the sidebar and the cards',
-      wall.sidebar === 'rgba(0, 0, 0, 0)' && wall.popover === 'rgba(255, 255, 255, 0.6)' && wall.body === 'rgba(0, 0, 0, 0)',
+      CLEAR(wall.sidebar) && wall.popover === 'rgba(255, 255, 255, 0.6)' && CLEAR(wall.body),
       JSON.stringify(wall))
     const cindy = hp.cindy || {}
     check('back on the skin palette the skin\'s colours and faces return',
@@ -143,7 +154,7 @@ module.exports = {
     // canvas stays behind the layer.
     const wallCindy = hp.cindyWallpaper || {}
     check('with a skin palette and a wallpaper up the shell stands down under one mask',
-      CINDY_SHELL.every((key) => wallCindy[key] === 'rgba(0, 0, 0, 0)') && wallCindy.sidebarFill === 'transparent' &&
+      CINDY_SHELL.every((key) => CLEAR(wallCindy[key])) && wallCindy.sidebarFill === 'transparent' &&
         wallCindy.maskPosition === 'fixed' && /^color\(srgb /.test(wallCindy.mask || '') &&
         wallCindy.html === 'rgb(242, 242, 237)',
       JSON.stringify(wallCindy))
@@ -153,10 +164,13 @@ module.exports = {
     check('wallpaper turns bubbles, cards and menu surfaces translucent under a skin palette',
       /^color-mix\(/.test(wallCindy.bubble || '') && /^color-mix\(/.test(wallCindy.cardFill || '') && /^color-mix\(/.test(wallCindy.menuFill || ''),
       JSON.stringify({ bubble: wallCindy.bubble, cardFill: wallCindy.cardFill, menuFill: wallCindy.menuFill }))
+    // The read after the removal answers this one: comparing the pre-wallpaper
+    // snapshot would pass a mask the teardown forgot to lift.
+    const restored = hp.cindyRestored || {}
     check('with the wallpaper gone the skin\'s own fills are back and the mask is lifted',
-      CINDY_FILLS.every(([key, value]) => cindy[key] === value) && cindy.sidebarFill === '#eeeee9' &&
-        cindy.mask === 'rgba(0, 0, 0, 0)',
-      JSON.stringify(cindy))
+      CINDY_FILLS.every(([key, value]) => restored[key] === value) && restored.sidebarFill === '#eeeee9' &&
+        restored.mask === 'rgba(0, 0, 0, 0)',
+      JSON.stringify(restored))
     commonChecks(r)
   },
 }
