@@ -157,14 +157,6 @@ function featureRows(tab: SettingsTabId, view: SettingsView): SettingsRow[] {
 }
 
 /**
- * A row's description, with `note` added below in the accent colour, so a row
- * that refuses input says why where the eye already is.
- */
-export function noteDesc(text: string, note: string | null): React.ReactNode {
-  if (note === null) return text
-  return [text, React.createElement('span', { key: 'note', className: 'dsh-deepcraft-settings-row-note' }, note)]
-}
-/**
  * One segmented control on the page, carrying the shared sliding highlight
  * (packages/client/src/shared/sliding-pill.ts). The group is React's, so the pill is
  * placed from a layout effect after every render — before the frame is

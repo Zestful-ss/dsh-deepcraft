@@ -1,5 +1,5 @@
 import { hostCtx } from './host-context'
-import type { HostContext, HostText } from '@dsh-deepcraft/engine/host'
+import type { HostContext } from '@dsh-deepcraft/engine/host'
 
 /** Values for a copy string's `{name}` slots. */
 export type CopyParams = Record<string, string | number>
@@ -22,26 +22,6 @@ export function activeLocale(ctx?: HostContext | null): string {
   const active = (ctx || hostCtx)?.get('locale')?.getSnapshot().active
   if (typeof active === 'string' && active) return active
   return COPY_FALLBACK_LOCALE
-}
-
-/**
- * The host's `chat` namespace translate seat, or null where the host carries no
- * locale service. A surface with no context of its own — the settings page —
- * reads the host's words through the module's context (core/host).
- */
-export function hostChatSeat(ctx?: HostContext | null): HostText | null {
-  const locale = (ctx || hostCtx)?.get('locale')
-  return typeof locale?.bind === 'function' ? locale.bind('chat') : null
-}
-
-/**
- * One string out of the host's own `chat` namespace, or `fallback` where the
- * host carries no locale service or no such string: a seat that hands the key
- * back has no translation for it.
- */
-export function hostChatCopy(key: string, fallback: string, ctx?: HostContext | null) {
-  const text = hostChatSeat(ctx)?.(key)
-  return typeof text === 'string' && text !== '' && text !== key ? text : fallback
 }
 
 /** Fill a copy string's `{name}` slots from `params`; a slot with no value stays as written. */
@@ -80,15 +60,4 @@ export function localized(pair: Record<string, unknown> | null | undefined, ctx?
 export function featureCopy(entries: CopyEntries, key: string, params?: CopyParams) {
   const pair = entries[key]
   return fillTemplate(pair === undefined ? key : localized(pair), params)
-}
-
-/**
- * One line of a feature's copy in a language named by a preference rather than
- * by the shell: the account-hold screen reproduces a real Claude page, so it is
- * read in the language that page was written in whatever the UI is set to.
- */
-export function copyIn(entries: CopyEntries, key: string, locale: string, params?: CopyParams) {
-  const pair = entries[key]
-  const text = pair === undefined ? '' : (pair[locale] || pair[COPY_FALLBACK_LOCALE] || '')
-  return fillTemplate(text === '' ? key : text, params)
 }

@@ -76,12 +76,6 @@ export interface FeatureStylesheetFile {
   rank: number
 }
 
-/** A line of copy in the settings page's own copy file, before it moves to its feature (D72). */
-export interface SettingsCopyLine {
-  key: string
-  fallback: string
-}
-
 /**
  * The settings tabs, by id (packages/client/src/features/settings/settings-tab-*.ts).
  */
@@ -140,18 +134,6 @@ export interface SettingsRowView {
 
 /** One feature's own row controls, by the name its manifest gives each row. */
 export type SettingsRowControls = Readonly<Record<string, React.ComponentType<SettingsRowView>>>
-
-/** The names a manifest's `settingsRows` give their own controls. */
-export type RowControlNames<M> = M extends { settingsRows: readonly (infer R)[] }
-  ? R extends { control: infer C extends string } ? C : never
-  : never
-
-/**
- * The controls one feature's settings module exports, keyed by the names its
- * own manifest gives: a name the manifest does not carry, or one it carries and
- * the record leaves out, fails the type check (D72).
- */
-export type SettingsControlsOf<M> = Record<RowControlNames<M>, React.ComponentType<SettingsRowView>>
 
 /** The manifest fields the browser half reads. */
 export type FeatureRuntime = FeatureIdentity & Pick<FeatureFields, 'order' | 'settingsRows'> & {

@@ -26,9 +26,6 @@ import type manifest from './mascot.manifest'
 export { ISLAND_PETS }
 export type { IslandPetId }
 
-/** The pet id of the reference character, kept for callers that name it directly. */
-export const ISLAND_PET_CINDY: IslandPetId = 'cindy'
-
 /** Whether a `chatPet` value names a shipped island character. */
 export const isIslandPet = (id: string): id is IslandPetId => (ISLAND_PETS as readonly string[]).includes(id)
 

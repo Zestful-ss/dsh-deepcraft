@@ -7,7 +7,7 @@
  * (`packages/host/build.mjs`), so the published package installs no parser of
  * its own and no ZIP or image parser is hand-written here.
  */
-import { Unzip, UnzipInflate, zipSync } from 'fflate'
+import { Unzip, UnzipInflate } from 'fflate'
 import { imageSize } from 'image-size'
 import {
   PET_ARCHIVE_MAX_BYTES,
@@ -162,18 +162,4 @@ export function readAtlasSize(bytes: Uint8Array): AtlasSize {
     throw new PetRefusal('the atlas has no readable size', 400)
   }
   return { width: size.width, height: size.height, type: size.type }
-}
-
-/**
- * Pack a directory the reader picked into one uncompressed ZIP for the import
- * route: the files are transferred as they are, not re-encoded.
- */
-export function zipPackage(files: { name: string, bytes: Uint8Array }[]) {
-  const entries: Record<string, Uint8Array> = {}
-  for (const file of files) {
-    checkedRootName(file.name)
-    if (entries[file.name] !== undefined) throw new PetRefusal(`two files are named "${file.name}"`, 400)
-    entries[file.name] = file.bytes
-  }
-  return zipSync(entries, { level: 0 })
 }

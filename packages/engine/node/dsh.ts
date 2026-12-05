@@ -67,16 +67,6 @@ export interface DshLlm {
   resolveCallConfig(config: { provider: string, model: string, reasoningEffort?: string }, signal?: AbortSignal): Promise<unknown>
 }
 
-/**
- * The session projection registry, as the half reads it: one host-only value
- * per session, folded from that session's own log and keyed by the session
- * object rather than its id, so a stored session answers nothing until the host
- * has attached it.
- */
-export interface DshSessionProjections {
-  stateOf(session: unknown, key: string): unknown
-}
-
 /** One table of a storage domain: synchronous reads from the domain's own state, durable writes. */
 export interface DshStorageTable {
   get(key: string): unknown

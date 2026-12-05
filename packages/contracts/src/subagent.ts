@@ -139,10 +139,3 @@ export type SubagentModelsReason =
  */
 export type SubagentModelsRefusal = SubagentModelsReason | 'invalid-routes' | 'route-not-allowed' | 'effort-not-allowed' | 'stale-write'
 
-/** What a write sends: the session, the routes it selects (an empty list clears), and the contract generation it was written under. */
-export interface SubagentModelsWrite {
-  session: string
-  routes: SubagentModelRoute[]
-  /** The write-contract generation (SUBAGENT_MODELS_CONTRACT); absent on an old-generation write. */
-  contract?: number
-}

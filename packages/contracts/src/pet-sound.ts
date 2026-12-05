@@ -10,7 +10,6 @@ export type PetSoundEvent = (typeof PET_SOUND_EVENTS)[number]
 
 /** Bundled sound ids; `off` mutes the event. */
 export const PET_SOUND_BUILTINS = ['off', 'startup-chime', 'ring-chime', 'item-found', 'gem-collect', 'item-fanfare', 'victory-fanfare', 'secret-chime', 'error-buzz', 'chime', 'ding'] as const
-export type PetSoundBuiltin = (typeof PET_SOUND_BUILTINS)[number]
 
 /** Accepted content types for a custom sound file, each with its extension. */
 export const PET_SOUND_TYPES: Readonly<Record<string, string>> = {

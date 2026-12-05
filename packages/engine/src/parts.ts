@@ -328,16 +328,6 @@ export function clearParts(root: ParentNode = document) {
 }
 
 /**
- * Mark one subtree with the parts its host class names carry. A reader outside
- * the walk — a feature that just stamped a menu card, or a unit test — calls
- * this directly.
- */
-export function markParts(root: Element) {
-  const { lookups, roots } = contextAt(root)
-  walk(root, lookups, roots)
-}
-
-/**
  * Install the marking pass: one walk of the page, then one walk of each subtree
  * the host mounts and a rewrite of each element whose class list or region stamp
  * changed. A part is written only where it differs, and the attribute the pass

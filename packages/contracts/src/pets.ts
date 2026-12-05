@@ -131,11 +131,6 @@ export function presetImageUrl(preset: PetdexPreset) {
   return `${preset.assetBase}sprite.webp`
 }
 
-/** Rows the atlas of one sprite version carries. */
-export function petAtlasRows(version: 1 | 2) {
-  return version === 2 ? PET_ATLAS_ROWS_V2 : PET_ATLAS_ROWS_V1
-}
-
 /** Whether a name is a package directory the pets root can hold. */
 export function isPetId(value: string) {
   return PET_ID_RE.test(value)

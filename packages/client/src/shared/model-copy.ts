@@ -106,8 +106,3 @@ function indexModelCopy(doc: HostAnswer): ModelCopyIndex | null {
   index.brandRules = brandRules
   return index
 }
-
-/** Fold case and separators so `glm-5.3-flash` and `glm-5-3-flash` agree. */
-export function normalizeModelId(id: unknown) {
-  return String(id === undefined || id === null ? '' : id).toLowerCase().replace(/[^a-z0-9]/g, '')
-}

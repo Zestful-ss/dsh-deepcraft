@@ -117,43 +117,6 @@ export interface HostSlotStore {
   actions: { open(): void, search(query: string): void }
 }
 
-/** The profile manager's plugin inventory: whether it can manage anything at all. */
-export interface HostInventoryAnswer {
-  ok?: boolean
-  error?: { message?: string }
-  value: { managementAvailable?: boolean }
-}
-
-/** One plugin bundle the profile manager lists; a bundle that failed to load carries `error`. */
-export interface HostPluginBundle {
-  name: string
-  error?: unknown
-  /** The bundle's own description, for a bundle whose manifest names none. */
-  description?: string
-  /** The bundle's own manifest text, which the host resolves through the locale service. */
-  meta?: { title?: unknown, description?: unknown, icon?: string }
-}
-
-/** The plugin manager's answer to `listBundles()`. */
-export interface HostBundleListAnswer {
-  ok?: boolean
-  error?: { message?: string }
-  value: HostPluginBundle[]
-}
-
-/** One skill of the open session's catalog. */
-export interface HostSkill {
-  name: string
-  description?: string
-}
-
-/** The skill catalog's answer (`remote.skills.list`). */
-export interface HostSkillListAnswer {
-  ok?: boolean
-  error?: { message?: string }
-  value: { skills: HostSkill[] }
-}
-
 /**
  * A session binding's own context, which the conversation service keys its
  * input by; the plugin's `HostContext` satisfies it by shape.
@@ -204,14 +167,6 @@ export interface HostModelGroup {
   name?: string
   models: HostModelEntry[]
 }
-
-/**
- * The host's own group id for its official provider: that group is the picker's
- * default rather than a choice, so it carries no display name of its own
- * (`features/model/`) and a stored quick-provider id for it is dropped
- * (contracts/prefs.ts).
- */
-export const OFFICIAL_MODEL_GROUP = 'deepseek-official'
 
 /** One model: its id, its name, its own description text, and the reasoning metadata the effort control reads. */
 export interface HostModelEntry {
@@ -274,34 +229,6 @@ export interface HostSessionStatus {
 /** A subagent as the session list catalogues it: its id, and the ones it started. */
 export interface HostSubagentEntry {
   id: string
-}
-
-/** One row of the remote session list (`remote.session.list`): its projections, and when it moved. */
-export interface HostSessionRow {
-  updatedAt: number
-  projections?: { values?: HostSessionProjectionValues }
-}
-
-/**
- * The projection values a session row carries, as the home panel sums them:
- * whether the session is blank, when it was last prompted, what it has spent,
- * and which model it is on.
- */
-interface HostSessionProjectionValues {
-  sessionListMetadata?: { blank?: boolean, lastPromptAt?: number }
-  tokenUsage?: {
-    uncachedInputTokens?: number
-    outputTokens?: number
-    cacheReadTokens?: number
-    cacheWriteTokens?: number
-  }
-  modelSelection?: { next?: { model?: string }, lastUsed?: { model?: string } }
-}
-
-/** What the remote session list answers: whether it worked, and the rows. */
-export interface HostRemoteListAnswer {
-  ok?: boolean
-  value?: { items?: HostSessionRow[] }
 }
 
 /**
@@ -561,58 +488,4 @@ interface HostAccountProfile {
 export interface HostAccountFrame {
   status?: string
   attempt?: { phase?: string, id?: string }
-}
-
-/**
- * A handle from `remote.$stream`: an async iterable stepped by hand, which
- * reopens itself across reconnects and is disposed by its owner.
- */
-export interface HostStream<Frame> {
-  dispose(): void
-  [Symbol.asyncIterator](): { next(): Promise<HostStreamStep<Frame>> }
-}
-
-/** One step of a stream: the frame, whether the stream ended, and the frame's own acknowledgement. */
-export interface HostStreamStep<Frame> {
-  done?: boolean
-  value: { value: Frame, accept?(): void }
-}
-
-/** The permission catalog (`permissionPresets` namespace): the options and the default. */
-export interface HostPermissionCatalogAnswer {
-  ok?: boolean
-  value?: { options?: HostPermissionOption[], defaultPreset?: string }
-}
-
-/** One permission preset the host serves, including a third-party plugin's. */
-export interface HostPermissionOption {
-  value: string
-  name?: string
-  description?: string
-}
-
-/**
- * The session statistics projection: what the context panel's figures come
- * from, with the milliseconds each phase took and the tokens it produced. A
- * face that exists carries all of them; the panel reads zero as "no such row".
- */
-export interface HostSessionStatsProjection {
-  /** Distinct turns with a closed step, and closed steps: the host row's two counts. */
-  turns: number
-  steps: number
-  llmMs: number
-  toolMs: number
-  ttftMs: number
-  ttftSteps: number
-  decodeMs: number
-  decodeTokens: number
-  dialog?: unknown
-}
-
-/** The token usage projection: the same session's billed tokens, by bucket. */
-export interface HostTokenUsageProjection {
-  uncachedInputTokens: number
-  cacheReadTokens: number
-  cacheWriteTokens: number
-  outputTokens: number
 }
