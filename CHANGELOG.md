@@ -4,6 +4,24 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">体验优化</h3>
+
+- 匹配观察只订阅选择器敏感的属性，流式期间的大量类名写入不再送达无关的观察回调。
+
+### 其他变更
+
+- 端到端长会话场景的行数增长下限从 2.5 放宽到 2.2：行数受宿主对流式分组的渲染时机影响在同一脚本下波动于 14 到 19 行，成本缩放的判定由查找计数与帧时比较承担。
+
+<h3 id="en-unreleased">Improvements</h3>
+
+- Match observation subscribes only to the attributes its selector is sensitive to, so the class writes of a streaming frame no longer reach unrelated observers.
+
+### Chores
+
+- Loosen the end-to-end long-session row growth floor from 2.5 to 2.2: the row count of one scripted turn varies between 14 and 19 with the host's rendering of stream grouping, while cost scaling is judged by the lookup count and frame time comparisons.
+
 ## [0.46.11] - 2026-12-05
 
 [中文](#cn-0.46.11) | [English](#en-0.46.11)

@@ -289,7 +289,20 @@ function registryFor(selector: string): MatchRegistry {
     // match — and the check on them is one `matches` per topmost added node.
     stop: () => {},
   }
-  registry.stop = subscribeMutations(document.body, { childList: true, subtree: true, attributes: true }, records => {
+  // Attribute mutations matter only where the selector itself is sensitive to
+  // one: `[name]` extracts to that attribute, `.x` and `#y` to class and id —
+  // and watching everything the page writes would hand every class flip of a
+  // streaming frame to a registry that cannot answer to it. A selector with
+  // no attribute sensitivity takes no attribute observation at all.
+  const sensitive = new Set<string>()
+  for (const match of selector.matchAll(/\[\s*([a-zA-Z-]+)/g)) sensitive.add(match[1])
+  if (/[#.]/.test(selector)) {
+    if (selector.includes('.')) sensitive.add('class')
+    if (selector.includes('#')) sensitive.add('id')
+  }
+  const watching: MutationOptions = { childList: true, subtree: true }
+  if (sensitive.size > 0) watching.attributeFilter = [...sensitive]
+  registry.stop = subscribeMutations(document.body, watching, records => {
     let changed = false
     // The batch is one frame of the host's mounting, and a subtree usually
     // arrives with its own children in the same batch: the additions are
