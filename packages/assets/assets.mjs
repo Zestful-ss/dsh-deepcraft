@@ -232,13 +232,20 @@ export function writeAssets(libDir, plan, { retain = false, compress = brotliCom
   // Writes go through a temporary file and a rename: the host half serves
   // these files while a rebuild is in flight, and a direct overwrite shows
   // the name a partial payload for the rewrite's duration. A file already in
-  // place at the payload's size is the same bytes — the names are content
-  // hashes — so it is left alone, which keeps the steady-state build from
+  // place at the payload's size is the same bytes when its name is a content
+  // hash — so it is left alone, which keeps the steady-state build from
   // touching what the live page is reading. The reaper below removes a
   // temporary file a killed build leaves behind, since the manifest never
   // names it.
-  const put = (target, payload) => {
-    if (fs.existsSync(target) && fs.statSync(target).size === payload.byteLength) return
+  const put = (target, payload, hashNamed = true) => {
+    if (fs.existsSync(target) && fs.statSync(target).size === payload.byteLength) {
+      // Size proves content only for a hash-named file: those names are all
+      // one length, so two payloads of different content share a size
+      // whenever their counts agree — which the fixed-name manifest's
+      // entries do, hash names being fixed-length. The manifest compares
+      // the bytes instead.
+      if (hashNamed || fs.readFileSync(target).equals(payload)) return
+    }
     const temporary = `${target}.tmp-${process.pid}`
     fs.writeFileSync(temporary, payload)
     fs.renameSync(temporary, target)
@@ -258,7 +265,7 @@ export function writeAssets(libDir, plan, { retain = false, compress = brotliCom
     assets[name] = asset
     kept += 1
   }
-  put(manifestPath, Buffer.from(JSON.stringify({ version: 1, assets }, null, 2) + '\n'))
+  put(manifestPath, Buffer.from(JSON.stringify({ version: 1, assets }, null, 2) + '\n'), false)
   for (const file of fs.readdirSync(dir)) {
     if (file === ASSETS_MANIFEST) continue
     // A stored asset is its own name, or that name plus `.br`; no asset name
