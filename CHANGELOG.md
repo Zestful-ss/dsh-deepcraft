@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">其他变更</h3>
+
+- 重要性走查的配色清单从契约派生，深浅两种形态逐套在场：此前清单硬编码九套配色的深色形态，新增的四套配色的门控从未被走查，其死亡选择器一度被误判为死代码。外观快照随本机最新宿主的渲染重录。
+
+<h3 id="en-unreleased">Chores</h3>
+
+- The importance walk's palette list derives from the contract and walks every palette in both dark and light: the list used to hardcode nine palettes' dark halves, so the four newer palettes' gates were never walked and their dead selectors read as dead code. The appearance snapshot is re-recorded against this machine's newest host rendering.
+
 ## [0.46.12] - 2026-12-05
 
 [中文](#cn-0.46.12) | [English](#en-0.46.12)

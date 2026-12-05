@@ -20,6 +20,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { createImportanceAudit, planImportance, dropImportance, ROOT } = require('./importance-audit.cjs')
+const { loadModule } = require('../../scripts/shared/ts-module.cjs')
 const { openSkinSettings } = require('./settings-route.cjs')
 const { readAppearance, compareAppearance, writeAppearance, HOST_DEPENDENT_STATES } = require('./appearance.cjs')
 const { SUBAGENT_PATCH } = require('./subagent-model.cjs')
@@ -346,10 +347,18 @@ function importanceScenario(lane) {
       await attribute(page, 'data-ds-dark-theme', '')
       await audit.state('dark')
       // Every palette owns a light and a dark gate in the token sheet; walk
-      // both halves of each, not just the shipped default's.
-      for (const palette of ['ocean', 'ember', 'forest', 'solarized', 'gruvbox', 'catppuccin', 'tokyo-night', 'synthwave', 'github']) {
+      // both halves of each, not just the shipped default's. The list is the
+      // contract's own: a palette the page may choose and the walk skips leaves
+      // its gates matchable only by the accident of a control being pressed in
+      // some other state, which is how four palettes once went unaudited.
+      const { SKIN_PALETTES } = loadModule('packages/contracts/src/prefs.ts')
+      for (const palette of SKIN_PALETTES) {
+        if (palette === 'cindy') continue
         await attribute(page, 'data-dsh-deepcraft-palette', palette)
         await audit.state(`${palette} dark`)
+        await attribute(page, 'data-ds-dark-theme', null)
+        await audit.state(`${palette} light`)
+        await attribute(page, 'data-ds-dark-theme', '')
       }
       await attribute(page, 'data-dsh-deepcraft-palette', 'cindy')
       await audit.state('cindy dark')
