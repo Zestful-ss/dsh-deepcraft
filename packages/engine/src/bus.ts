@@ -70,8 +70,13 @@ function pageWide(target: Node) {
   return target === document || target === document.documentElement || target === document.body
 }
 
-/** Whether a subscription's own options select this record. */
-function selects(subscription: MutationSubscription, record: MutationRecord) {
+/**
+ * Whether a subscription's own options select this record. `quiet` is the
+ * batch's memoized quiet verdicts: a record's answer never changes inside a
+ * batch, and every skipQuiet subscriber used to pay for the same closest()
+ * walk again.
+ */
+function selects(subscription: MutationSubscription, record: MutationRecord, quiet: Map<MutationRecord, boolean>) {
   const options = subscription.options
   if (record.type === 'childList' && options.childList !== true) return false
   if (record.type === 'characterData' && options.characterData !== true) return false
@@ -85,56 +90,115 @@ function selects(subscription: MutationSubscription, record: MutationRecord) {
     if (options.subtree !== true) return false
     if (!target.contains(record.target) && !(pageWide(target) && !record.target.isConnected)) return false
   }
-  return options.skipQuiet !== true || !isQuietRecord(record)
+  if (options.skipQuiet !== true) return true
+  let verdict = quiet.get(record)
+  if (verdict === undefined) {
+    verdict = isQuietRecord(record)
+    quiet.set(record, verdict)
+  }
+  return !verdict
 }
 
 function routeRecords(records: MutationRecord[], audience: MutationSubscription[] = mutationSubscriptions.slice()) {
+  const quiet = new Map<MutationRecord, boolean>()
   for (const subscription of audience) {
     // A subscription an earlier callback in this batch removed hears nothing more.
     if (!mutationSubscriptionSet.has(subscription)) continue
-    const selected = records.filter(record => selects(subscription, record))
+    const selected = records.filter(record => selects(subscription, record, quiet))
     if (selected.length === 0) continue
     // One subscriber's error must neither stop the others nor vanish (D12).
     try { subscription.callback(selected) } catch (error) { reportError(error) }
   }
 }
 
-/** Attach the observer to every subscribed target with the union of their options. */
-function refreshMutationObserver(joining?: MutationSubscription) {
-  const pending = mutationObserver?.takeRecords() ?? []
-  mutationObserver?.disconnect()
+/** The observer init each target is physically registered with, as the union of its subscribers' options. */
+const attached = new Map<Node, MutationObserverInit>()
+/** Targets no subscriber watches anymore, whose removal waits on the next full rebuild. */
+let shrinkPending = false
+
+/** The union of every subscription's options over one target. */
+function unionOptions(target: Node): MutationObserverInit {
+  const into: MutationObserverInit = {}
+  let seen = false
+  for (const { target: mine, options } of mutationSubscriptions) {
+    if (mine !== target) continue
+    seen = true
+    if (options.childList === true) into.childList = true
+    if (options.characterData === true) into.characterData = true
+    if (options.characterDataOldValue === true) into.characterDataOldValue = true
+    if (options.subtree === true) into.subtree = true
+    if (options.attributeOldValue === true) into.attributeOldValue = true
+    if (options.attributes === true && options.attributeFilter === undefined) {
+      into.attributes = true
+      into.attributeFilter = undefined
+      continue
+    }
+    if (options.attributeFilter !== undefined && !(into.attributes === true && into.attributeFilter === undefined)) {
+      into.attributes = true
+      into.attributeFilter = [...new Set([...(into.attributeFilter ?? []), ...options.attributeFilter])]
+    }
+  }
+  return seen ? into : {}
+}
+
+/** Whether two observer inits register the same observation. */
+function sameInit(left: MutationObserverInit, right: MutationObserverInit) {
+  return left.childList === right.childList
+    && left.characterData === right.characterData
+    && left.characterDataOldValue === right.characterDataOldValue
+    && left.subtree === right.subtree
+    && left.attributeOldValue === right.attributeOldValue
+    && (left.attributes === true) === (right.attributes === true)
+    && JSON.stringify(left.attributeFilter ?? null) === JSON.stringify(right.attributeFilter ?? null)
+}
+
+/**
+ * Bring one target's registration in line with its subscribers' union.
+ * Replacing a registration keeps the records already queued, so widening or
+ * narrowing never loses a batch — the per-subscription filter in `selects`
+ * answers what each callback is handed, never the registration alone.
+ */
+function syncTarget(target: Node) {
+  if (mutationObserver === null) return
+  const union = unionOptions(target)
+  const wanted = mutationSubscriptions.some(subscription => subscription.target === target)
+  const current = attached.get(target)
+  if (!wanted) {
+    // MutationObserver removes registrations only by disconnecting everything,
+    // so a shrinking target set is rebuilt once per microtask rather than once
+    // per unsubscribe — and only when a target actually leaves.
+    attached.delete(target)
+    if (!shrinkPending) {
+      shrinkPending = true
+      queueMicrotask(rebuildMutationObserver)
+    }
+    return
+  }
+  if (current !== undefined && sameInit(current, union)) return
+  if (union.attributeFilter === undefined) delete union.attributeFilter
+  mutationObserver.observe(target, union)
+  attached.set(target, union)
+}
+
+/** Rebuild every registration after targets left: the one place disconnect is needed. */
+function rebuildMutationObserver() {
+  shrinkPending = false
+  if (mutationObserver === null) return
+  // Records the old registrations had gathered still belong to the subscribers
+  // whose own options select them; the leaving subscriptions are already gone
+  // from the set, so routing to what remains keeps the batch whole.
+  const pending = mutationObserver.takeRecords()
+  mutationObserver.disconnect()
+  attached.clear()
   if (mutationSubscriptions.length === 0) {
     mutationObserver = null
   } else {
-    if (mutationObserver === null) mutationObserver = new MutationObserver(records => routeRecords(records))
-    const merged = new Map<Node, MutationObserverInit>()
-    for (const { target, options } of mutationSubscriptions) {
-      const into = merged.get(target) ?? {}
-      if (options.childList === true) into.childList = true
-      if (options.characterData === true) into.characterData = true
-      if (options.characterDataOldValue === true) into.characterDataOldValue = true
-      if (options.subtree === true) into.subtree = true
-      if (options.attributeOldValue === true) into.attributeOldValue = true
-      if (options.attributes === true && options.attributeFilter === undefined) {
-        into.attributes = true
-        into.attributeFilter = undefined
-        merged.set(target, into)
-        continue
-      }
-      if (options.attributeFilter !== undefined && !(into.attributes === true && into.attributeFilter === undefined)) {
-        into.attributeFilter = [...new Set([...(into.attributeFilter ?? []), ...options.attributeFilter])]
-      }
-      merged.set(target, into)
-    }
-    for (const [target, init] of merged) {
-      if (init.attributeFilter === undefined) delete init.attributeFilter
-      mutationObserver.observe(target, init)
+    for (const { target } of mutationSubscriptions) {
+      if (!attached.has(target)) syncTarget(target)
     }
   }
-  // Records the old attachment had gathered still belong to their subscribers,
-  // and only to those: a subscription made after the change hears none of it.
   if (pending.length > 0) {
-    const audience = mutationSubscriptions.filter(subscription => subscription !== joining)
+    const audience = mutationSubscriptions.slice()
     queueMicrotask(() => routeRecords(pending, audience))
   }
 }
@@ -144,16 +208,34 @@ function refreshMutationObserver(joining?: MutationSubscription) {
  * @returns unsubscribe.
  */
 export function subscribeMutations(target: Node, options: MutationOptions, callback: (records: MutationRecord[]) => void) {
+  // Records queued before this subscription exists are not its own: the queue
+  // is drained to the subscribers already in place, so the joining one hears
+  // nothing from before it was made — without disconnecting a single target.
+  if (mutationObserver !== null) {
+    const pending = mutationObserver.takeRecords()
+    if (pending.length > 0) {
+      const audience = mutationSubscriptions.slice()
+      queueMicrotask(() => routeRecords(pending, audience))
+    }
+  }
   const subscription = { target, options, callback }
   mutationSubscriptions.push(subscription)
   mutationSubscriptionSet.add(subscription)
-  refreshMutationObserver(subscription)
+  if (mutationObserver === null) mutationObserver = new MutationObserver(records => routeRecords(records))
+  syncTarget(target)
   return () => {
     const at = mutationSubscriptions.indexOf(subscription)
     if (at === -1) return
     mutationSubscriptions.splice(at, 1)
     mutationSubscriptionSet.delete(subscription)
-    refreshMutationObserver()
+    syncTarget(target)
+    // The observer alone on the page goes down with its last subscription:
+    // the head is watched only while someone asks (D9's foreign sheets).
+    if (mutationSubscriptions.length === 0 && mutationObserver !== null && !shrinkPending) {
+      mutationObserver.disconnect()
+      mutationObserver = null
+      attached.clear()
+    }
   }
 }
 
@@ -221,13 +303,20 @@ function registryFor(selector: string): MatchRegistry {
       }
       if (record.removedNodes.length > 0) changed = true
     }
-    const added = [...batch]
-    for (let at = 0; at < added.length; at += 1) {
-      const node = added[at]
-      // Only an addition the batch already walked carries this one; a carrier
-      // that arrives later is walked after, and reaching this node twice costs
-      // one set insert.
-      if (added.some((other, index) => index < at && other.contains(node))) continue
+    // A node carried by another addition needs no walk of its own: the
+    // carrier's querySelectorAll reaches it. Walking the ancestors once per
+    // node (depth, not count) replaces the quadratic every-earlier-addition
+    // scan a streaming frame paid.
+    const walked = new Set<Element>()
+    for (const node of batch) {
+      let carrier: Node | null = node.parentNode
+      while (carrier !== null) {
+        if (batch.has(carrier as Element)) break
+        carrier = carrier.parentNode
+      }
+      if (carrier === null) walked.add(node)
+    }
+    for (const node of walked) {
       if (node.matches(selector)) {
         registry.items.add(node)
         changed = true

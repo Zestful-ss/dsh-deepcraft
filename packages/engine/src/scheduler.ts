@@ -117,12 +117,20 @@ export function installScheduler<Name extends string>(ctx: HostContext, ui: Sche
     return ui[name]
   }
 
-  /** Call one hook on every feature that implements it, in FEATURES order. */
+  /**
+   * Call one hook on every feature that implements it, in FEATURES order,
+   * each in isolation: these hooks read the event's scene (targets, boxes,
+   * open popovers) rather than the feature's own state alone, so a throw is
+   * the rule's exception, and one feature's failure leaves the rest of the
+   * dispatch intact (D12). Unlike the pass, a failing hook is not counted
+   * toward retirement: the hook is asked again on the next event either way.
+   */
   function dispatch<K extends FeatureHook>(hook: K, ...args: Parameters<NonNullable<FeatureHandle[K]>>) {
     for (const name of features) {
       const handle = handleOf(name)
       const call = handle?.[hook] as ((...args: unknown[]) => void) | undefined
-      if (handle && typeof call === 'function') call.apply(handle, args)
+      if (!handle || typeof call !== 'function') continue
+      try { call.apply(handle, args) } catch (error) { reportError(error) }
     }
   }
 
@@ -139,7 +147,11 @@ export function installScheduler<Name extends string>(ctx: HostContext, ui: Sche
     for (const name of features) {
       const handle = handleOf(name)
       if (!handle || typeof handle.owns !== 'function' || typeof handle.close !== 'function') continue
-      if (target instanceof Node && !handle.owns(target)) handle.close('outside')
+      // Isolated per feature: a throw in one feature's ownership check cannot
+      // keep the rest of the page's popovers from hearing the outside press.
+      try {
+        if (target instanceof Node && !handle.owns(target)) handle.close('outside')
+      } catch (error) { reportError(error) }
     }
     dispatch('onPointerDown', target)
   }
@@ -240,46 +252,34 @@ export function installScheduler<Name extends string>(ctx: HostContext, ui: Sche
   const syncFailures: Record<string, number> = {}
 
   /**
-   * Run one feature's sync in isolation: a throw is retried on the next pass,
-   * and after SYNC_FAILURE_LIMIT failures in a row the feature is reported
-   * once and retired while the rest of the pass carries on (D12).
+   * Run one feature's pass hook in isolation: a throw is retried on the next
+   * pass, and after SYNC_FAILURE_LIMIT failures in a row the feature is
+   * reported once and retired while the rest of the pass carries on (D12).
+   * The measurement shares this rule with the sync: a feature that throws
+   * while reading is retired like one that throws while writing.
    */
-  function runSync(name: Name) {
-    const feature = handleOf(name)
-    if (!feature || typeof feature.sync !== 'function') return
-    const failures = syncFailures[name] || 0
-    if (failures >= SYNC_FAILURE_LIMIT) return
-    try {
-      feature.sync()
-      syncFailures[name] = 0
-    } catch (error) {
-      syncFailures[name] = failures + 1
-      if (failures + 1 < SYNC_FAILURE_LIMIT) return
-      reportFeatureFailure(name, error)
-      ui.retire(name)
+  function runGuarded(hook: 'sync' | 'measure') {
+    return (name: Name) => {
+      const feature = handleOf(name)
+      if (!feature || typeof feature[hook] !== 'function') return
+      const failures = syncFailures[name] || 0
+      if (failures >= SYNC_FAILURE_LIMIT) return
+      try {
+        feature[hook]()
+        syncFailures[name] = 0
+      } catch (error) {
+        syncFailures[name] = failures + 1
+        if (failures + 1 < SYNC_FAILURE_LIMIT) return
+        reportFeatureFailure(name, error)
+        ui.retire(name)
+      }
     }
   }
 
-  /**
-   * Run one feature's measurement, in the pass's read phase and under the same
-   * failure rule as its sync (D12): a feature that throws here is retired like
-   * one that throws while writing.
-   */
-  function runMeasure(name: Name) {
-    const feature = handleOf(name)
-    if (!feature || typeof feature.measure !== 'function') return
-    const failures = syncFailures[name] || 0
-    if (failures >= SYNC_FAILURE_LIMIT) return
-    try {
-      feature.measure()
-      syncFailures[name] = 0
-    } catch (error) {
-      syncFailures[name] = failures + 1
-      if (failures + 1 < SYNC_FAILURE_LIMIT) return
-      reportFeatureFailure(name, error)
-      ui.retire(name)
-    }
-  }
+  /** One feature's sync, isolated (D12). */
+  const runSync = runGuarded('sync')
+  /** One feature's measurement, in the pass's read phase, isolated the same way. */
+  const runMeasure = runGuarded('measure')
 
   let observedModelSlot = findModelSlot()
 
