@@ -29,8 +29,16 @@ export const CONVERSATION_SCROLL_SELECTOR = '[data-conversation-scroll]'
 /** The shown conversation column, and the session id it carries. */
 export const CONVERSATION_SESSION_SELECTOR = '[data-phase="active"] [data-conversation-session]'
 export const CONVERSATION_SESSION_ATTRIBUTE = 'data-conversation-session'
-/** The page's own phase: `hero` before a session is chosen, `active` once one is shown. */
+/** The page's own phase: `hero` before a session is chosen, `active` once one is shown, `settling` while the host moves between the two. */
 export const PHASE_ATTRIBUTE = 'data-phase'
+/**
+ * The content area's own phase: the host writes it beside the page's phase,
+ * on a different element — a fresh page carries one of each — and the two do
+ * not always move together, so the wallpaper layering reads either.
+ */
+export const CONTENT_PHASE_ATTRIBUTE = 'data-content-phase'
+/** The host's dock kit marks a docked panel with it; the wallpaper layering reads the panels it holds. */
+export const DOCKKIT_PANE_ATTRIBUTE = 'data-dockkit-pane'
 
 /* ---------- the sidebar ---------- */
 

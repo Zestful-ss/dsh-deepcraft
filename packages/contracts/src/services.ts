@@ -4,7 +4,7 @@
  * Each interface declares only the members the skin actually touches, with the
  * meaning it gives them; the host's own types are wider and are not shipped
  * here, so this file is the contract a host upgrade is checked against. These
- * shapes were read off the host build (0.2.1-alpha.1) and are exercised by the
+ * shapes were read off the host build (0.2.3-alpha.4) and are exercised by the
  * end-to-end lane (D66).
  *
  * A service the host does not mount comes back `undefined` from `ctx.get`, so
