@@ -1,6 +1,6 @@
 import { UNTAGGED_SHEET_SELECTOR } from '@dsh-deepcraft/contracts/dom'
 import { mountStylesheet as mountSheet, parkForeignSheets as parkSheets } from '@dsh-deepcraft/engine/stylesheet'
-import { STYLESHEET } from 'virtual:dsh-deepcraft/generated'
+import { FONT_FACES_URL, STYLESHEET } from 'virtual:dsh-deepcraft/generated'
 import { FOREIGN_SHEET_TAG, PACKAGE_NAME, STYLE_ID, STYLE_PLUGIN_CSS } from '../constants'
 
 /**
@@ -28,4 +28,38 @@ export function parkForeignSheets() {
  */
 export function mountStylesheet() {
   return mountSheet({ id: STYLE_ID, text: STYLESHEET, packageName: PACKAGE_NAME, pluginCss: STYLE_PLUGIN_CSS })
+}
+
+/** The font sheet's element id; the generation bookkeeping matches the theme sheet's. */
+const FACES_ID = `${STYLE_ID}-faces`
+/** The generation whose font sheet link is mounted. */
+let facesGeneration = 0
+let facesLastGeneration = 0
+
+/**
+ * Link the @font-face sheet, once per generation. Its registrations are pure
+ * data — hundreds of slice rules the bundle no longer carries — served as a
+ * hashed asset and read straight into the CSSOM. A `<link>` rather than a
+ * `<style>`: the text never re-enters the page's JavaScript, and the browser's
+ * font matching is lazy enough that the faces arriving a request behind the
+ * theme sheet only repeat what `font-display: swap` already allows.
+ *
+ * @returns this generation's stop function: it unlinks the sheet unless a
+ *   newer generation linked after it (mountStylesheet's own rule).
+ */
+export function mountFontFaces() {
+  const generation = ++facesLastGeneration
+  facesGeneration = generation
+  let link = document.getElementById(FACES_ID) as HTMLLinkElement | null
+  if (link === null) {
+    link = document.createElement('link')
+    link.id = FACES_ID
+    link.rel = 'stylesheet'
+    document.head.appendChild(link)
+  }
+  link.dataset.plugin = PACKAGE_NAME
+  if (link.href !== new URL(FONT_FACES_URL, location.href).href) link.href = FONT_FACES_URL
+  return () => {
+    if (facesGeneration === generation) link.remove()
+  }
 }

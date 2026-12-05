@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-05",
+  "group": "improvements",
+  "order": 0,
+  "external": false,
+  "zh": "改善启动速度：四百多个字体声明移出主包，按内容哈希独立下发，主题脚本体积缩小三分之二。",
+  "en": "Improve startup: the four hundred font-face declarations leave the main bundle for a content-hashed sheet of their own, shrinking the theme script by two thirds."
+}

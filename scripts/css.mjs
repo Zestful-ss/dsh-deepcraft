@@ -448,7 +448,7 @@ function checkHolds(relations) {
  * @param options.srcDir - the source directory.
  * @param options.sources - the browser half on its syntax tree (scripts/source-tree.mjs).
  * @param options.tokenDoc - packages/client/src/theme/tokens.json (loadTokens).
- * @param options.fonts - packages/client/src/theme/fonts.ts: the faces and role stacks.
+ * @param options.fonts - packages/assets/fonts-catalogue.ts and packages/client/src/theme/fonts.ts: the faces and role stacks.
  * @param options.gates - `{ palette: { attribute, ids, host } }`.
  * @param options.images - brand mark name → its address, for the token sheet.
  * @returns `{ main }`: the theme's sheet, minified once every check has read

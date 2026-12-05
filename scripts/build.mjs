@@ -56,7 +56,7 @@ import { openBuildCache } from './build-cache.mjs'
 import { checkContracts, checkCycles, checkDependencies, checkListed, checkManifests, checkMotionSources, checkTypes } from './build-checks.mjs'
 import { chunkFiles, chunkModules, ownModuleIds, splitChunks } from './chunks.mjs'
 import { buildStylesheet } from './css.mjs'
-import { TOKEN_SHEET, loadTokens, paletteSwatches, writeLayerTable, writeMotionTable, writeTokenTable } from './shared/design-tokens.mjs'
+import { TOKEN_SHEET, fontFacesSheet, loadTokens, paletteSwatches, writeLayerTable, writeMotionTable, writeTokenTable } from './shared/design-tokens.mjs'
 import { motionValues } from './shared/motion-tokens.mjs'
 import { readSourceTree } from './source-tree.mjs'
 import { MODEL_COPY, validateModelCopy } from './model-copy.mjs'
@@ -411,8 +411,24 @@ async function main() {
   checkClaimed(plan, claimed)
 
   const tokenDoc = loadTokens(SRC, CONSTANTS.gates.palette.ids)
-  const fontCatalog = loadModule('packages/client/src/theme/fonts.ts')
+  // The faces stand in packages/assets so their slice tables never enter the
+  // browser bundle (fonts-catalogue.ts carries the data table's own comment);
+  // the role stacks are the runtime's and stay in packages/client/src.
+  const fontCatalog = {
+    ...loadModule('packages/assets/fonts-catalogue.ts'),
+    ...loadModule('packages/client/src/theme/fonts.ts'),
+  }
   const css = buildStylesheet({ sheets, srcDir: SRC, sources, tokenDoc, fonts: fontCatalog, gates: CONSTANTS.gates, images })
+  // The @font-face sheet is a routed asset, hashed like the chunks: the slice
+  // registrations are hundreds of rules of pure data the page's script would
+  // otherwise parse and hold as one string on top of the CSSOM. The link the
+  // entry mounts reads it straight into the CSSOM instead.
+  const facesEntry = routeText(plan, {
+    file: 'generated/fonts.css',
+    name: `${createHash('sha256').update(fontFacesSheet(fontCatalog)).digest('hex').slice(0, 12)}.css`,
+    type: 'text/css; charset=utf-8',
+    text: fontFacesSheet(fontCatalog),
+  })
   if (writeTokenTable(STYLE_GUIDE, tokenDoc, CONSTANTS.gates.palette.ids)) console.log('built docs/STYLE.md token table from packages/client/src/theme/tokens.json')
   if (writeMotionTable(STYLE_GUIDE, tokenDoc)) console.log('built docs/STYLE.md motion table from packages/client/src/theme/tokens.json')
   if (writeLayerTable(STYLE_GUIDE, tokenDoc)) console.log('built docs/STYLE.md layer table from packages/client/src/theme/tokens.json')
@@ -421,6 +437,7 @@ async function main() {
   // carries the ones its own modules read.
   const generated = generatedModule({
     STYLESHEET: css.main,
+    FONT_FACES_URL: facesEntry.url,
     // Vendor lockups: one markup table plus the word each lockup stands in for.
     COMBINE_SVGS: Object.fromEntries(Object.entries(combines).map(([id, item]) => [id, item.svg])),
     COMBINE_WORDS: Object.fromEntries(Object.entries(combines).map(([id, item]) => [id, item.word])),

@@ -5,6 +5,8 @@
 declare module 'virtual:dsh-deepcraft/generated' {
   /** The skin's stylesheet: the generated token sheet and the src/ stylesheets in order, the composer gate stamped (D9). */
   export const STYLESHEET: string
+  /** The @font-face sheet's hashed address on the asset route (scripts/shared/design-tokens.mjs fontFacesSheet); the page links it rather than carrying it in this bundle. */
+  export const FONT_FACES_URL: string
   /** Vendor lockup markup by brand id (packages/assets/src/icons/combine/). */
   export const COMBINE_SVGS: Record<string, string>
   /** The vendor's own word each lockup draws, by brand id. */

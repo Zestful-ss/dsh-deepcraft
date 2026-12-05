@@ -108,6 +108,26 @@ function declarationsOf(items, pick) {
 }
 
 /**
+ * The @font-face registrations, as a sheet of their own. They are rules
+ * without selectors — the scoping and token checks of the theme sheet do not
+ * apply to them — and their size (the HarmonyOS slices name one file per
+ * unicode-range page) would otherwise ride the bundle as part of the token
+ * sheet: the build routes this sheet as a hashed asset the page links, so the
+ * client script neither parses nor holds it (D36's single file carries code,
+ * not a second copy of the font data).
+ *
+ * @param fonts - the font catalogue (packages/assets/fonts-catalogue.ts).
+ */
+export function fontFacesSheet(fonts) {
+  return fonts.FONT_FACES.map((face) => {
+    const format = face.format ?? (face.file.endsWith('.woff2') ? 'woff2' : 'truetype')
+    const style = face.style === undefined ? '' : `;font-style:${face.style}`
+    const range = face.unicodeRange === undefined ? '' : `;unicode-range:${face.unicodeRange}`
+    return `@font-face{font-family:"${face.family}";src:url("/dsh-deepcraft/fonts/${face.file}") format("${format}");font-weight:${face.weight}${style}${range};font-display:swap}`
+  }).join('\n')
+}
+
+/**
  * The token stylesheet, in cascade order.
  *
  * Each colour palette states its whole light and dark set in its own block, so
@@ -125,7 +145,7 @@ function declarationsOf(items, pick) {
  * @param gates - the palette attribute and values (D9, D80).
  * @param images - brand mark name → its address (data URI or route).
  * @param scope - the selector root every skin rule hangs off (`body[data-dsh-deepcraft]`).
- * @param fonts - the font catalogue (packages/client/src/theme/fonts.ts): faces and role stacks.
+ * @param fonts - the font catalogue (packages/assets/fonts-catalogue.ts) and the role stacks (packages/client/src/theme/fonts.ts).
  */
 export function tokenSheet(doc, gates, images, scope, fonts) {
   const dark = '[data-ds-dark-theme]'
@@ -152,19 +172,13 @@ export function tokenSheet(doc, gates, images, scope, fonts) {
       return [`html:has(${scope}${gate(gates.palette, id)}${scheme}) {\n  background-color: ${value};\n}\n`]
     })
   })
-  const faces = fonts.FONT_FACES.map((face) => {
-    const format = face.format ?? (face.file.endsWith('.woff2') ? 'woff2' : 'truetype')
-    const style = face.style === undefined ? '' : `;font-style:${face.style}`
-    const range = face.unicodeRange === undefined ? '' : `;unicode-range:${face.unicodeRange}`
-    return `@font-face{font-family:"${face.family}";src:url("/dsh-deepcraft/fonts/${face.file}") format("${format}");font-weight:${face.weight}${style}${range};font-display:swap}`
-  }).join('\n')
   const roles = Object.values(fonts.FONT_ROLES).flatMap((role) => Object.entries(role.stacks).map(([choice, stack]) => {
     const extra = role.extraProperty !== undefined && choice !== role.hostChoice ? `;${role.extraProperty}: ${stack}` : ''
     return `${scope}[${role.attr}="${choice}"]{${role.property}: ${stack}${extra}}`
   }))
-  const fontRules = [faces, ...roles, `${scope}{--dsh-deepcraft-font-brand: var(--dsh-deepcraft-font-prose)}`].filter(Boolean).join('\n')
+  const fontRules = [...roles, `${scope}{--dsh-deepcraft-font-brand: var(--dsh-deepcraft-font-prose)}`].filter(Boolean).join('\n')
   return [
-    `/* Generated from packages/client/src/${TOKEN_SHEET} and theme/fonts.ts by scripts/shared/design-tokens.mjs; edit those sources. */\n`,
+    `/* Generated from packages/client/src/${TOKEN_SHEET}, theme/fonts.ts and packages/assets/fonts-catalogue.ts by scripts/shared/design-tokens.mjs; edit those sources. */\n`,
     fontRules,
     tokenBlock(scope, Object.entries(images).map(([name, url]) => [`--dsh-deepcraft-image-${name}`, `url("${url}")`])),
     tokenBlock(scope, declarationsOf(doc.motion, (item) => item.value)),

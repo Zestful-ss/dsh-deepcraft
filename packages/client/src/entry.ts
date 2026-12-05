@@ -10,7 +10,7 @@ import { adoptPrefs, adoptSettingsForm, clearPrefsAttributes, disposePrefsBindin
 import { reportFeatureFailure } from '@dsh-deepcraft/engine/scheduler'
 import { installScheduler } from './core/scheduler'
 import type { HandleName, Ui } from './core/scheduler'
-import { mountStylesheet, parkForeignSheets } from './core/stylesheet'
+import { mountFontFaces, mountStylesheet, parkForeignSheets } from './core/stylesheet'
 import { pageOwner, subscribePageOwner } from './shared/visual-owner'
 import type { PageOwner } from './shared/visual-owner'
 import { loadFeatureChunk } from './core/chunks'
@@ -78,6 +78,8 @@ export function apply(ctx: HostContext) {
   let offOwnerWatch: (() => void) | null = null
   /** Unmounts this generation's stylesheet; set once the sheet is mounted. */
   let stopStylesheet: (() => void) | null = null
+  /** Unlinks this generation's font sheet; set once the link is mounted. */
+  let stopFontFaces: (() => void) | null = null
   /** Stops the part-marking pass; set once the page is taken (D3). */
   let stopParts: (() => void) | null = null
   let disposed = false
@@ -117,6 +119,10 @@ export function apply(ctx: HostContext) {
     if (stopStylesheet !== null) {
       stopStylesheet()
       stopStylesheet = null
+    }
+    if (stopFontFaces !== null) {
+      stopFontFaces()
+      stopFontFaces = null
     }
     // Last: the part marks name host elements for the sheet, and the features
     // above may have stamped a menu card the pass had marked (D3).
@@ -323,6 +329,9 @@ export function apply(ctx: HostContext) {
     // The sheet carries this package's own tags and is unmounted by
     // release(); the features install onto a page that already wears it.
     if (stopStylesheet === null) stopStylesheet = mountStylesheet()
+    // Beside the theme sheet: the face registrations are a routed asset the
+    // page links, so the bundle carries neither the rules nor a second parse.
+    if (stopFontFaces === null) stopFontFaces = mountFontFaces()
     // Before the features: every rule they and the theme's own sheets write
     // reads the part names this pass puts on the host's elements (D3). A batch
     // that moved a mark asks for one more pass, so a feature that measures what
