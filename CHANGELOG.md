@@ -4,9 +4,11 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.46.13] - 2026-12-05
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.46.13) | [English](#en-0.46.13)
+
+<h3 id="cn-0.46.13">体验优化</h3>
 
 - 路由的大资产应答范围请求：视频壁纸的播放与拖动进度不再依赖浏览器对全量响应的容错。
 
@@ -21,7 +23,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 - 重要性走查的配色清单从契约派生，深浅两种形态逐套在场：此前清单硬编码九套配色的深色形态，新增的四套配色的门控从未被走查，其死亡选择器一度被误判为死代码。外观快照随本机最新宿主的渲染重录。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.46.13">Improvements</h3>
 
 - Large routed assets answer range requests: a video wallpaper's playback and seek no longer depend on the browser tolerating a full-body response.
 

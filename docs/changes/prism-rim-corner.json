@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-06",
-  "group": "fixes",
-  "order": 0,
-  "external": false,
-  "zh": "修复切换材质后棱镜描边的圆角沿用旧值：圆角令牌变化不改变元素盒子的尺寸，观察尺寸的回调从不触发，描边保持上一个材质的圆角直到窗口尺寸变化。",
-  "en": "Fix the prism rim keeping the previous material's corner radius after a material switch: a corner token change never resizes the element's box, so the size observer never fires and the rim kept the old radius until the window itself resized."
-}
