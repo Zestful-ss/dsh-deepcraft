@@ -22,6 +22,7 @@ export interface Handles {
   smoothCaret: FeatureHandle
   wallpaper: FeatureHandle
   dynamicWallpaper: FeatureHandle
+  themeFlip: FeatureHandle
 }
 
 export type HandleName = keyof Handles

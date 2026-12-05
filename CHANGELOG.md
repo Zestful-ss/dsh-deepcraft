@@ -11,6 +11,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 - 宿主静态资产按大小分流：一兆字节以内的路由资产保留内存缓存，超出阈值的媒体文件改为流式下发，不再整读进内存、也不阻塞事件循环。
 - 延迟加载功能的样式表移出主样式表，按功能拆分为路由资产，随功能块到达时装配、随功能拆卸时卸载，启动包体随之减小约二十四千字节。
 - 匹配观察只订阅选择器敏感的属性，流式期间的大量类名写入不再送达无关的观察回调。
+- 主题翻转的过渡抑制成为独立的常载特性：此前它随设置页延迟加载，会话中第一次打开设置页之前的宿主明暗翻转得不到抑制；现在它在皮肤装上时就在场，翻转窗口从第一次翻转起即完整覆盖。
 
 ### 其他变更
 
@@ -24,6 +25,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 - Host static assets are split by size: routed assets under one megabyte keep their in-memory cache, while media beyond the threshold streams per request instead of being read whole into memory or blocking the event loop.
 - Deferred features' stylesheets leave the main stylesheet for per-feature routed assets, linked when the feature's chunk installs and unlinked with its teardown, shrinking the boot bundle by about 24 kilobytes.
 - Match observation subscribes only to the attributes its selector is sensitive to, so the class writes of a streaming frame no longer reach unrelated observers.
+- The theme flip's transition suppression is an always-loaded feature of its own: it used to defer with the settings page, so a host light/dark flip before the session's first settings visit went unsuppressed; it is now in place from the moment the skin mounts, and the suppression window covers every flip from the first one on.
 
 ### Chores
 

@@ -1,6 +1,9 @@
 import { DARK_THEME_ATTRIBUTE } from '@dsh-deepcraft/contracts/dom'
 import { subscribeMutations } from '@dsh-deepcraft/engine/bus'
 import { requestFrame } from '@dsh-deepcraft/engine/frame'
+import type { HostContext } from '@dsh-deepcraft/engine/host'
+import type { FeatureUi } from '../../core/feature'
+import type manifest from './theme-flip.manifest'
 import { motionMs } from '../../shared/motion'
 
 /**
@@ -31,9 +34,14 @@ import { motionMs } from '../../shared/motion'
  * the observation bus (D40): the scheduler's pass only hears
  * aria-label/aria-selected (D9), and this flag must not feed it.
  *
- * It lives with the settings page, and both exist exactly while this theme
- * paints the page (D81). A skin arriving in the same task as a flip still
- * reaches the sweep, which is why it asks for the stamp first.
+ * It is a feature of its own, installed before any flip can land: the first
+ * dark-theme flip of a session must already find the suppression in place,
+ * and a subscription that only mounts with the settings page would miss
+ * every flip before the first visit there. The feature carries no pass —
+ * its channel on the observation bus hears the flip itself (D40) — so its
+ * handle is the registry's bookkeeping alone. A skin arriving in the same
+ * task as a flip still reaches the sweep, which is why it asks for the
+ * stamp first.
  */
 export const THEME_FLIP_ATTR = 'data-dsh-theme-transitioning'
 export const THEME_FLIP_MS = motionMs('--dsh-deepcraft-duration-fade')
@@ -58,7 +66,11 @@ export const THEME_FLIP_PROPS: Record<string, boolean> = {
   'caret-color': true
 }
 
-export function installThemeFlip() {
+export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
+  // No pass reads or writes this feature's surface: the flip subscription
+  // below is its own channel. The handle exists so the registry's switch
+  // bookkeeping can drop and restore the install with the rest (D72).
+  if (ui) ui.themeFlip = {}
   const body = document.body
   const root = document.documentElement
   let flipTimer: ReturnType<typeof setTimeout> | null = null
@@ -121,5 +133,6 @@ export function installThemeFlip() {
     if (cancelSweep !== null) cancelSweep()
     if (flipTimer !== null) clearTimeout(flipTimer)
     setFlag(false)
+    if (ui) delete ui.themeFlip
   }
 }

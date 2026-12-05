@@ -9,7 +9,6 @@ import { motionMs } from '../../shared/motion'
 import { ClaudeStyleSegmentGroup, createSettingsControls, tabRows } from './settings-controls'
 import { createSettingsAppearanceTab } from './settings-tab-appearance'
 import { createSettingsGeneralTab } from './settings-tab-general'
-import { installThemeFlip } from './theme-flip'
 import type { Prefs } from '../../constants'
 import type { SettingsTabId } from '../../core/feature'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
@@ -309,9 +308,6 @@ export function settingsSectionIndex() {
  */
 export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   loadModelCopy()
-  // The flip's transition suppression rides this page: both exist exactly
-  // while this theme paints the page (D81).
-  const stopThemeFlip = installThemeFlip()
   // The settings services are up by now even when they were not at apply
   // time, so retry the official-form binding before choosing a seat. It is
   // idempotent.
@@ -335,7 +331,6 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   if (typeof ctx.inject !== 'function') return () => {
     // The same cleanup the main return runs: an old host still held the nav
     // handle and a drive a Ctrl+, may have armed.
-    stopThemeFlip()
     hostSettings.stopSettingsDrive()
     if (ui && ui.settingsNav) delete ui.settingsNav
   }
@@ -374,7 +369,6 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     )), 'dsh-deepcraft: settings section')
   })
   return () => {
-    stopThemeFlip()
     hostSettings.stopSettingsDrive()
     if (ui && ui.settingsNav) {
       delete ui.settingsNav
