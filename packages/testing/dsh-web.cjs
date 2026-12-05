@@ -166,9 +166,7 @@ async function start(options = {}) {
     for (const name of fs.readdirSync(faces)) fs.copyFileSync(path.join(faces, name), path.join(dropPoint, name))
   }
   if (options.resetState === true) {
-    // The usage record counts twice: the record itself, and the fold cache an
-    // earlier build wrote at the path the record is migrated from
-    for (const entry of ['sessions', path.join('storages', 'session_projcache'), path.join('dsh-deepcraft', 'usage.json'), path.join('cache', 'dsh-deepcraft', 'usage.json')]) {
+    for (const entry of ['sessions', path.join('storages', 'session_projcache')]) {
       fs.rmSync(path.join(home, entry), { recursive: true, force: true })
     }
     // The skin's settings page is part of the end-to-end walk, and the choices

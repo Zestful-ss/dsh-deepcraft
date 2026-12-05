@@ -13,7 +13,6 @@ const { brotliDecompressSync } = require('zlib')
 const { ROOT, HOST, same, check } = require('./shared.cjs')
 const { subagentChoiceChecks } = require('./host-half-subagent.cjs')
 const { subagentStoreChecks } = require('./host-half-subagent-models.cjs')
-const { hostUsage } = require('./host-half-usage.cjs')
 
 // ---------------------------------------------------------------------------
 // Host half
@@ -289,8 +288,6 @@ async function hostHalf() {
         same(realRegistry.unarchived, [{ id: scratchId, dirGone: true }]),
       JSON.stringify({ status: settled.status, body: settled.body, registry: realRegistry }))
   }
-
-  await hostUsage({ mod, fakeHost, request, browser, scratchHome, scratchCwd })
 
   // Message-content search over the query service's raw logs: a phrase inside
   // a Chinese sentence matches, case and runs of whitespace do not matter,

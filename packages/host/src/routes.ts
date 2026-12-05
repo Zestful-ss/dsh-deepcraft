@@ -2,23 +2,23 @@
  * The plugin's host routes: everything the browser half cannot reach itself.
  *
  * These are the surfaces D75 describes — the model copy document, the
- * webfonts, the routed assets, session deletion, the usage roll-up and the
- * reader's brand images (packages/host/src/brand.ts) — each registered on the
- * host's web server under this plugin's route prefix. Every route is
- * registered on its own: one path the web server refuses is reported, and the
- * other routes still register.
+ * webfonts, the routed assets, session deletion and the reader's brand images
+ * (packages/host/src/brand.ts) — each registered on the host's web server
+ * under this plugin's route prefix. Every route is registered on its own: one
+ * path the web server refuses is reported, and the other routes still
+ * register.
  *
  * The paths are the shared contract (`@dsh-deepcraft/contracts/routes`, * D73): the browser half addresses the same names.
  */
 import { PACKAGE_NAME } from '@dsh-deepcraft/contracts/package'
-import { ROUTE_PREFIX, SESSION_DELETE_PATH, USAGE_PATH } from '@dsh-deepcraft/contracts/routes'
+import { ROUTE_PREFIX, SESSION_DELETE_PATH } from '@dsh-deepcraft/contracts/routes'
 import { existsSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { brandRoutes } from './brand.js'
 import type { DshContext, DshRequest, DshResponse, DshRoute, DshScope } from '@dsh-deepcraft/engine/node/dsh'
 import { harnessPath } from '@dsh-deepcraft/engine/node/harness-home'
 import { pluginPath } from './harness-home.js'
-import { endSocketAfterAnswer, fenceRefused, methodRefused, readRequestBody, refusalOf, sendJson } from '@dsh-deepcraft/engine/node/http'
+import { endSocketAfterAnswer, methodRefused, readRequestBody, refusalOf, sendJson } from '@dsh-deepcraft/engine/node/http'
 import { createStaticFiles } from '@dsh-deepcraft/engine/node/static-files'
 import { packageRoot } from './package-root.js'
 import { petRoutes } from './pets/routes.js'
@@ -26,7 +26,6 @@ import { petSoundRoutes } from './pet-sound.js'
 import { wallpaperRoutes } from './wallpaper.js'
 import { subagentModelRoutes } from './subagent-models/route.js'
 import type { SubagentModelStore } from './subagent-models/store.js'
-import { createUsage } from './usage.js'
 
 /** The copy document, built from `packages/client/data/model-descriptions.json` by scripts/build.mjs. */
 const COPY_FILE = 'model-descriptions.json'
@@ -84,8 +83,6 @@ const FONT_FILES = {
  * gets it decompressed, so the package carries the text once, small.
  */
 const ASSETS_PATH = `${ROUTE_PREFIX}/assets/`
-/** How long a computed roll-up is served before a background refresh is kicked. */
-const USAGE_TTL_MS = 5 * 60 * 1000
 /** Largest deletion request body read; a real one carries one id. */
 const DELETE_BODY_MAX = 4096
 
@@ -283,8 +280,6 @@ export function registerRoutes(ctx: DshContext, scope: DshScope, models: Subagen
       report('web server unavailable', new Error('the host carries no webServer service, so no route of this plugin is registered'))
       return
     }
-    const usage = createUsage(ctx)
-
     const register = (label: string, route: DshRoute) => {
       try {
         const dispose = server.register(route)
@@ -356,41 +351,12 @@ export function registerRoutes(ctx: DshContext, scope: DshScope, models: Subagen
       },
     })
 
-    register('usage', {
-      kind: 'exact',
-      path: USAGE_PATH,
-      handler: (req: DshRequest, res: DshResponse, peer?: unknown) => {
-        // Read-only and same-origin only: the answer is the plugin's own
-        // aggregate over the user's session history, which is why it runs the
-        // same fence as the username route. It answers with whatever is already
-        // known: a cold pass reports `computing` and the browser half keeps its
-        // skeleton up while it polls.
-        if (methodRefused(req, res, ['GET', 'HEAD'])) return
-        if (fenceRefused(ctx, req, res, peer)) return
-        let snapshot = usage.snapshot()
-        const stale = snapshot.value === null
-          || snapshot.computing === true
-          || Date.now() - (snapshot.value?.computedAt ?? 0) > USAGE_TTL_MS
-        if (stale) {
-          void usage.refresh()
-          snapshot = usage.snapshot()
-        }
-        sendJson(res, 200, {
-          ok: true,
-          value: snapshot.value,
-          computing: snapshot.computing === true,
-          ...(snapshot.error === undefined ? {} : { error: snapshot.error }),
-        })
-      },
-    })
-
     for (const { label, route } of brandRoutes(ctx)) register(label, route)
     for (const { label, route } of wallpaperRoutes(ctx)) register(label, route)
     for (const { label, route } of petRoutes(ctx)) register(label, route)
     for (const { label, route } of petSoundRoutes(ctx)) register(label, route)
     for (const { label, route } of subagentModelRoutes(ctx, models)) register(label, route)
     return () => {
-      usage.dispose()
       // One route's disposer failing must not keep the others registered
       // (D12); the failure is reported.
       for (const dispose of disposers) {

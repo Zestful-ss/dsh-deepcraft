@@ -16,14 +16,6 @@ export const ROUTE_PREFIX = '/dsh-deepcraft'
 export const SESSION_DELETE_PATH = `${ROUTE_PREFIX}/session-delete`
 
 /**
- * Cross-session usage roll-up for the home dashboard: the browser half cannot
- * reach the host's `sessionQuery` service or read the cost-meter ledger, so the
- * day buckets are assembled on the host half and handed over as one small JSON
- * document.
- */
-export const USAGE_PATH = `${ROUTE_PREFIX}/usage`
-
-/**
  * The reader's own brand images (D80): `GET` answers which of them are in
  * place, each with a version that changes with its bytes.
  */
