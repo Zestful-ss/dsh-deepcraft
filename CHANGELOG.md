@@ -13,7 +13,9 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ### 其他变更
 
+- 壁纸表面的末位挂载与图片解码接线收敛进共享层，各宿主路由的 500 故障应答合并为一个助手。
 - 端到端长会话场景的行数增长下限从 2.5 放宽到 2.2：行数受宿主对流式分组的渲染时机影响在同一脚本下波动于 14 到 19 行，成本缩放的判定由查找计数与帧时比较承担。
+- 端到端长会话场景的查找次数比较加入宿主固定噪声的加性基底：皮肤自身查找降低后，宿主每轮的百余次固有查找在比率比较中主导噪声。
 
 <h3 id="en-unreleased">Improvements</h3>
 
@@ -22,7 +24,9 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ### Chores
 
+- The wallpaper surfaces' last-child mounting and image decode wiring move into the shared layer, and the host routes' 500 fault answers merge into one helper.
 - Loosen the end-to-end long-session row growth floor from 2.5 to 2.2: the row count of one scripted turn varies between 14 and 19 with the host's rendering of stream grouping, while cost scaling is judged by the lookup count and frame time comparisons.
+- The end-to-end long-session lookup comparison gains a flat allowance for the host's own noise: once the skin's own lookups shrink, the host's hundred-odd per-turn lookups dominate the ratio's noise.
 
 ## [0.46.11] - 2026-12-05
 

@@ -17,6 +17,11 @@
       "reason": "The lookup counter counts every whole-document query the page makes, the host's own included, and how many of those a turn issues moves with how the host re-renders the growing answer: readings for the same tree have come in near 1.4 and near 4.9 times between the two rounds. The factor is therefore looser than the one for the time readings, while a lookup per element — the regression this counts for — still runs far past it."
     },
     {
+      "name": "longSessionQueryFlat",
+      "value": 200,
+      "reason": "The flat allowance inside the lookup comparison, for the host's own per-turn lookups that grow with neither the rows nor the page: the same scripted turn's whole count has read anywhere between about 100 and 470 across identical trees, so a turn-to-turn difference of a hundred-odd lookups is the host's own noise. A lookup per element — the regression the comparison counts for — lands in the thousands on the longer round and cannot hide inside this allowance."
+    },
+    {
       "name": "longSessionGrowthFloorMs",
       "value": 120,
       "reason": "The short round's p95 frame sits near the frame budget on a fast runner, so the p95 ratio is compared against a floor in milliseconds as well as the factor; without it the comparison divides by a number too small to mean anything."

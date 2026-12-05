@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-05",
+  "group": "chores",
+  "order": 0,
+  "external": false,
+  "zh": "端到端长会话场景的查找次数比较加入宿主固定噪声的加性基底：皮肤自身查找降低后，宿主每轮的百余次固有查找在比率比较中主导噪声。",
+  "en": "The end-to-end long-session lookup comparison gains a flat allowance for the host's own noise: once the skin's own lookups shrink, the host's hundred-odd per-turn lookups dominate the ratio's noise."
+}

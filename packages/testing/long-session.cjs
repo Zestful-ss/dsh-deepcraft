@@ -50,6 +50,8 @@ const LONG_TASK_BUDGET_MS = bound('longSessionLongTaskBudgetMs')
 const GROWTH_RATIO = bound('longSessionGrowthRatio')
 const GROWTH_SLACK = bound('longSessionGrowthSlack')
 const QUERY_SLACK = bound('longSessionQuerySlack')
+/** The host's own per-turn lookups, flat against the rounds; the value and its reason are in packages/testing/bounds.json. */
+const QUERY_FLAT = bound('longSessionQueryFlat')
 const GROWTH_FLOOR_MS = bound('longSessionGrowthFloorMs')
 
 /** The in-page readings of one measured round, counters reset first. */
@@ -182,7 +184,7 @@ function longSessionScenario({ check }) {
         check('两轮量的是同一个长度比：会话长了几倍，这一轮的量也长了几倍',
           ratio >= GROWTH_RATIO && measured.rows > short.rows,
           readings),
-        check('整份文档的查找次数不随会话长度放大', measured.queries <= short.queries * ratio * QUERY_SLACK + 1, readings),
+        check('整份文档的查找次数不随会话长度放大', measured.queries <= short.queries * ratio * QUERY_SLACK + QUERY_FLAT, readings),
         // The long tasks are printed with the two checks below and bounded by
         // the budget above, not compared between the rounds: the host commits
         // every streamed batch in a frame task of its own, and on a long
