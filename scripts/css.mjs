@@ -33,6 +33,7 @@ import { TOKEN_SHEET, tokenSheet } from './shared/design-tokens.mjs'
 import { minifyCss } from './shared/minify-css.cjs'
 import { loadModule } from './shared/ts-module.cjs'
 import { ruleKey } from './shared/rule-key.cjs'
+import { findCascadeCollisions } from './cascade-guard.mjs'
 
 /** The selector root every skin rule hangs off. */
 const SCOPE_TAG = 'body'
@@ -449,10 +450,10 @@ function checkHolds(relations) {
  * rank order is what they know — so a scope, token, part, hold or keyframes
  * rule is checked the same whether its sheet ships with the bundle or with a
  * chunk. The document order stops matching the ranks for the deferred sheets,
- * which link after the main sheet; that holds because the skin's rules are
- * scoped to their own features' elements and marks — the overlap analysis
- * this change carries reads every equal-weight pair and finds no element the
- * two sides can both name.
+ * which link after the main sheet: a pair of equal weight that can share an
+ * element and a property across the seam would flip its verdict with the
+ * split, so the cascade guard walks every pair the inversion can reach and
+ * fails the build on one (scripts/cascade-guard.mjs).
  *
  * @param options.sheets - `{ file, rank, scope? }` in cascade order (TOKEN_SHEET generated).
  * @param options.deferredOwners - a stylesheet's path from `srcDir` → the deferred
@@ -494,18 +495,21 @@ export function buildStylesheet({ sheets, deferredOwners, srcDir, sources, token
   ].join('\n')
   checkTokensRead(tokenDoc, readers, sources)
   // The split comes last: one group per deferred feature, its own sheets in
-  // cascade order inside it, and everything else the immediate sheet.
+  // cascade order inside it, and everything else the immediate sheet. Each
+  // sheet keeps its rank beside its text: the cascade guard's inversion
+  // question is a per-rank one, and the joined text has lost the sheet
+  // boundaries.
   const groups = new Map()
   for (const item of processed) {
     const owner = deferredOwners[item.sheet.file] ?? ''
     if (!groups.has(owner)) groups.set(owner, [])
-    groups.get(owner).push(item.text)
+    groups.get(owner).push({ text: item.text, rank: item.sheet.rank })
   }
   for (const file of Object.keys(deferredOwners)) {
     if (!processed.some((item) => item.sheet.file === file)) throw new Error(`build: the deferred owners list names ${file}, which no manifest's sheets carry`)
   }
-  const emit = (texts, owner) => {
-    const sheet = minifyCss(texts.join('\n\n'))
+  const emit = (sheets, owner) => {
+    const sheet = minifyCss(sheets.map((item) => item.text).join('\n\n'))
     checkImportance(sheet, srcDir)
     checkDeferredWeight(sheet, owner)
     return sheet
@@ -514,8 +518,22 @@ export function buildStylesheet({ sheets, deferredOwners, srcDir, sources, token
   const deferred = Object.fromEntries(
     [...groups.entries()]
       .filter(([owner]) => owner !== '')
-      .map(([owner, texts]) => [owner, emit(texts, owner)]),
+      .map(([owner, sheets]) => [owner, emit(sheets, owner)]),
   )
+  // The split inverts the cascade order of a pair across the seam: two rules
+  // of the same specificity that can match the same element and touch the
+  // same property flip their verdict with the split, silently, since neither
+  // rule moved. The guard walks every cross-group pair the inversion can
+  // reach and fails here rather than letting the order carry it quietly
+  // (scripts/cascade-guard.mjs).
+  const guardInput = Object.fromEntries([...groups.entries()].map(([owner, sheets]) => [owner, { sheets }]))
+  const collisions = findCascadeCollisions(guardInput)
+  if (collisions.length > 0) {
+    const report = collisions.slice(0, 4).map((collision) =>
+      `${collision.owners.join(' ↔ ')}: ${collision.selectors[0].slice(0, 90)}  ⟷  ${collision.selectors[1].slice(0, 90)} on ${collision.properties.join(', ')}`,
+    ).join('\n')
+    throw new Error(`build: ${collisions.length} cross-group cascade collision(s) — equal specificity, a shared element, a shared property; the deferred split inverts their order:\n${report}`)
+  }
   return { main, deferred }
 }
 
