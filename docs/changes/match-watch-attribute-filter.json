@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-05",
-  "group": "improvements",
-  "order": 0,
-  "external": false,
-  "zh": "匹配观察只订阅选择器敏感的属性，流式期间的大量类名写入不再送达无关的观察回调。",
-  "en": "Match observation subscribes only to the attributes its selector is sensitive to, so the class writes of a streaming frame no longer reach unrelated observers."
-}

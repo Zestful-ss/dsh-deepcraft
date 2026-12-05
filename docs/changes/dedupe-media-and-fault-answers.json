@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-05",
-  "group": "chores",
-  "order": 0,
-  "external": false,
-  "zh": "壁纸表面的末位挂载与图片解码接线收敛进共享层，各宿主路由的 500 故障应答合并为一个助手。",
-  "en": "The wallpaper surfaces' last-child mounting and image decode wiring move into the shared layer, and the host routes' 500 fault answers merge into one helper."
-}

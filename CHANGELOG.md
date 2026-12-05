@@ -4,9 +4,11 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.46.12] - 2026-12-05
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.46.12) | [English](#en-0.46.12)
+
+<h3 id="cn-0.46.12">体验优化</h3>
 
 - 宿主静态资产按大小分流：一兆字节以内的路由资产保留内存缓存，超出阈值的媒体文件改为流式下发，不再整读进内存、也不阻塞事件循环。
 - 延迟加载功能的样式表移出主样式表，按功能拆分为路由资产，随功能块到达时装配、随功能拆卸时卸载，启动包体随之减小约二十四千字节。
@@ -21,7 +23,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 - 端到端长会话场景的查找次数比较加入宿主固定噪声的加性基底：皮肤自身查找降低后，宿主每轮的百余次固有查找在比率比较中主导噪声。
 - 端到端车道的稳定判据把滚动驱动的动画视作常态：滚动时间线永远处于运行态，其进度回答的是滚动位置而非时钟，等待它结束等同于等待永不发生的事件。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.46.12">Improvements</h3>
 
 - Host static assets are split by size: routed assets under one megabyte keep their in-memory cache, while media beyond the threshold streams per request instead of being read whole into memory or blocking the event loop.
 - Deferred features' stylesheets leave the main stylesheet for per-feature routed assets, linked when the feature's chunk installs and unlinked with its teardown, shrinking the boot bundle by about 24 kilobytes.
