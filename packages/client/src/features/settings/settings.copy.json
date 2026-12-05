@@ -179,14 +179,6 @@
     "zh": "跟随宿主",
     "en": "Follow the host"
   },
-  "materialTitle": {
-    "zh": "材质",
-    "en": "Material"
-  },
-  "materialDesc": {
-    "zh": "借鉴参考主题的形状与透光；每一项都可以单独退回宿主的样子。",
-    "en": "The reference theme's shape and translucency; each aspect can go back to the host's own look on its own."
-  },
   "materialRadiusTitle": {
     "zh": "圆角",
     "en": "Corners"

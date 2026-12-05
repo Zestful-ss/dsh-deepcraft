@@ -14,8 +14,9 @@ import type manifest from './dynamic-wallpaper.manifest'
  *
  * No frame loop runs here: the settle rule counts every `requestAnimationFrame`
  * the page asks for, and a loop would keep the page from ever settling (D66).
- * Reduced motion, low power and a hidden page stop the animations through the
- * stylesheet's own gates.
+ * Reduced motion and low power stop the animations through the stylesheet's
+ * own gates; a hidden page needs nothing from either, since the browser stops
+ * painting it.
  */
 const LAYER_ATTR = 'data-dsh-deepcraft-dynamic-wallpaper'
 /** The theme the layer carries, which is what the stylesheet's three palettes key on. */
