@@ -19,6 +19,7 @@ import type { DshContext, DshRequest, DshResponse, DshRoute, DshScope } from '@d
 import { harnessPath } from '@dsh-deepcraft/engine/node/harness-home'
 import { pluginPath } from './harness-home.js'
 import { endSocketAfterAnswer, methodRefused, readRequestBody, refusalOf, sendJson } from '@dsh-deepcraft/engine/node/http'
+import { sendFault } from './route-fault.js'
 import { createStaticFiles } from '@dsh-deepcraft/engine/node/static-files'
 import { packageRoot } from './package-root.js'
 import { petRoutes } from './pets/routes.js'
@@ -344,10 +345,7 @@ export function registerRoutes(ctx: DshContext, scope: DshScope, models: Subagen
         // reach the filesystem.
         if (methodRefused(req, res, ['POST'])) return
         // A fault anywhere in the deletion answers 500 with its message.
-        void deleteSession(ctx, req, res, peer).catch((error: unknown) => {
-          if (res.headersSent) res.destroy()
-          else sendJson(res, 500, { ok: false, error: String((error as { message?: string } | null)?.message ?? String(error)) })
-        })
+        void deleteSession(ctx, req, res, peer).catch((error: unknown) => sendFault(res, error, message => ({ ok: false, error: message })))
       },
     })
 

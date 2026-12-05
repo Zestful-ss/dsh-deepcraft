@@ -4,6 +4,7 @@ import { WALLPAPERS } from 'virtual:dsh-deepcraft/generated'
 import { motionReduced, readPrefs, subscribePrefs } from '../../core/prefs'
 import { motionMs } from '../../shared/motion'
 import { loadWallpaper, readWallpaper, subscribeWallpaper } from '../../shared/custom-wallpaper'
+import { decodeImage } from '../../shared/body-mount'
 import { subscribeMutations } from '@dsh-deepcraft/engine/bus'
 import { createWallpaperTone } from './wallpaper-tone'
 import { createBakeCache } from './bake-cache'
@@ -152,27 +153,16 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
    * bytes instead of the full-size filtered draw.
    */
   const processToUrl = (file: WallpaperFile, blur: number, filter: string): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const img = new Image()
-      img.onload = () => {
-        const key = `${file.state.version}\t${filter}\t${blur}\t${img.naturalWidth}\t${Math.ceil(window.innerWidth / 64) * 64}`
-        void bakeCache.read(key).then(cached => {
-          if (dead) {
-            reject(new Error('wallpaper feature retired'))
-            return
-          }
-          if (cached !== null) {
-            resolve(URL.createObjectURL(cached))
-            return
-          }
-          bakeBitmap(img, blur, filter).then(blob => {
-            bakeCache.write(key, blob)
-            resolve(URL.createObjectURL(blob))
-          }, reject)
+    decodeImage(file.url, 'wallpaper image failed to decode').then(img => {
+      const key = `${file.state.version}\t${filter}\t${blur}\t${img.naturalWidth}\t${Math.ceil(window.innerWidth / 64) * 64}`
+      return bakeCache.read(key).then(cached => {
+        if (dead) throw new Error('wallpaper feature retired')
+        if (cached !== null) return URL.createObjectURL(cached)
+        return bakeBitmap(img, blur, filter).then(blob => {
+          bakeCache.write(key, blob)
+          return URL.createObjectURL(blob)
         })
-      }
-      img.onerror = () => reject(new Error('wallpaper image failed to decode'))
-      img.src = file.url
+      })
     })
 
   /**

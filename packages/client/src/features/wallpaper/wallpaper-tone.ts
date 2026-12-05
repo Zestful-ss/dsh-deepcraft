@@ -1,4 +1,5 @@
 import { PALETTE_HOST, WALLPAPER_BUILTIN, WALLPAPER_CUSTOM } from '../../constants'
+import { decodeImage, placeLastOnBody } from '../../shared/body-mount'
 import type { Prefs } from '../../constants'
 
 /**
@@ -129,21 +130,15 @@ export function createWallpaperTone(): WallpaperTone {
       clear()
       return
     }
-    // Both the tone and a video's layer sit at z-index -1 among the body's
-    // children; appending again keeps the tone after whatever mounted last,
-    // and the body's marker lets the sheet make it a stacking context. The
-    // guard keeps an idle pass from re-ordering the tree: a re-append is a
-    // mutation pair the shared observer counts (D40).
-    if (root.parentNode !== document.body || root.nextSibling !== null) document.body.appendChild(root)
+    // The body's marker lets the sheet make the tone a stacking context.
+    placeLastOnBody(root)
     document.body.setAttribute('data-dsh-deepcraft-wallpaper-tone', '')
   }
 
   const extractFromImage = (url: string) => {
     const at = ++generation
     clearAccent()
-    const image = new Image()
-    image.decoding = 'async'
-    image.onload = () => {
+    void decodeImage(url, 'wallpaper image failed to decode').then(image => {
       if (dead || at !== generation) return
       try {
         const color = sample(image)
@@ -155,11 +150,9 @@ export function createWallpaperTone(): WallpaperTone {
         // optional effect, so its absence may stop at this boundary (D12).
         clearAccent()
       }
-    }
-    image.onerror = () => {
+    }, () => {
       if (!dead && at === generation) clearAccent()
-    }
-    image.src = url
+    })
   }
 
   const extractFromVideo = (video: HTMLVideoElement) => {

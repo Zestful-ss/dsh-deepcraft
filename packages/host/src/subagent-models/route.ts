@@ -18,6 +18,7 @@ import { SUBAGENT_MODELS_PATH } from '@dsh-deepcraft/contracts/routes'
 import { holdsRoute, readSubagentRoutes, subagentRouteKey, SUBAGENT_MODELS_CONTRACT } from '@dsh-deepcraft/contracts/subagent'
 import type { SubagentModelRoute, SubagentModelsAnswer, SubagentModelsRefusal, SubagentRouteEfforts } from '@dsh-deepcraft/contracts/subagent'
 import { fenceRefused, methodRefused, readRequestBody, sendJson } from '@dsh-deepcraft/engine/node/http'
+import { sendFault } from '../route-fault.js'
 import { readSubagentRoutes as readPolicyRoutes } from '../subagent-choice.js'
 import type { SubagentModelStore, SubagentSelectionRead } from './store.js'
 import type { DshContext, DshLlm, DshRequest, DshResponse, DshRoute, DshSession } from '@dsh-deepcraft/engine/node/dsh'
@@ -213,10 +214,7 @@ function routeOf(ctx: DshContext, store: SubagentModelStore): DshRoute {
       if (req.method === 'POST') {
         // A fault inside the write answers 500 with its message, so the page
         // keeps what it had and says the save failed.
-        void write(req, res).catch((error: unknown) => {
-          if (res.headersSent) res.destroy()
-          else sendJson(res, 500, { ok: false, error: 'store-unavailable', message: String((error as { message?: string } | null)?.message ?? String(error)) })
-        })
+        void write(req, res).catch((error: unknown) => sendFault(res, error, message => ({ ok: false, error: 'store-unavailable', message })))
         return
       }
       /* v8 ignore next -- node:http always sets url on server requests. */
@@ -225,10 +223,7 @@ function routeOf(ctx: DshContext, store: SubagentModelStore): DshRoute {
       // inside it answers 500 like the write's does.
       void read(sessionId).then(
         (answer) => sendJson(res, 200, { ok: true, ...answer }),
-        (error: unknown) => {
-          if (res.headersSent) res.destroy()
-          else sendJson(res, 500, { ok: false, error: 'store-unavailable', message: String((error as { message?: string } | null)?.message ?? String(error)) })
-        },
+        (error: unknown) => sendFault(res, error, message => ({ ok: false, error: 'store-unavailable', message })),
       )
     },
   }

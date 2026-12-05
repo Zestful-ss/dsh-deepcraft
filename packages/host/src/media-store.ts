@@ -11,6 +11,7 @@ import { join } from 'node:path'
 import type { DshContext, DshRequest, DshResponse } from '@dsh-deepcraft/engine/node/dsh'
 import { pluginPath } from './harness-home.js'
 import { endSocketAfterAnswer, fenceRefused, methodRefused, readRequestBody, sendJson } from '@dsh-deepcraft/engine/node/http'
+import { sendFault } from './route-fault.js'
 
 export type MediaSignatures = Readonly<Record<string, readonly { offset: number, bytes: Buffer }[]>>
 
@@ -211,10 +212,7 @@ export function mediaFileRoute<K extends string>(
           store.remove(kind)
           sendJson(res, 200, answer())
         })
-      void done.catch((error: unknown) => {
-        if (res.headersSent) res.destroy()
-        else sendJson(res, 500, { ok: false, error: String((error as { message?: string } | null)?.message ?? String(error)) })
-      })
+      void done.catch((error: unknown) => sendFault(res, error, message => ({ ok: false, error: message })))
       return
     }
     const found = store.find(kind)

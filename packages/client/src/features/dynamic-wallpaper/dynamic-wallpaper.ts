@@ -1,5 +1,6 @@
 import { readPrefs, subscribePrefs } from '../../core/prefs'
 import { WALLPAPER_DYNAMIC } from '../../constants'
+import { placeLastOnBody } from '../../shared/body-mount'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
 import type manifest from './dynamic-wallpaper.manifest'
@@ -53,11 +54,7 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
       document.body.appendChild(layer)
       document.body.setAttribute(LAYER_ATTR, '')
     }
-    // Appending again keeps the layer after a sibling that mounted later; both
-    // sit at z-index -1 among the body's children. The guard keeps a pass that
-    // changes nothing from moving the node through the tree — every re-append
-    // is a pair of mutations the shared observer would otherwise count (D40).
-    else if (layer.parentNode !== document.body || layer.nextSibling !== null) document.body.appendChild(layer)
+    else placeLastOnBody(layer)
     if (prefs.wallpaperDynamicId !== theme) {
       theme = prefs.wallpaperDynamicId
       layer.setAttribute(THEME_ATTR, theme)
