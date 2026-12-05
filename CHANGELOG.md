@@ -6,11 +6,29 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 [中文](#cn-unreleased) | [English](#en-unreleased)
 
-<h3 id="cn-unreleased">其他变更</h3>
+<h3 id="cn-unreleased">体验优化</h3>
+
+- 路由的大资产应答范围请求：视频壁纸的播放与拖动进度不再依赖浏览器对全量响应的容错。
+
+### 问题修复
+
+- 修复构建重写资产期间的两个损坏窗口：资产文件经临时文件原子替换，请求不再读到半成品；缺席文件的缓存不再把构建窗口里的 404 钉到进程余生。
+- 修复延迟特性样式表的两条泄漏路径：特性的安装函数抛出时、拆卸函数抛出时，链接的样式表都会失去清理者而永久留在页面上，残留的样式还会让重新挂载的级联次序反转。
+
+### 其他变更
 
 - 重要性走查的配色清单从契约派生，深浅两种形态逐套在场：此前清单硬编码九套配色的深色形态，新增的四套配色的门控从未被走查，其死亡选择器一度被误判为死代码。外观快照随本机最新宿主的渲染重录。
 
-<h3 id="en-unreleased">Chores</h3>
+<h3 id="en-unreleased">Improvements</h3>
+
+- Large routed assets answer range requests: a video wallpaper's playback and seek no longer depend on the browser tolerating a full-body response.
+
+### Bug Fixes
+
+- Fix two corruption windows while a build rewrites the assets: the files are replaced atomically through a temporary file, so a request never reads a half-written payload; an absent file is no longer cached, so a 404 caught in the window no longer lasts the process's life.
+- Fix two leak paths of a deferred feature's stylesheet: when the feature's install throws and when its teardown throws, the linked sheet lost its only cleaner and stayed on the page for good, and the residue reversed the cascade order of the sheet mounted again after it.
+
+### Chores
 
 - The importance walk's palette list derives from the contract and walks every palette in both dark and light: the list used to hardcode nine palettes' dark halves, so the four newer palettes' gates were never walked and their dead selectors read as dead code. The appearance snapshot is re-recorded against this machine's newest host rendering.
 

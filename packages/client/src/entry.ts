@@ -234,8 +234,20 @@ export function apply(ctx: HostContext) {
     if (run === undefined) awaitFeature(feature, feature.chunk)
     else install(feature.id, handleName(feature), () => {
       const unlink = mountFeatureSheet(feature.id)
-      const stop = run(ctx, ui)
-      if (typeof stop === 'function') return () => { stop(); unlink() }
+      let stop
+      try {
+        stop = run(ctx, ui)
+      } catch (error) {
+        // The composed teardown below only exists once this closure returns:
+        // a throwing install would otherwise leave the linked sheet without
+        // any owner, and the host's reload sweep removes only `<style>`
+        // elements, so the leak would outlive the skin itself.
+        unlink()
+        throw error
+      }
+      // `stop` throwing may not skip the unlink: the callers isolate the throw
+      // after removing the entry, and nothing would ever unlink the sheet.
+      if (typeof stop === 'function') return () => { try { stop() } finally { unlink() } }
       return unlink
     })
   }

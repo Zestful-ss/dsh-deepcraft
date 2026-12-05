@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-06",
+  "group": "fixes",
+  "order": 0,
+  "external": false,
+  "zh": "修复延迟特性样式表的两条泄漏路径：特性的安装函数抛出时、拆卸函数抛出时，链接的样式表都会失去清理者而永久留在页面上，残留的样式还会让重新挂载的级联次序反转。",
+  "en": "Fix two leak paths of a deferred feature's stylesheet: when the feature's install throws and when its teardown throws, the linked sheet lost its only cleaner and stayed on the page for good, and the residue reversed the cascade order of the sheet mounted again after it."
+}
