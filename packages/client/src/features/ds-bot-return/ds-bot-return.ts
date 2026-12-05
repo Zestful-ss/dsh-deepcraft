@@ -214,5 +214,9 @@ export function install() {
     stopLooking()
     unmount()
     style.remove()
+    findFoot.release()
+    findAccount.release()
+    findMenu.release()
+    findLayer.release()
   }
 }

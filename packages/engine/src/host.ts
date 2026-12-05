@@ -65,30 +65,55 @@ function stillFirstMatch(element: Element, selector: string) {
  * most of the pages a pass runs over — the hero root on a conversation page,
  * the settings nav list away from the dialog — so a query re-issued per pass
  * paid a document walk for an answer that only the host's own mounting can
- * change. A batch that adds or removes nodes asks for the query once more, and
- * this subscription exists whether or not a reader has asked for anything yet,
- * so no answer is kept across a mount.
+ * change. A kept match needs no invalidation: the read itself re-checks it
+ * against every earlier sibling subtree (stillFirstMatch). Only the negative
+ * answer can go stale, and only on an addition, so the invalidating
+ * subscription is taken lazily with the first query and released with the
+ * finder — a module-level subscription would pin its whole generation to the
+ * bus past a hot reload, and it never pays to watch a page for a seat nobody
+ * has asked about.
  *
  * Exported for the seats one feature alone reads (a header, a slot, a meter):
  * the mechanism lives once, the selector stays with its reader.
  */
-export function cacheFirstMatch<T extends Element>(selector: string) {
+export function cacheFirstMatch<T extends Element>(selector: string): (() => T | null) & { release(): void } {
   let kept: T | null = null
   let answered = false
-  // The subscription outlives the reader on purpose: a generation whose
-  // teardown a client reload dropped would otherwise keep an answer with
-  // nothing left to clear it.
-  subscribeMutations(document.body, { subtree: true, childList: true }, () => {
-    kept = null
-    answered = false
-  })
-  return () => {
+  let stop: (() => void) | null = null
+  const watch = () => {
+    if (stop !== null) return
+    stop = subscribeMutations(document.body, { subtree: true, childList: true }, (records) => {
+      // Removals cannot create a match, and a kept answer re-validates on the
+      // read itself: only an addition that is or carries a match can make a
+      // kept "no match" stale. Streaming adds text and small elements in the
+      // conversation column none of these selectors reach, so the cache outlives
+      // a stream batch instead of being re-queried on the frame after it.
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue
+          if (!node.matches(selector) && node.querySelector(selector) === null) continue
+          kept = null
+          answered = false
+          return
+        }
+      }
+    })
+  }
+  const find = () => {
+    watch()
     if (kept !== null && stillFirstMatch(kept, selector)) return kept
     if (kept === null && answered) return null
     kept = document.querySelector<T>(selector)
     answered = true
     return kept
   }
+  find.release = () => {
+    stop?.()
+    stop = null
+    kept = null
+    answered = false
+  }
+  return find
 }
 
 function cacheFirst<T extends Element>(selector: string) {
