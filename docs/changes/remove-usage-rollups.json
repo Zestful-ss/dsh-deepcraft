@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-05",
-  "group": "removals",
-  "order": 0,
-  "external": false,
-  "zh": "移除宿主从未向任何界面开放的用量统计通道及其账本、记录与会话日志折叠模块，共约一千三百行。",
-  "en": "Remove the usage roll-up channel the host never exposed to any surface, with its ledger, records and session-log folding modules, about thirteen hundred lines in all."
-}

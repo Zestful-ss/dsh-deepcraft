@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-05",
-  "group": "fixes",
-  "order": 3,
-  "external": false,
-  "zh": "修复单个特性在帧调度或指针分发中抛错时波及其他特性同帧环节的问题。",
-  "en": "Fix one feature throwing inside the frame scheduler or pointer dispatch taking down the other features' phases in the same frame."
-}

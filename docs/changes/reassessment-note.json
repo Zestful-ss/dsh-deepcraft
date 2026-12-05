@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-05",
-  "group": "chores",
-  "order": 0,
-  "external": false,
-  "zh": "新增技术方案重新审视文档 docs/reassessment-2026-12.md：逐条检验架构方向的成立条件，记录性能与删除目标的量化边界。",
-  "en": "Add the technical reassessment document docs/reassessment-2026-12.md: each architectural direction re-examined against its premises, with the quantified bounds of the performance and deletion goals."
-}

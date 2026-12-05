@@ -4,9 +4,11 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.46.11] - 2026-12-05
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.46.11) | [English](#en-0.46.11)
+
+<h3 id="cn-0.46.11">体验优化</h3>
 
 - 改善启动速度：四百多个字体声明移出主包，按内容哈希独立下发，主题脚本体积缩小三分之二。
 - 改善滚动与流式输出时的流畅度：变更观察改为增量注册、静默属性判定按批共享、订阅风暴不再反复重挂观察器。
@@ -27,7 +29,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 - 新增技术方案重新审视文档 docs/reassessment-2026-12.md：逐条检验架构方向的成立条件，记录性能与删除目标的量化边界。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.46.11">Improvements</h3>
 
 - Improve startup: the four hundred font-face declarations leave the main bundle for a content-hashed sheet of their own, shrinking the theme script by two thirds.
 - Improve smoothness while scrolling and streaming: mutation observation registers incrementally, quiet-attribute checks are shared per batch, and subscription bursts no longer reattach the observer per feature.

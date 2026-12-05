@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-05",
-  "group": "fixes",
-  "order": 1,
-  "external": false,
-  "zh": "修复页面移交他方期间关闭开关的特性在收回页面后仍然复活的问题。",
-  "en": "Fix features switched off while another owner holds the page reviving once the page is taken back."
-}

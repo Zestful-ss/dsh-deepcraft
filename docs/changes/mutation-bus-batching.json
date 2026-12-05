@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-05",
-  "group": "improvements",
-  "order": 1,
-  "external": false,
-  "zh": "改善滚动与流式输出时的流畅度：变更观察改为增量注册、静默属性判定按批共享、订阅风暴不再反复重挂观察器。",
-  "en": "Improve smoothness while scrolling and streaming: mutation observation registers incrementally, quiet-attribute checks are shared per batch, and subscription bursts no longer reattach the observer per feature."
-}

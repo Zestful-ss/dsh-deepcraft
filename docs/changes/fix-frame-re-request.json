@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-05",
-  "group": "fixes",
-  "order": 0,
-  "external": false,
-  "zh": "修复一帧之内取消后重新请求的任务永久不再运行的问题，代际语义确保取消只作数于它拿到的那次请求。",
-  "en": "Fix a task cancelled and re-requested inside one frame never running again; generation semantics make a cancel count only for the request it was handed."
-}
