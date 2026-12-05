@@ -101,12 +101,19 @@ export function apply(ctx: HostContext) {
     }
     const kept: typeof installed = []
     for (let i = installed.length - 1; i >= 0; i--) {
-      if (keep.includes(installed[i].id)) {
-        kept.push(installed[i])
+      const entry = installed[i]
+      if (keep.includes(entry.id)) {
+        kept.push(entry)
         continue
       }
+      // The handle goes with the install, as retire() and applySwitch() drop
+      // it: a switch flipped while another owner holds the page otherwise
+      // leaves the dead handle on `ui`, and the scheduler reinstalled after
+      // the page is taken back would still reach a feature that has been torn
+      // down — rebuilding its DOM against the reader's own choice.
+      if (entry.handle !== null) delete ui[entry.handle]
       // One teardown must not block the rest (D12); a failing one is reported.
-      try { installed[i].stop() } catch (error) { reportError(error) }
+      try { entry.stop() } catch (error) { reportError(error) }
     }
     installed = kept.reverse()
     // Each body attribute goes with whoever writes it: a feature's own with
