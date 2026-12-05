@@ -196,6 +196,18 @@ export function apply(ctx: HostContext) {
   /**
    * Install one piece in isolation. One that throws is reported and retired,
    * and the rest of the skin carries on without it.
+   *
+   * A throw half-way through `run` leaves whatever the feature already
+   * subscribed or mounted behind: the closure that would undo it only exists
+   * at the end, and nothing can reach inside a half-finished install to
+   * compose one. The generation teardown bounds the residue — it unmounts
+   * the sheet, clears the stamp and releases every finder — so what a
+   * partial install leaves is inert markup the skin's rules no longer
+   * select, and the host's own teardown takes care of the rest when the
+   * page unloads. A feature's installs stay cheap and their subscriptions
+   * sit behind guards that re-check the page (D40), so the residue never
+   * acts on a tree the skin has already left.
+   *
    * @param id - the failure report's label and the teardown's key.
    * @param handle - the name the piece registers on `ui`; null for the scheduler, which registers none.
    * @returns whether the piece installed.
