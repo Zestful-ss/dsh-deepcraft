@@ -14,6 +14,8 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 - 修复构建重写资产期间的两个损坏窗口：资产文件经临时文件原子替换，请求不再读到半成品；缺席文件的缓存不再把构建窗口里的 404 钉到进程余生。
 - 修复延迟特性样式表的两条泄漏路径：特性的安装函数抛出时、拆卸函数抛出时，链接的样式表都会失去清理者而永久留在页面上，残留的样式还会让重新挂载的级联次序反转。
+- 修复切换材质后棱镜描边的圆角沿用旧值：圆角令牌变化不改变元素盒子的尺寸，观察尺寸的回调从不触发，描边保持上一个材质的圆角直到窗口尺寸变化。
+- 修复系统偏好减少动态效果时设置预览里的宠物仍逐帧走动；修复删除确认的对话框角色，屏幕阅读器现在把它作为警告对话框播报。
 
 ### 其他变更
 
@@ -27,6 +29,8 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 - Fix two corruption windows while a build rewrites the assets: the files are replaced atomically through a temporary file, so a request never reads a half-written payload; an absent file is no longer cached, so a 404 caught in the window no longer lasts the process's life.
 - Fix two leak paths of a deferred feature's stylesheet: when the feature's install throws and when its teardown throws, the linked sheet lost its only cleaner and stayed on the page for good, and the residue reversed the cascade order of the sheet mounted again after it.
+- Fix the prism rim keeping the previous material's corner radius after a material switch: a corner token change never resizes the element's box, so the size observer never fires and the rim kept the old radius until the window itself resized.
+- Fix the settings preview's pet walking frame by frame while the system prefers reduced motion; fix the deletion confirmation's dialog role, which screen readers now announce as an alert dialog.
 
 ### Chores
 

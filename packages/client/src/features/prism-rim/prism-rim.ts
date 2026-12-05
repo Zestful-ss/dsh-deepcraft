@@ -75,15 +75,20 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     node.setAttribute('data-dsh-deepcraft-quiet', '')
     ring = node
     next.appendChild(node)
-    // The ring's corner radius follows the card's own, so a material layer that
-    // changes the shape carries the ring with it.
-    stopSize = observeSize(next, () => {
-      if (card === null || ring === null) return
-      const corner = getComputedStyle(card).borderTopLeftRadius
-      ring.style.setProperty('--dsh-deepcraft-prism-rim-radius', corner === '' ? '18px' : corner)
-    })
-    const corner = getComputedStyle(next).borderTopLeftRadius
-    node.style.setProperty('--dsh-deepcraft-prism-rim-radius', corner === '' ? '18px' : corner)
+    stopSize = observeSize(next, () => readCorner())
+    readCorner()
+  }
+
+  /**
+   * The ring's corner radius follows the card's own, so a material layer that
+   * changes the shape carries the ring with it. The tokens the radius reads
+   * flip with the material-radius attribute, which changes no box size and
+   * so never reaches the observer above: sync reads it again on every pass.
+   */
+  function readCorner() {
+    if (card === null || ring === null) return
+    const corner = getComputedStyle(card).borderTopLeftRadius
+    ring.style.setProperty('--dsh-deepcraft-prism-rim-radius', corner === '' ? '18px' : corner)
   }
 
   /** The card changed, or a host re-render dropped the ring: put it back without touching layout. */
@@ -96,6 +101,7 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     }
     if (card === null || ring === null) return
     if (ring.parentNode !== card) card.appendChild(ring)
+    readCorner()
   }
 
   /**
