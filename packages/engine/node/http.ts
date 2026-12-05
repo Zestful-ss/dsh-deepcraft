@@ -111,28 +111,38 @@ export function fenceRefused(ctx: DshContext, req: DshRequest, res: DshResponse,
 }
 
 /**
- * One bounded request body, or null when it is oversized or unreadable.
- *
- * Over the limit the rest of the body is dropped and the promise answers null:
- * the answer (400 / 413) still has to reach the client, so the socket is not
- * cut here — the caller ends it once the answer has gone out.
+ * One bounded request body, or null when it is oversized, unreadable or never
+ * finished. Over the limit the rest of the body is dropped and the promise
+ * answers null: the answer (400 / 413) still has to reach the client, so the
+ * socket is not cut here — the caller ends it once the answer has gone out.
  */
 export function readRequestBody(req: DshRequest, limit: number): Promise<Buffer | null> {
   return new Promise<Buffer | null>((settle) => {
     const chunks: Buffer[] = []
     let size = 0
     let over = false
+    let done = false
+    const finish = (body: Buffer | null) => {
+      if (done) return
+      done = true
+      settle(body)
+    }
     req.on('data', (chunk: Buffer | string) => {
       if (over) return
       size += chunk.length
       if (size > limit) {
         over = true
-        settle(null)
+        finish(null)
         return
       }
       chunks.push(Buffer.from(chunk))
     })
-    req.on('end', () => { if (!over) settle(Buffer.concat(chunks)) })
-    req.on('error', () => { if (!over) settle(null) })
+    req.on('end', () => { if (!over) finish(Buffer.concat(chunks)) })
+    req.on('error', () => { if (!over) finish(null) })
+    // A client that disconnects mid-upload destroys the socket, which on some
+    // Node versions delivers neither 'end' nor 'error' to the request stream:
+    // 'close' is the stream's own last word, so a body that never finished
+    // settles null here rather than hanging the handler open forever.
+    req.on('close', () => { if (!over) finish(null) })
   })
 }

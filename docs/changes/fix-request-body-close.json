@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-05",
+  "group": "fixes",
+  "order": 2,
+  "external": false,
+  "zh": "修复客户端中途断开的上传请求使宿主处理流程永久悬挂的问题。",
+  "en": "Fix uploads abandoned mid-way by the client hanging the host's handler forever."
+}

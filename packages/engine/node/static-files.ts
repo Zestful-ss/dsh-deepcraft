@@ -18,6 +18,14 @@ const ASSETS_MANIFEST = 'manifest.json'
 export function createStaticFiles(ctx: DshContext, packageName: string, assetsDir: string) {
   /** The decompressed payload of each brotli-stored asset served to a client that cannot take it. */
   const unpressed = new Map<string, Buffer>()
+  /**
+   * The stored bytes of each routed asset already read, compressed or plain.
+   * The names are content hashes — `immutable` in the cache-control below is
+   * the same promise — so the bytes cannot change under one name, and the
+   * video walls (megabytes each) stop blocking the host's event loop with a
+   * synchronous read per request.
+   */
+  const storedBytes = new Map<string, Buffer | null>()
 
   /**
    * Answer one request with a static file.
@@ -86,12 +94,41 @@ export function createStaticFiles(ctx: DshContext, packageName: string, assetsDi
       'cache-control': 'public, max-age=31536000, immutable',
     }
     const method = req.method ?? 'GET'
+    /**
+     * The stored bytes, from memory where a request has read them before. null
+     * is cached too: a name the manifest still lists while its file is being
+     * rewritten does not re-read the disk per request.
+     */
+    const readStored = () => {
+      const hit = storedBytes.get(name)
+      if (hit !== undefined) return hit
+      let bytes: Buffer | null = null
+      try {
+        bytes = readFileSync(stored)
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+      }
+      storedBytes.set(name, bytes)
+      return bytes
+    }
     if (asset.encoding !== 'br') {
-      sendFile(res, method, stored, headers)
+      const bytes = readStored()
+      if (bytes === null) {
+        res.writeHead(404)
+        res.end()
+        return true
+      }
+      sendFile(res, method, stored, headers, bytes)
       return true
     }
     if (/\bbr\b/.test(req.headers['accept-encoding'] ?? '')) {
-      sendFile(res, method, stored, { ...headers, 'content-encoding': 'br' })
+      const bytes = readStored()
+      if (bytes === null) {
+        res.writeHead(404)
+        res.end()
+        return true
+      }
+      sendFile(res, method, stored, { ...headers, 'content-encoding': 'br' }, bytes)
       return true
     }
     // A client that does not take brotli: the sheet is decompressed, so it
