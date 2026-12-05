@@ -23,6 +23,10 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 - 移除宿主从未向任何界面开放的用量统计通道及其账本、记录与会话日志折叠模块，共约一千三百行。
 
+### 其他变更
+
+- 新增技术方案重新审视文档 docs/reassessment-2026-12.md：逐条检验架构方向的成立条件，记录性能与删除目标的量化边界。
+
 <h3 id="en-unreleased">Improvements</h3>
 
 - Improve startup: the four hundred font-face declarations leave the main bundle for a content-hashed sheet of their own, shrinking the theme script by two thirds.
@@ -39,6 +43,10 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 ### Removals
 
 - Remove the usage roll-up channel the host never exposed to any surface, with its ledger, records and session-log folding modules, about thirteen hundred lines in all.
+
+### Chores
+
+- Add the technical reassessment document docs/reassessment-2026-12.md: each architectural direction re-examined against its premises, with the quantified bounds of the performance and deletion goals.
 
 ## [0.46.10] - 2026-12-04
 
