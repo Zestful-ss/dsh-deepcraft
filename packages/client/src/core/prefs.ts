@@ -146,6 +146,12 @@ function writeBackgroundOpacity(next: Prefs) {
 /** Take back every attribute adoptPrefs mirrors onto the document: the page goes back to the host (entry.ts). */
 export function clearPrefsAttributes() {
   for (const name of MIRROR_ATTRS) document.body.removeAttribute(name)
+  // The ledger is the generation's own: replacing it retires every write
+  // still in flight — their settles land on the old object and cannot touch
+  // the next generation's count — and the attribute they may never clear is
+  // cleared here with them.
+  saving = { count: 0 }
+  document.body.removeAttribute(SAVING_ATTR)
   document.body.removeAttribute(BACKGROUND_OPACITY_ATTR)
   for (const { role } of FONT_CUSTOMS) document.body.style.removeProperty(role.customProperty)
   document.body.style.removeProperty('--dsh-deepcraft-wallpaper-visibility')
@@ -200,8 +206,16 @@ export function resolveMascot(current: Prefs) {
   return MASCOT_PETDEX
 }
 
-/** Writes in flight: while any stands, the document carries `SAVING_ATTR` so a reader can wait for every mirror to mean a settled value. */
-let saving = 0
+/**
+ * Writes in flight, counted per generation: while any stands, the document
+ * carries `SAVING_ATTR` so a reader can wait for every mirror to mean a
+ * settled value. The ledger object is the generation's own — a write whose
+ * promise settles only after the generation ended must not touch the next
+ * generation's count, and clearPrefsAttributes drops the attribute with the
+ * ledger, so a host that never settles the promise cannot pin either to the
+ * page for good.
+ */
+let saving: { count: number } = { count: 0 }
 
 /**
  * Write a partial preference change through the official form. The document
@@ -213,11 +227,12 @@ let saving = 0
  *          not carry values yet or refused the change.
  */
 export function savePrefs(patch: Partial<Prefs>): Promise<Prefs | null> {
-  saving += 1
+  const ledger = saving
+  ledger.count += 1
   document.body.setAttribute(SAVING_ATTR, '')
   const settle = () => {
-    saving -= 1
-    if (saving === 0) document.body.removeAttribute(SAVING_ATTR)
+    ledger.count -= 1
+    if (ledger.count === 0 && ledger === saving) document.body.removeAttribute(SAVING_ATTR)
   }
   return binding.save(patch).then(
     accepted => {
