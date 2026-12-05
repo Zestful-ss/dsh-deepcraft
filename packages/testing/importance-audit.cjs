@@ -51,6 +51,7 @@ const postcss = require('postcss')
 const selectorParser = require('postcss-selector-parser')
 const { minifyCss } = require('../../scripts/shared/minify-css.cjs')
 const { ruleKey } = require('../../scripts/shared/rule-key.cjs')
+const { TRANSIENT_SELECTORS, sweepParts, deferredSelectors } = require('./importance-sweep.cjs')
 
 const ROOT = path.resolve(__dirname, '..', '..')
 /** The marker declaration carrying each rule's index into the page's CSSOM. */
@@ -59,70 +60,7 @@ const MARK = '--dsh-audit-rule'
 const SHEET = 'style[data-plugin-css="dsh-deepcraft/client.css"]'
 /** Pseudo-elements the page can read a computed style for. */
 const READABLE_PSEUDO = new Set(['::before', '::after', '::marker', '::placeholder'])
-/**
- * Selectors whose rule only applies while a transient mark is on the page:
- * no audited state carries them reliably, so a run that happened to catch
- * the element called the weight removable and the next run, which did not,
- * called it unmatched. Each entry is a contract, not a convenience: the
- * skin's own marks that go on and come off within one animation (a page's
- * arrival and leave), and the host's own mark for a theme transition. The
- * hover walk still covers the rules whose own trigger it can point at.
- */
-const TRANSIENT_SELECTORS = [
-  '[data-dsh-deepcraft-page-enter]', '[data-dsh-deepcraft-page-leave]',
-  '[data-dsh-theme-transitioning]',
-  // The delete card's confirm while its request is out: one round trip long.
-  '.dsh-deepcraft-session-delete-button[data-busy]',
-  // Island mascot states outside the idle/drag snapshots: one-shot reactions,
-  // idle extras, 60s sleep, and turn/multi-session/approval/error states.
-  ...[
-    'waking', 'typing', 'music', 'conducting', 'building', 'compacting',
-    'thinking', 'notification', 'happy', 'jumping', 'tickle', 'waving',
-    'error', 'sleeping', 'poke-left', 'poke-right',
-  ].map((state) => `.dsh-deepcraft-island[data-animation=${state}]`),
-]
 
-/**
- * Pseudo-classes that need an interaction or a form state: the sweep asks
- * whether a selector's element exists at all, so these come out before the
- * query. A `:not(...)` keeps its own — an element that is not hovered is the
- * ordinary case there.
- */
-const STATE_PSEUDOS = new Set([
-  ':hover', ':active', ':focus', ':focus-visible', ':focus-within', ':target',
-  ':checked', ':disabled', ':enabled', ':required', ':optional', ':valid', ':invalid',
-  ':user-invalid', ':in-range', ':out-of-range', ':placeholder-shown', ':autofill',
-  ':indeterminate', ':default', ':read-only', ':read-write', ':open', ':popover-open',
-  ':link', ':visited', ':any-link',
-])
-
-/** Whether a pseudo-class sits inside a `:not(...)`, where removing it would change the question. */
-function insideNot(node) {
-  for (let parent = node.parent; parent !== undefined; parent = parent.parent) {
-    if (parent.type === 'pseudo' && parent.value.toLowerCase() === ':not') return true
-  }
-  return false
-}
-
-/**
- * A rule's selector list as the sweep reads it: pseudo-elements and the
- * pseudo-classes of a state taken out, one entry per selector of the list.
- */
-function sweepParts(selector) {
-  const parts = []
-  selectorParser((selectors) => {
-    selectors.each((selector) => {
-      const base = selector.clone()
-      base.walkPseudos((node) => {
-        const value = node.value.toLowerCase()
-        if (value.startsWith('::') || value === ':before' || value === ':after') node.remove()
-        else if (STATE_PSEUDOS.has(value) && !insideNot(node)) node.remove()
-      })
-      parts.push(base.toString().trim())
-    })
-  }).processSync(selector)
-  return parts
-}
 
 /**
  * The rules of a stylesheet file, as `selector{declarations}` keys. The file
@@ -574,6 +512,13 @@ async function createImportanceAudit(page, reference) {
   const inject = () => page.evaluate(`(() => { ${SETTLE}\nwindow.settleTransitions = settleTransitions })()`)
   await inject()
   const { annotated, rules, selectors } = planImportance(original)
+  // The dead-selector sweep covers the deferred features' sheets too (D72):
+  // their rules paint only their own feature's elements, and a selector there
+  // that no state matches rots the same way. Their text is the routed asset's,
+  // read as the page receives it — the build refuses a deferred sheet any
+  // `!important`, so the trials stay with the immediate sheet alone and the
+  // merge is the sweep's inventory only.
+  for (const [part, keep] of deferredSelectors()) if (!selectors.has(part)) selectors.set(part, keep)
   const tried = rules.filter((rule) => rule.keep === null)
   const props = [...new Set(rules.flatMap((rule) => rule.props))]
   // The drift check compares every property either sheet holds an `!important` on.

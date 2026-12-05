@@ -504,18 +504,47 @@ export function buildStylesheet({ sheets, deferredOwners, srcDir, sources, token
   for (const file of Object.keys(deferredOwners)) {
     if (!processed.some((item) => item.sheet.file === file)) throw new Error(`build: the deferred owners list names ${file}, which no manifest's sheets carry`)
   }
-  const emit = (texts) => {
+  const emit = (texts, owner) => {
     const sheet = minifyCss(texts.join('\n\n'))
     checkImportance(sheet, srcDir)
+    checkDeferredWeight(sheet, owner)
     return sheet
   }
-  const main = emit(groups.get(''))
+  const main = emit(groups.get(''), '')
   const deferred = Object.fromEntries(
     [...groups.entries()]
       .filter(([owner]) => owner !== '')
-      .map(([owner, texts]) => [owner, emit(texts)]),
+      .map(([owner, texts]) => [owner, emit(texts, owner)]),
   )
   return { main, deferred }
+}
+
+/**
+ * A deferred feature's sheet never carries `!important` (D9, D72): the
+ * importance walk reads the declarations off the page by rewriting the skin's
+ * one `<style>` element, and a sheet linked beside it has no text that rewrite
+ * reaches — a declaration there would hold its weight without the page ever
+ * having decided it. The feature that needs the weight either keeps the rule
+ * in the immediate sheet (a mechanism the page needs before the feature
+ * installs, as the theme flip's suppression does) or wins its cascade without
+ * the weight.
+ *
+ * @param sheet - the built sheet, minified.
+ * @param owner - the deferred feature's id, or the empty string for the
+ *     immediate sheet.
+ */
+function checkDeferredWeight(sheet, owner) {
+  if (owner === '') return
+  const problems = []
+  postcss.parse(sheet).walkRules((rule) => {
+    if (rule.parent.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return
+    for (const node of rule.nodes) {
+      if (node.type === 'decl' && node.important) problems.push(`${rule.selector.replace(/\s+/g, ' ').slice(0, 90)} { ${node.prop} }`)
+    }
+  })
+  if (problems.length > 0) {
+    throw new Error(`build: the deferred feature "${owner}"'s sheet carries !important the importance walk cannot read off the page — keep the rule in the immediate sheet or drop the weight: ${problems.slice(0, 3).join('；')}`)
+  }
 }
 
 /**

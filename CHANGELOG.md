@@ -16,6 +16,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 ### 其他变更
 
 - 壁纸表面的末位挂载与图片解码接线收敛进共享层，各宿主路由的 500 故障应答合并为一个助手。
+- 构建拒绝延迟特性的样式表携带 !important：重要性走查通过重写主样式表元素的文本审判权重，链接挂载的表没有该重写能触及的文本，其中的权重永远得不到页面裁决；死亡选择器清扫的清册同时并入延迟表的选择器。
 - 端到端长会话场景的行数增长下限从 2.5 放宽到 2.2：行数受宿主对流式分组的渲染时机影响在同一脚本下波动于 14 到 19 行，成本缩放的判定由查找计数与帧时比较承担。
 - 端到端长会话场景的查找次数比较加入宿主固定噪声的加性基底：皮肤自身查找降低后，宿主每轮的百余次固有查找在比率比较中主导噪声。
 - 端到端车道的稳定判据把滚动驱动的动画视作常态：滚动时间线永远处于运行态，其进度回答的是滚动位置而非时钟，等待它结束等同于等待永不发生的事件。
@@ -30,6 +31,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 ### Chores
 
 - The wallpaper surfaces' last-child mounting and image decode wiring move into the shared layer, and the host routes' 500 fault answers merge into one helper.
+- The build refuses a deferred feature's sheet any !important: the importance walk judges weight by rewriting the main stylesheet element's text, a linked sheet has no text that rewrite reaches, and weight there would never be read off the page; the dead-selector sweep's inventory now covers the deferred sheets' selectors as well.
 - Loosen the end-to-end long-session row growth floor from 2.5 to 2.2: the row count of one scripted turn varies between 14 and 19 with the host's rendering of stream grouping, while cost scaling is judged by the lookup count and frame time comparisons.
 - The end-to-end long-session lookup comparison gains a flat allowance for the host's own noise: once the skin's own lookups shrink, the host's hundred-odd per-turn lookups dominate the ratio's noise.
 - The end-to-end lane's settle judge treats scroll-driven animations as steady state: a scroll timeline runs forever because its progress answers the scroll position rather than a clock, and waiting for it to finish is waiting for an event that never comes.

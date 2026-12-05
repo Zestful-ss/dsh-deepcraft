@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-06",
+  "group": "chores",
+  "order": 0,
+  "external": false,
+  "zh": "构建拒绝延迟特性的样式表携带 !important：重要性走查通过重写主样式表元素的文本审判权重，链接挂载的表没有该重写能触及的文本，其中的权重永远得不到页面裁决；死亡选择器清扫的清册同时并入延迟表的选择器。",
+  "en": "The build refuses a deferred feature's sheet any !important: the importance walk judges weight by rewriting the main stylesheet element's text, a linked sheet has no text that rewrite reaches, and weight there would never be read off the page; the dead-selector sweep's inventory now covers the deferred sheets' selectors as well."
+}
