@@ -113,9 +113,16 @@ function checkManifests(manifests) {
         if (ranks.has(`${row.tab}:${row.rank}`)) fail(manifest, `repeats the rank ${row.rank} on the "${row.tab}" tab`)
         ranks.set(`${row.tab}:${row.rank}`, true)
         if (manifest.pref === undefined && manifest.ungated === undefined) fail(manifest, 'has a settings row and names neither "pref" nor "ungated"')
-        if (typeof row.pref !== 'string' || !(row.pref in PREFS)) fail(manifest, `has a settings row for "${row.pref}", which packages/contracts/src/prefs.ts PREFS does not carry`)
-        if (owners.has(row.pref)) fail(manifest, `owns the settings row of "${row.pref}", which packages/client/src/${owners.get(row.pref)} owns already`)
-        owners.set(row.pref, manifest.file)
+        if (row.pref === undefined) {
+          // An action row writes no preference of its own; its identity is the
+          // key and its control does the acting (restart-app's restartNow).
+          if (typeof row.key !== 'string' || row.key === '') fail(manifest, 'has a settings row without "pref", which then needs a "key" to be known by')
+          if (typeof row.control !== 'string') fail(manifest, 'has a settings row without "pref", which then needs its own "control"')
+        } else {
+          if (typeof row.pref !== 'string' || !(row.pref in PREFS)) fail(manifest, `has a settings row for "${row.pref}", which packages/contracts/src/prefs.ts PREFS does not carry`)
+          if (owners.has(row.pref)) fail(manifest, `owns the settings row of "${row.pref}", which packages/client/src/${owners.get(row.pref)} owns already`)
+          owners.set(row.pref, manifest.file)
+        }
         if (row.control !== undefined) {
           if (typeof row.control !== 'string' || row.control === '') fail(manifest, 'has a settings row with an empty "control" name')
           const module = path.join(FEATURES, manifest.dir, `${manifest.dir}.settings.ts`)
@@ -127,8 +134,8 @@ function checkManifests(manifests) {
           if (typeof key !== 'string' || !carries(key)) fail(manifest, `names the copy key "${key}", which neither packages/client/src/features/${manifest.dir}/${manifest.dir}.copy.json nor the settings page's own copy carries`)
         }
         for (const [value, key] of Object.entries(row.choiceLabels ?? {})) {
-          const spec = PREFS[row.pref]
-          if (spec.type !== 'choice' || !spec.values.includes(value)) fail(manifest, `labels "${value}" for "${row.pref}", which does not carry that value`)
+          const spec = row.pref === undefined ? undefined : PREFS[row.pref]
+          if (spec === undefined || spec.type !== 'choice' || !spec.values.includes(value)) fail(manifest, `labels "${value}" for "${row.pref}", which does not carry that value`)
           if (!carries(key)) fail(manifest, `names the copy key "${key}" for the value "${value}", which neither packages/client/src/features/${manifest.dir}/${manifest.dir}.copy.json nor the settings page's own copy carries`)
         }
         const requires = row.requires

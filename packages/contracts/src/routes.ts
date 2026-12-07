@@ -68,3 +68,13 @@ export const WALLPAPER_PATH = `${ROUTE_PREFIX}/wallpaper`
 
 /** The wallpaper file's bytes: `GET`/`HEAD` serves them (with `Range` for the video), `PUT` replaces them, `DELETE` removes them. */
 export const WALLPAPER_FILE_PATH = `${WALLPAPER_PATH}/file`
+
+/**
+ * Restarting the desktop application and its host (packages/host/src/restart.ts):
+ * `GET` answers whether this generation can perform one (the plugin runs
+ * inside the desktop shell's host process), `POST` performs it. The harness
+ * offers no relaunch of its own, and the shell's restart menu is unreachable
+ * from the harness, so the route arms a detached helper that outlives the
+ * process tree it ends and starts the application again.
+ */
+export const RESTART_PATH = `${ROUTE_PREFIX}/restart`

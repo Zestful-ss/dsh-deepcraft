@@ -14,7 +14,7 @@
     inject: function (key, callback) {
       var declared = CASE === 'subagent-model'
         ? key === 'conversation.input.right'
-        : key === 'settings.section' || key === 'plugins.bundle.config'
+        : key === 'settings.section' || key === 'plugins.bundle.config' || key === 'sidebar.footer.action'
       return declared ? callback() : function () {}
     },
     register: function (spec, component) {

@@ -91,8 +91,9 @@ export interface FeatureSettingsRow {
   tab: SettingsTabId
   /** Position among the tab's rows, shared with the rows the settings feature writes itself. */
   rank: number
-  /** The preference the row writes. */
-  pref: keyof Prefs
+  /** The preference the row writes; a row whose own control acts without writing
+   * one (an action) carries none and must then name its `key` and `control`. */
+  pref?: keyof Prefs
   /**
    * The row's identity where two rows cannot be keyed by the same preference
    * (a control reading one of two theme fields, or a picker that writes no

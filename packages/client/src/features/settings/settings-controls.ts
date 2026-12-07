@@ -93,7 +93,7 @@ function featureRows(tab: SettingsTabId, view: SettingsView): SettingsRow[] {
   const controls = view.controls
   const entries = settingsRowsOf(tab)
   const prefs = view.prefs
-  const rowsByPref = new Map(entries.map(({ row }) => [row.pref, row]))
+  const rowsByPref = new Map(entries.filter(({ row }) => row.pref !== undefined).map(({ row }) => [row.pref, row]))
 
   /**
    * Whether a preference is off: a switch stored `false`, or a choice stored
@@ -109,7 +109,7 @@ function featureRows(tab: SettingsTabId, view: SettingsView): SettingsRow[] {
    * the row above it cannot act either, or its own requirement is unmet.
    */
   function blocked(row: FeatureSettingsRow, seen: ReadonlySet<string>): boolean {
-    if (isOff(row.pref)) return true
+    if (row.pref !== undefined && isOff(row.pref)) return true
     if (row.parent !== undefined && !seen.has(row.parent)) {
       const parent = rowsByPref.get(row.parent)
       if (parent !== undefined && blocked(parent, new Set([...seen, row.parent]))) return true
@@ -119,14 +119,14 @@ function featureRows(tab: SettingsTabId, view: SettingsView): SettingsRow[] {
 
   return entries.map(({ feature, row }) => {
     const pref = row.pref
-    const spec = PREFS[pref]
+    const spec = pref === undefined ? undefined : PREFS[pref]
     const title = row.title === undefined ? null : rowLine(feature, row.title)
     const desc = row.desc === undefined ? '' : rowLine(feature, row.desc)
     const above = row.parent === undefined ? undefined : rowsByPref.get(row.parent)
     const parentBlocked = above !== undefined && blocked(above, new Set([row.parent as string]))
-    const stored = view.prefs[pref]
+    const stored = pref === undefined ? undefined : view.prefs[pref]
     // The row's key and its values are the table's data: the clamp holds them.
-    const write = (value: string | boolean) => { view.write({ [pref]: value } as Partial<Prefs>) }
+    const write = (value: string | boolean) => { if (pref !== undefined) view.write({ [pref]: value } as Partial<Prefs>) }
     // The row's own value never disables it: that is what the reader changes.
     const off = parentBlocked
     // A row the feature draws itself renders its own control (D72); every other
@@ -134,16 +134,18 @@ function featureRows(tab: SettingsTabId, view: SettingsView): SettingsRow[] {
     const own = row.control === undefined ? undefined : ROW_CONTROLS[feature.id]?.[row.control]
     const control = own !== undefined
       ? React.createElement(own, { prefs: view.prefs, write: view.write, disabled: off })
-      : spec.type === 'boolean'
+      : spec?.type === 'boolean'
         ? controls.toggle(stored !== false, write, off)
         : controls.segment(
-          (spec.type === 'choice' ? spec.values : []).map((value: string) => ({ value, label: rowLine(feature, row.choiceLabels?.[value] ?? value) })),
+          (spec?.type === 'choice' ? spec.values : []).map((value: string) => ({ value, label: rowLine(feature, row.choiceLabels?.[value] ?? value) })),
           String(stored),
           write,
           off,
         )
     const description = row.desc === undefined ? null : desc
-    const key = row.key ?? pref
+    // A pref-less action row names its key and control instead; the manifest
+    // check refuses one that carries none of the three.
+    const key = (row.key ?? pref ?? row.control)!
     const node = row.parent === undefined
       ? controls.row(key, title, description, control, {
         disabled: off,

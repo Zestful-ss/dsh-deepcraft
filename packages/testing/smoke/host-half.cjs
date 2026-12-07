@@ -287,6 +287,27 @@ async function hostHalf() {
       settled.status === 200 && JSON.parse(settled.body).ghost === false && realRegistry.archived.length === 0 &&
         same(realRegistry.unarchived, [{ id: scratchId, dirGone: true }]),
       JSON.stringify({ status: settled.status, body: settled.body, registry: realRegistry }))
+
+    // Restart: the route answers its capability and nothing more on this
+    // harness — the smoke runs as plain node, so no desktop-shell identity
+    // holds and a POST must refuse without arming anything. The helper's
+    // tree kill is proofed against live processes during development, never
+    // here: a successful POST ends the process that runs this file.
+    const RESTART = '/dsh-deepcraft/restart'
+    check('the restart route is registered', host.routes[RESTART] !== undefined)
+    for (const [label, headers] of [['cross-site page', crossSite], ['LAN peer', lanPeer], ['DNS-rebound page', rebound]]) {
+      const refused = await request(host, RESTART, 'POST', '', headers)
+      check(`${label}: restart refused`, refused.status === 401 || refused.status === 403, `HTTP ${refused.status}`)
+    }
+    const capability = await request(host, RESTART, 'GET', '', browser)
+    check('the capability read answers no desktop shell here',
+      capability.status === 200 && JSON.parse(capability.body).ok === true && JSON.parse(capability.body).restart === null,
+      `HTTP ${capability.status} ${capability.body}`)
+    const noShell = await request(host, RESTART, 'POST', '', browser)
+    check('a restart press is refused where no shell can be restarted',
+      noShell.status === 409 && JSON.parse(noShell.body).ok === false, `HTTP ${noShell.status} ${noShell.body}`)
+    const readOnly = await request(host, RESTART, 'PUT', '', browser)
+    check('the restart route answers 405 to a PUT', readOnly.status === 405, `HTTP ${readOnly.status}`)
   }
 
   // Message-content search over the query service's raw logs: a phrase inside

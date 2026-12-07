@@ -134,6 +134,9 @@
         return out
       }
       r.settings = { registered: typeof Section === 'function', pages: {} }
+      r.restartFooterSlot = (window.__slots || []).some(function (entry) {
+        return entry.key === 'sidebar.footer.action' && entry.id === 'dsh-deepcraft-restart'
+      })
       if (r.settings.registered) {
         var tabIds = ['general', 'appearance']
         for (var ti = 0; ti < tabIds.length; ti++) r.settings.pages[tabIds[ti]] = renderTab(tabIds[ti])

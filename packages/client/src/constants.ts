@@ -47,6 +47,8 @@ export const STYLE_PLUGIN_CSS = `${PACKAGE_NAME}/client.css`
 export const FOREIGN_SHEET_TAG = `${PACKAGE_NAME}/foreign-sheet`
 export const BUNDLE_CONFIG_SLOT = 'plugins.bundle.config'
 export const SETTINGS_SECTION_SLOT = 'settings.section'
+/** The sidebar footer's action row, where the host seats plugin buttons above the account row. */
+export const SIDEBAR_FOOTER_ACTION_SLOT = 'sidebar.footer.action'
 /**
  * The plugin's own repository. The settings page's heading links to it, and
  * the address is read from here rather than written into the component.
@@ -174,6 +176,7 @@ export {
   PETS_IMPORT_PATH as PETS_IMPORT_ROUTE,
   PETS_IMPORT_URL_PATH as PETS_IMPORT_URL_ROUTE,
   PETS_PATH as PETS_ROUTE,
+  RESTART_PATH as RESTART_ROUTE,
   SESSION_DELETE_PATH as SESSION_DELETE_ROUTE,
   SUBAGENT_MODELS_PATH as SUBAGENT_MODELS_ROUTE,
   WALLPAPER_FILE_PATH as WALLPAPER_FILE_ROUTE,

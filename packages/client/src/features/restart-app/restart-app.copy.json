@@ -1,0 +1,9 @@
+{
+  "restartTitle": { "zh": "重启应用", "en": "Restart the application" },
+  "restartDesc": { "zh": "结束整个进程树并重新启动桌面应用；浏览器模式下没有可以重启的外壳，按钮不出现。", "en": "Ends the whole process tree and starts the desktop application again; in the browser there is no shell to restart, so the button stays away." },
+  "restartAction": { "zh": "立即重启", "en": "Restart now" },
+  "restartFooterLabel": { "zh": "重启应用", "en": "Restart the application" },
+  "restartConfirm": { "zh": "重启 DeepSeek Harness？进行中的任务会被打断，应用会结束整个进程树并重新打开。", "en": "Restart DeepSeek Harness? Work in flight is interrupted: the application ends its whole process tree and opens again." },
+  "restartWorking": { "zh": "正在重启…", "en": "Restarting…" },
+  "restartFailed": { "zh": "重启没有成功", "en": "The restart did not go through" }
+}

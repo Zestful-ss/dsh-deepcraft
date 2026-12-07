@@ -1,0 +1,78 @@
+/* The restart button's two seats: the sidebar footer's action row and the
+   settings row. The footer's other entries are the host's, sized by
+   third-party.css's `[data-slot="sidebar.footer.action"]` rules; this sheet
+   only carries what the skin's own button needs past them. */
+
+body[data-dsh-deepcraft] .dsh-deepcraft-restart-footer {
+  box-sizing: border-box;
+  flex: none;
+  align-self: center;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  padding: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+  transition: color var(--dsh-deepcraft-timing-feedback), background-color var(--dsh-deepcraft-timing-feedback);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-restart-footer:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-restart-footer[data-failed] {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-restart-footer:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-restart-footer:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+/* The settings row's press: a small labelled button beside the row's text,
+   sized like the page's own actions. */
+body[data-dsh-deepcraft] .dsh-deepcraft-restart-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--dsw-font-family);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--dsh-deepcraft-timing-feedback), background-color var(--dsh-deepcraft-timing-feedback);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-restart-action:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-restart-action[data-failed] {
+  border-color: var(--dsw-alias-state-error-primary);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-restart-action:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-restart-action:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
