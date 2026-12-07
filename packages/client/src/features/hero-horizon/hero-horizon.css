@@ -1,6 +1,9 @@
 /* The center column isolates its glyph field above its own canvas and below
    the transcript. The alphabet, digit share and dim resting alpha follow
-   `0DNANCY/agy-claude-style` (MIT, THIRD_PARTY_NOTICES.md). */
+   `0DNANCY/agy-claude-style` (MIT, THIRD_PARTY_NOTICES.md). The field is one
+   painted canvas worn as a mask: hundreds of per-glyph opacity animations
+   forced the whole layer to rasterize every frame, so the motion lives on the
+   compositor alone — a drifting light band, plus a sparse few live sparks. */
 
 body[data-dsh-deepcraft] [data-dsh-deepcraft-horizon] {
   position: relative;
@@ -34,53 +37,89 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
   background: transparent;
 }
 
-/* The field: one cell per span, its column and row turned into a delay and a
-   phase, so the wave runs across the grid on the diagonal. The mask fades the
-   field toward the top and the edges, where the header and the composer's own
-   ground take over. */
-body[data-dsh-deepcraft] .dsh-deepcraft-horizon-grid {
+/* The painted field: the canvas is alpha-only white noise worn as a mask over
+   the palette's ink, so a palette or theme change re-colours it without a
+   repaint. The mask fades the field toward the top and the edges, where the
+   header and the composer's own ground take over. */
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-field {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--dsh-deepcraft-horizon-columns, 40), 1fr);
-  grid-auto-rows: 24px;
-  align-content: start;
+  display: block;
+  background: var(--dsw-alias-label-tertiary);
+  opacity: 0.58;
+  -webkit-mask: var(--dsh-deepcraft-horizon-mask, none) top left / 100% 100% no-repeat,
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask: var(--dsh-deepcraft-horizon-mask, none) top left / 100% 100% no-repeat,
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* A wallpaper already carries the column's texture: the field steps back so the
+   reader's own picture stays the ground, the way the reference's ripple layer
+   fades under one. */
+body[data-dsh-deepcraft]:is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) .dsh-deepcraft-horizon-field {
+  opacity: 0.34;
+}
+
+/* The drifting band: a second layer over the same glyph mask, so the sweep
+   brightens the glyphs it crosses and nothing of the gaps between them. The
+   layer itself is still; the light is an oversized child sliding across it on
+   its transform alone, so the sweep rides the compositor and nothing in the
+   field rasterizes per frame. */
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-band {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  -webkit-mask: var(--dsh-deepcraft-horizon-mask, none) top left / 100% 100% no-repeat;
+  mask: var(--dsh-deepcraft-horizon-mask, none) top left / 100% 100% no-repeat;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-band-light {
+  position: absolute;
+  inset: 0 -160%;
+  display: block;
+  background: linear-gradient(100deg, transparent 26%, color-mix(in srgb, var(--dsw-alias-label-tertiary) 30%, transparent) 40%, color-mix(in srgb, var(--dsw-alias-label-primary) 55%, transparent) 46%, color-mix(in srgb, var(--dsw-alias-label-tertiary) 30%, transparent) 52%, transparent 66%);
+  animation: dsh-deepcraft-horizon-sweep calc(var(--dsh-deepcraft-duration-island-sleep) * 4) linear infinite;
+}
+
+@keyframes dsh-deepcraft-horizon-sweep {
+  0% { transform: translateX(-26%); }
+  100% { transform: translateX(26%); }
+}
+body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-band-light {
+  animation: none;
+  opacity: 0;
+}
+
+
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-sparks {
+  position: absolute;
+  inset: 0;
+  display: block;
   font-family: var(--dsh-deepcraft-font-code, monospace);
   font-size: 11px;
   line-height: 24px;
   text-align: center;
   color: var(--dsw-alias-label-tertiary);
-  opacity: 0.58;
-  -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
-  mask: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
 }
 
-/* Each cell carries the cloud's brightness as its own opacity, so the field
-   reads as patches of light over the column's dark ground. */
-/* A wallpaper already carries the column's texture: the field steps back so the
-   reader's own picture stays the ground, the way the reference's ripple layer
-   fades under one. The step is a share of the plain reading, not a fixed
-   opacity, so the field stays legible over a light bundled wallpaper too. */
-body[data-dsh-deepcraft]:is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) .dsh-deepcraft-horizon-grid {
-  opacity: 0.34;
-}
-
-body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glyph {
+body[data-dsh-deepcraft] .dsh-deepcraft-horizon-spark {
+  position: absolute;
+  width: 22px;
+  height: 24px;
   display: block;
-  opacity: var(--dsh-deepcraft-horizon-cell-alpha, 0.4);
-}
-
-body[data-dsh-deepcraft] .dsh-deepcraft-horizon-glyph-live {
+  will-change: opacity;
   animation: dsh-deepcraft-horizon-drift var(--dsh-deepcraft-duration-island-sleep) var(--dsh-deepcraft-ease-island-cycle) infinite;
-  animation-delay: calc(var(--dsh-deepcraft-duration-feedback) * var(--dsh-deepcraft-horizon-column, 0) + var(--dsh-deepcraft-duration-feedback) * var(--dsh-deepcraft-horizon-row, 0) * 2);
+  animation-delay: var(--dsh-deepcraft-horizon-spark-delay, 0s);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-glyph-live {
+body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] .dsh-deepcraft-horizon-spark {
   animation: none;
+  opacity: 0.44;
 }
 
-/* Opacity alone: a transform per cell would give every glyph its own compositing
-   layer, and the field carries thousands of them. */
 @keyframes dsh-deepcraft-horizon-drift {
   0%, 100% { opacity: 0.24; }
   38% { opacity: 1; }

@@ -4,20 +4,22 @@ import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
 import type manifest from './hero-horizon.manifest'
 
-// The column owns the layer across both phases. The cells animate in CSS so
-// their motion never keeps the page's frame scheduler from settling (D66).
 const HORIZON_ATTR = 'data-dsh-deepcraft-horizon'
 /** The host's center column, which the parts pass marks inside the root slot. */
 const COLUMN_SELECTOR = '[data-dsh-deepcraft-part~="center-column"]'
 /** The grid's pitch and the type size drawn in it, in CSS pixels. */
 const CELL_W = 22
 const CELL_H = 24
-/** The most cells one rebuild makes, so a very large window stays cheap. */
+/** The most cells one rebuild paints, so a very large window stays cheap. */
 const MAX_CELLS = 6144
+/** The canvas's pixel density is capped: the texture is a background, not type to be read. */
+const MAX_DPR = 1.5
 const DIGITS = '0123456789'
 const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 /** How many of the field's cells read as digits rather than letters. */
 const DIGIT_RATIO = 0.3
+/** The sparse live sparks: single glyphs each in their own compositing layer, so their opacity animation repaints one cell and never the field. */
+const TWINKLES = 24
 
 /** A stable pseudo-random reading for one cell, so a rebuild draws the same field. */
 function hash(a: number, b: number) {
@@ -46,7 +48,7 @@ function fractalNoise(x: number, y: number) {
 /** The cloud scale and coverage of the field's brightness, and the floor its valleys keep. */
 const CLOUD_SCALE = 7
 const CLOUD_FLOOR = 0.22
-/** The cloud brightness from which a cell joins the drifting part of the field. */
+/** The cloud brightness from which a cell may host a live spark. */
 const LIVE_CLOUD = 0.78
 
 /**
@@ -60,53 +62,91 @@ function cloudAt(column: number, row: number) {
   return CLOUD_FLOOR + (1 - CLOUD_FLOOR) * soft * soft * (3 - 2 * soft)
 }
 
+/**
+ * The field is one canvas painted once per rebuild, worn as a mask over a
+ * plain coloured layer: an element per glyph would put hundreds of running
+ * opacity animations on the page, and opacity on plain spans is not composited
+ * — each one forces the whole shared paint layer of the field to rasterize
+ * again every frame, which is what made streaming drop frames. The motion
+ * survives on the compositor alone: a drifting light band crossing the field,
+ * plus a sparse few live sparks, each tiny enough to rasterize in isolation.
+ */
 export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   let host: HTMLElement | null = null
   let layer: HTMLElement | null = null
-  let grid: HTMLElement | null = null
+  let maskLayer: HTMLElement | null = null
+  let sparkLayer: HTMLElement | null = null
+  let maskUrl: string | null = null
   let stopSize: (() => void) | null = null
   let alive = true
   let columns = 0
   let rows = 0
 
-  /** Build the glyph grid for the column's current box; the stylesheet times each cell off its own index. */
-  function buildGrid() {
-    if (grid === null || host === null) return
+  function releaseMask() {
+    if (maskUrl !== null) URL.revokeObjectURL(maskUrl)
+    maskUrl = null
+  }
+
+  /** Paint the glyph field into one canvas and hand it to the mask layer; the stylesheet colours it through the mask. */
+  function buildField() {
+    if (host === null || maskLayer === null || sparkLayer === null) return
     const box = host.getBoundingClientRect()
-    const nextColumns = Math.max(1, Math.min(Math.ceil(box.width / CELL_W), Math.ceil(MAX_CELLS / Math.ceil(box.height / CELL_H))))
     const nextRows = Math.max(1, Math.ceil(box.height / CELL_H))
+    const nextColumns = Math.max(1, Math.min(Math.ceil(box.width / CELL_W), Math.ceil(MAX_CELLS / nextRows)))
     if (nextColumns === columns && nextRows === rows) return
     columns = nextColumns
     rows = nextRows
-    const fragment = document.createDocumentFragment()
+
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_DPR)
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.ceil(nextColumns * CELL_W * ratio)
+    canvas.height = Math.ceil(nextRows * CELL_H * ratio)
+    const pen = canvas.getContext('2d')
+    if (pen === null) return
+    pen.scale(ratio, ratio)
+    // White at each cell's cloud alpha: the layer the mask covers carries the
+    // palette's ink, so a palette or a theme change re-colours the field
+    // without a repaint of the canvas.
+    pen.fillStyle = '#fff'
+    pen.textAlign = 'center'
+    pen.textBaseline = 'middle'
+    pen.font = '11px ' + (getComputedStyle(maskLayer).fontFamily || 'monospace')
+    const sparks: Array<{ column: number; row: number; glyph: string }> = []
     for (let row = 0; row < rows; row += 1) {
       for (let column = 0; column < nextColumns; column += 1) {
-        const cell = document.createElement('span')
         const cloud = cloudAt(column, row)
-        // Only the bright patches drift: an animation on every cell would give
-        // the whole field its own compositing work for valleys meant to stand
-        // still, and one span per cell keeps a large column cheap to build.
-        const live = cloud >= LIVE_CLOUD
-        cell.className = live
-          ? 'dsh-deepcraft-horizon-glyph dsh-deepcraft-horizon-glyph-live'
-          : 'dsh-deepcraft-horizon-glyph'
-        cell.style.setProperty('--dsh-deepcraft-horizon-cell-alpha', cloud.toFixed(2))
         const digit = hash(column * 7 + row * 13, row * 11 + column * 3) < DIGIT_RATIO
-        cell.textContent = digit
+        const glyph = digit
           ? DIGITS[Math.floor(hash(column * 131, row * 197) * DIGITS.length)]
           : LETTERS[Math.floor(hash(column * 131 + 7, row * 197 + 3) * LETTERS.length)]
-        if (live) {
-          // Two indices the stylesheet turns into a delay and a phase: a
-          // diagonal wave, so neighbouring cells never rise together.
-          cell.style.setProperty('--dsh-deepcraft-horizon-column', String(column))
-          cell.style.setProperty('--dsh-deepcraft-horizon-row', String(row))
-        }
-        fragment.appendChild(cell)
+        if (cloud >= LIVE_CLOUD && sparks.length < TWINKLES * 4) sparks.push({ column, row, glyph })
+        pen.globalAlpha = cloud * (cloud >= LIVE_CLOUD ? 0.55 : 1)
+        pen.fillText(glyph, column * CELL_W + CELL_W / 2, row * CELL_H + CELL_H / 2)
       }
     }
-    grid.replaceChildren(fragment)
-    grid.style.setProperty('--dsh-deepcraft-horizon-columns', String(nextColumns))
-    grid.style.setProperty('--dsh-deepcraft-horizon-rows', String(nextRows))
+    pen.globalAlpha = 1
+
+    canvas.toBlob((blob) => {
+      if (!alive || blob === null) return
+      releaseMask()
+      maskUrl = URL.createObjectURL(blob)
+      layer!.style.setProperty('--dsh-deepcraft-horizon-mask', `url("${maskUrl}")`)
+    }, 'image/png')
+
+    // The sparks: a sparse few bright cells, each in its own compositing layer
+    // through will-change, so a spark's breath repaints its own glyph alone.
+    const fragment = document.createDocumentFragment()
+    for (let index = 0; index < TWINKLES && sparks.length > 0; index += 1) {
+      const pick = sparks[Math.floor(hash(index * 17 + nextColumns, index * 29 + nextRows) * sparks.length)]
+      const spark = document.createElement('span')
+      spark.className = 'dsh-deepcraft-horizon-spark'
+      spark.textContent = pick.glyph
+      spark.style.left = `${pick.column * CELL_W}px`
+      spark.style.top = `${pick.row * CELL_H}px`
+      spark.style.setProperty('--dsh-deepcraft-horizon-spark-delay', `${(hash(index * 41, nextColumns + nextRows) * 2.4).toFixed(2)}s`)
+      fragment.appendChild(spark)
+    }
+    sparkLayer.replaceChildren(fragment)
   }
 
   function detach() {
@@ -114,7 +154,9 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     stopSize = null
     layer?.remove()
     layer = null
-    grid = null
+    maskLayer = null
+    sparkLayer = null
+    releaseMask()
     host?.removeAttribute(HORIZON_ATTR)
     host = null
     columns = 0
@@ -134,13 +176,24 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     node.style.position = 'absolute'
     node.style.inset = '0'
     node.style.pointerEvents = 'none'
-    grid = document.createElement('span')
-    grid.className = 'dsh-deepcraft-horizon-grid'
-    node.appendChild(grid)
+    maskLayer = document.createElement('span')
+    maskLayer.className = 'dsh-deepcraft-horizon-field'
+    node.appendChild(maskLayer)
+    const band = document.createElement('span')
+    band.className = 'dsh-deepcraft-horizon-band'
+    const bandLight = document.createElement('span')
+    bandLight.className = 'dsh-deepcraft-horizon-band-light'
+    band.appendChild(bandLight)
+    node.appendChild(band)
+    sparkLayer = document.createElement('span')
+    sparkLayer.className = 'dsh-deepcraft-horizon-sparks'
+    node.appendChild(sparkLayer)
     layer = node
     next.prepend(node)
-    stopSize = observeSize(next, () => { buildGrid() })
-    buildGrid()
+    columns = 0
+    rows = 0
+    stopSize = observeSize(next, () => { buildField() })
+    buildField()
   }
 
   /**
@@ -171,7 +224,7 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     },
     sync,
     reposition() { sync() },
-    // The layer hangs off the center column, and its grid rebuild is the size
+    // The layer hangs off the center column, and its field rebuild is the size
     // observer's own; nothing the sync reads lives inside the conversation
     // column (D40).
     skipOnContentOnly: true,

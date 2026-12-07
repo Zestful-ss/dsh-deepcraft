@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-07",
+  "group": "fixes",
+  "order": 0,
+  "external": false,
+  "zh": "修复字符背景造成的全局卡顿：数百个逐字符透明度动画每帧强制重绘整个字符层，流式输出时页面只剩 10–20 帧；字符场改为一次性绘制的纹理，亮度波动改由合成器上的扫光与稀疏微光承担。",
+  "en": "Fix the glyph background freezing the whole page: hundreds of per-glyph opacity animations forced the entire field layer to rasterize every frame, dropping streaming to 10–20 fps; the field is now a once-painted texture, its shimmer carried by a composited light sweep and sparse sparks."
+}

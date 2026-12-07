@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">问题修复</h3>
+
+- 修复字符背景造成的全局卡顿：数百个逐字符透明度动画每帧强制重绘整个字符层，流式输出时页面只剩 10–20 帧；字符场改为一次性绘制的纹理，亮度波动改由合成器上的扫光与稀疏微光承担。
+
+<h3 id="en-unreleased">Bug Fixes</h3>
+
+- Fix the glyph background freezing the whole page: hundreds of per-glyph opacity animations forced the entire field layer to rasterize every frame, dropping streaming to 10–20 fps; the field is now a once-painted texture, its shimmer carried by a composited light sweep and sparse sparks.
+
 ## [0.46.13] - 2026-12-05
 
 [中文](#cn-0.46.13) | [English](#en-0.46.13)
