@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">问题修复</h3>
+
+- 修复一键重启后应用没有重新打开：助手进程靠 ELECTRON_RUN_AS_NODE 以纯 Node 形态运行，重新启动应用时这个变量被一并继承，应用一进一出便退出;现在重新启动前剥离该变量，并等进程树完全终结后再拉起。
+
+<h3 id="en-unreleased">Bug Fixes</h3>
+
+- Fix the one-press restart never reopening the application: the helper runs as plain Node through ELECTRON_RUN_AS_NODE, and relaunching inherited that variable, so the restarted executable ran as bare Node and exited at once; the relaunch now strips it and waits for the tree to unwind first.
+
 ## [0.47.0] - 2026-12-07
 
 [中文](#cn-0.47.0) | [English](#en-0.47.0)

@@ -71,7 +71,12 @@ const [pidText, exe, checker] = process.argv.slice(2)
 const pid = Number(pidText)
 
 function relaunch() {
-  const child = spawn(exe, [], { detached: true, stdio: 'ignore' })
+  // The helper itself only runs because ELECTRON_RUN_AS_NODE was set for it;
+  // inherited further, the variable turns the relaunched executable back into
+  // bare Node, where it exits before opening any window.
+  const env = { ...process.env }
+  delete env.ELECTRON_RUN_AS_NODE
+  const child = spawn(exe, [], { detached: true, stdio: 'ignore', env })
   child.unref()
 }
 
@@ -83,7 +88,7 @@ function endTreeThenRelaunch() {
   } else {
     try { process.kill(pid, 'SIGKILL') } catch { process.exit(3) }
   }
-  setTimeout(relaunch, 1200)
+  // taskkill answers once termination is issued, not once the tree has\n  // fully unwound; the single-instance lock must be released before the\n  // new process asks for it, or it forwards to a dying shell and exits.\n  setTimeout(relaunch, 2500)
 }
 
 setTimeout(endTreeThenRelaunch, ${HELPER_SETTLE_MS})
