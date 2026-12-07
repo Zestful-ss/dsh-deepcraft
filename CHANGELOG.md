@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.47.0] - 2026-12-07
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.47.0) | [English](#en-0.47.0)
+
+<h3 id="cn-0.47.0">体验优化</h3>
 
 - 新增一键重启：侧栏底部的动作行与设置页常规页各有一个重启入口，桌面端上结束整个进程树并重新打开应用；浏览器模式下按钮不出现。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.47.0">Improvements</h3>
 
 - Add a one-press restart: the sidebar footer's action row and the settings page's general tab each carry an entry that ends the desktop application's whole process tree and opens it again; in the browser the button stays away.
 
