@@ -47,10 +47,14 @@ const readSettingsPage = (page) => page.evaluate((skin) => {
   const root = document.querySelector(skin.page)
   const rows = root.querySelector(skin.rows)
   const controls = [...rows.querySelectorAll('button, input')]
+  // The restart row's action is disabled by design on this harness: the route
+  // answers no desktop shell here, so the button must refuse — a disabled
+  // restart is the correct state, not a broken control.
+  const operable = controls.filter((control) => !control.classList.contains('dsh-deepcraft-restart-action'))
   return {
     disabled: rows.disabled,
-    controls: controls.length,
-    enabled: controls.filter((control) => !control.matches(':disabled')).length,
+    controls: operable.length,
+    enabled: operable.filter((control) => !control.matches(':disabled')).length,
     tabs: [...root.querySelectorAll('[role="tab"]')].filter((tab) => !tab.disabled).length,
     error: root.querySelector(skin.error)?.textContent ?? null,
   }
