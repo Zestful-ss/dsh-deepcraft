@@ -11,7 +11,6 @@ import type { HostContext } from '@dsh-deepcraft/engine/host'
  */
 export interface Handles {
   brand: FeatureHandle
-  heroHorizon: FeatureHandle
   mascot: FeatureHandle
   subagentModel: FeatureHandle
   workspacePins: FeatureHandle

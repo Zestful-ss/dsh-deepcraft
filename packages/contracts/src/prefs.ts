@@ -218,8 +218,6 @@ export const PREFS = {
   prismRim: { type: 'boolean', default: true },
   /** The composer's caret glow: a smooth trailing bar at the text insertion point. */
   smoothCaret: { type: 'boolean', default: true },
-  /** The monospace glyph field behind the home and conversation pages. */
-  heroHorizon: { type: 'boolean', default: true },
   palette: { type: 'choice', values: PALETTES, default: PALETTE_CINDY },
   fontUi: { type: 'choice', values: FONT_UI_VALUES, default: FONT_UI_HARMONY },
   fontProse: { type: 'choice', values: FONT_PROSE_VALUES, default: FONT_FOLLOW },
@@ -293,7 +291,6 @@ export const LIVE_PREFS = [
   'mascot',
   'prismRim',
   'smoothCaret',
-  'heroHorizon',
   'subagentModelPicker',
   'wallpaperSource',
   'recentSessions',
