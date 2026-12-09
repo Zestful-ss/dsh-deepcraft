@@ -66,12 +66,16 @@ function sidebarRailScenario({ check }) {
       notes.on = withSheet
       notes.off = withoutSheet
       const diff = differences(notes.on, notes.off)
-      // The skin's sidebar presence is its own conversation blocks (D85); any
+      // The skin's sidebar presence is its own conversation blocks plus the
+      // delete buttons it injects into host rows (D86, marked quiet); any
       // other node of its making inside the host's sidebar would be a redraw of
       // the host's own.
       notes.skinNodes = await page.evaluate(() => {
         const nodes = [...document.querySelectorAll('[data-slot="sidebar"] [class^="dsh-deepcraft-"], [data-slot="sidebar"] [class*=" dsh-deepcraft-"]')]
-        return { total: nodes.length, stray: nodes.filter((node) => node.closest('.dsh-deepcraft-session-block') === null).length }
+        const stray = nodes.filter((node) =>
+          node.closest('.dsh-deepcraft-session-block') === null &&
+          !(node.classList.contains('dsh-deepcraft-session-delete') && node.hasAttribute('data-dsh-deepcraft-quiet')))
+        return { total: nodes.length, stray: stray.length }
       })
       return [
         check('侧栏里真的有宿主自己的会话行', notes.on.length > 0, `rows=${notes.on.length}`),

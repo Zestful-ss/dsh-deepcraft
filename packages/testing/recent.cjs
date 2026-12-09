@@ -55,7 +55,7 @@ function recentScenario({ check }) {
         return { first: section?.firstElementChild === node, treeAfter: node?.nextElementSibling !== null }
       }, SKIN.block)
       checks.push(check('侧栏最上面出现最近会话块，列出当天这条会话',
-        order.join() === first && /24|最近/.test(heading) && placement.first && placement.treeAfter,
+        order.join() === first && /24|最近|Recent/.test(heading) && placement.first && placement.treeAfter,
         JSON.stringify({ order, heading, placement })))
 
       // A second conversation, newer than the first, takes the top row.
