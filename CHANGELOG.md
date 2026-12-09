@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.48.0] - 2026-12-09
 
-<h3 id="cn-unreleased">移除</h3>
+[中文](#cn-0.48.0) | [English](#en-0.48.0)
+
+<h3 id="cn-0.48.0">移除</h3>
 
 - 移除首页与会话页的字符矩阵背景及其设置开关：等宽字符铺满中间列的效果整体下线，页面回到画布本色，旧的开关留值被忽略。
 
-<h3 id="en-unreleased">Removals</h3>
+<h3 id="en-0.48.0">Removals</h3>
 
 - Remove the monospace glyph field behind the home and conversation pages, together with its settings switch: the pages return to the plain canvas, and a stored switch value is ignored.
 
