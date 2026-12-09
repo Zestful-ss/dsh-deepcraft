@@ -24,7 +24,10 @@ const { subagentStoreChecks } = require('./host-half-subagent-models.cjs')
  * @param mod - the host-half module.
  * @param options - `fenced` offers the host's own request check, `home` answers
  *   `dshHomePath` with a scratch harness home, and `live` names the sessions the
- *   fake `sessions` service reports as open, and `events` maps a session id to
+ *   fake `sessions` service reports as open (`flushes` records each flush
+ *   call's session id, `flushError` makes the flush reject), the fake
+ *   `agents` service maps a session id to its agent status (`idle` or
+ *   `running`) when offered, and `events` maps a session id to
  *   the durable events the fake `sessionQuery` answers for it. That service
  *   carries the host's three shapes: the per-id read, the point observation
  *   (each read is pushed onto `reads`, each lease release onto `releases`) and
@@ -35,7 +38,7 @@ const { subagentStoreChecks } = require('./host-half-subagent-models.cjs')
  *   every call.
  */
 function fakeHost(mod, options = {}) {
-  const { fenced, home, live = [], events, stored, reads, releases, lists, listCalls, registry, tails, queryShapes } = options
+  const { fenced, home, live = [], agents, flushes, flushError, events, stored, reads, releases, lists, listCalls, registry, tails, queryShapes } = options
   const shapes = queryShapes ?? ['readSession', 'observeSession', 'readTitleSnapshots']
   const routes = {}
   const settings = { configure: () => () => {} }
@@ -56,8 +59,15 @@ function fakeHost(mod, options = {}) {
     get: (name) => {
       if (name === 'connection' && fenced) return connection
       if (name === 'dshHomePath' && home !== undefined) return (...segments) => path.join(home, ...segments)
+      if (name === 'agents' && agents !== undefined) return {
+        get: (id) => (Object.hasOwn(agents, id) ? { status: agents[id] } : undefined),
+      }
       if (name === 'sessions') return {
-        get: (id) => (live.includes(id) ? {} : undefined),
+        get: (id) => (live.includes(id) ? { header: { id } } : undefined),
+        flush: (session) => {
+          flushes?.push(session?.header?.id ?? '')
+          return flushError ? Promise.reject(new Error('flush failed')) : Promise.resolve(true)
+        },
         list: () => live.map((id) => ({
           id,
           header: { id },
@@ -251,8 +261,27 @@ async function hostHalf() {
       absent.status === 200 && JSON.parse(absent.body).ok === true && JSON.parse(absent.body).ghost === true, `HTTP ${absent.status}`)
     const liveHost = fakeHost(mod, { fenced, home: scratchHome, live: [scratchId] })
     const live = await request(liveHost, DELETE, 'POST', JSON.stringify({ sessionId: scratchId }), browser)
-    check('a live session is refused', live.status === 409, `HTTP ${live.status}`)
+    check('a live session is refused when the host offers no agents service', live.status === 409, `HTTP ${live.status}`)
     check('the refused session is still on disk', fs.existsSync(path.join(scratchCwd, scratchId)) === true)
+    const runningHost = fakeHost(mod, { fenced, home: scratchHome, live: [scratchId], agents: { [scratchId]: 'running' } })
+    const running = await request(runningHost, DELETE, 'POST', JSON.stringify({ sessionId: scratchId }), browser)
+    check('a running session is refused',
+      running.status === 409 && JSON.parse(running.body).error === 'session is running',
+      `HTTP ${running.status} ${running.body}`)
+    check('the running session is still on disk', fs.existsSync(path.join(scratchCwd, scratchId)) === true)
+    const flushFailHost = fakeHost(mod, { fenced, home: scratchHome, live: [scratchId], agents: { [scratchId]: 'idle' }, flushError: true, flushes: [] })
+    const flushFailed = await request(flushFailHost, DELETE, 'POST', JSON.stringify({ sessionId: scratchId }), browser)
+    check('a failing flush refuses the deletion', flushFailed.status === 500, `HTTP ${flushFailed.status}`)
+    check('the unflushed session is still on disk', fs.existsSync(path.join(scratchCwd, scratchId)) === true)
+    const idleFlushes = []
+    const idleHost = fakeHost(mod, { fenced, home: scratchHome, live: [scratchId], agents: { [scratchId]: 'idle' }, flushes: idleFlushes })
+    const idle = await request(idleHost, DELETE, 'POST', JSON.stringify({ sessionId: scratchId }), browser)
+    check('an idle live session is flushed and deleted',
+      idle.status === 200 && JSON.parse(idle.body).ok === true && same(idleFlushes, [scratchId]) &&
+        fs.existsSync(path.join(scratchCwd, scratchId)) === false,
+      `HTTP ${idle.status} ${idle.body} flushes=${JSON.stringify(idleFlushes)}`)
+    fs.mkdirSync(path.join(scratchCwd, scratchId), { recursive: true })
+    fs.writeFileSync(path.join(scratchCwd, scratchId, 'session.v4.jsonl.zstd'), 'x')
     const done = await request(host, DELETE, 'POST', JSON.stringify({ sessionId: scratchId }), browser)
     check('a stored session is deleted', done.status === 200 && JSON.parse(done.body).ok === true, `HTTP ${done.status}`)
     check('the session directory is gone', fs.existsSync(path.join(scratchCwd, scratchId)) === false)
@@ -263,9 +292,14 @@ async function hostHalf() {
     const trackRegistry = () => ({
       archived: [],
       unarchived: [],
+      unpinned: [],
       unarchiveSession(id) {
         this.unarchived.push({ id, dirGone: fs.existsSync(path.join(scratchCwd, id)) === false })
         this.archived = this.archived.filter((known) => known !== id)
+        return Promise.resolve()
+      },
+      unpinSession(id) {
+        this.unpinned.push({ id, dirGone: fs.existsSync(path.join(scratchCwd, id)) === false })
         return Promise.resolve()
       },
     })
@@ -275,7 +309,8 @@ async function hostHalf() {
     const ghost = await request(ghostHost, DELETE, 'POST', JSON.stringify({ sessionId: 'session-smoke-ghost-0001' }), browser)
     check('a ghost archive entry is deleted and leaves the archive set',
       ghost.status === 200 && JSON.parse(ghost.body).ghost === true && ghostRegistry.archived.length === 0 &&
-        same(ghostRegistry.unarchived, [{ id: 'session-smoke-ghost-0001', dirGone: true }]),
+        same(ghostRegistry.unarchived, [{ id: 'session-smoke-ghost-0001', dirGone: true }]) &&
+        same(ghostRegistry.unpinned, [{ id: 'session-smoke-ghost-0001', dirGone: true }]),
       JSON.stringify({ status: ghost.status, body: ghost.body, registry: ghostRegistry }))
     fs.mkdirSync(path.join(scratchCwd, scratchId), { recursive: true })
     fs.writeFileSync(path.join(scratchCwd, scratchId, 'session.v4.jsonl.zstd'), 'x')
@@ -283,9 +318,10 @@ async function hostHalf() {
     realRegistry.archived = [scratchId]
     const registryHost = fakeHost(mod, { fenced, home: scratchHome, registry: realRegistry })
     const settled = await request(registryHost, DELETE, 'POST', JSON.stringify({ sessionId: scratchId }), browser)
-    check('a stored delete unarchives the id after the directory is gone',
+    check('a stored delete unarchives and unpins the id after the directory is gone',
       settled.status === 200 && JSON.parse(settled.body).ghost === false && realRegistry.archived.length === 0 &&
-        same(realRegistry.unarchived, [{ id: scratchId, dirGone: true }]),
+        same(realRegistry.unarchived, [{ id: scratchId, dirGone: true }]) &&
+        same(realRegistry.unpinned, [{ id: scratchId, dirGone: true }]),
       JSON.stringify({ status: settled.status, body: settled.body, registry: realRegistry }))
 
     // Restart: the route answers its capability and nothing more on this

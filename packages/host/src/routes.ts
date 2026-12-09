@@ -15,7 +15,7 @@ import { ROUTE_PREFIX, SESSION_DELETE_PATH } from '@dsh-deepcraft/contracts/rout
 import { existsSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { brandRoutes } from './brand.js'
-import type { DshContext, DshRequest, DshResponse, DshRoute, DshScope } from '@dsh-deepcraft/engine/node/dsh'
+import type { DshAgents, DshContext, DshRequest, DshResponse, DshRoute, DshScope, DshSessions } from '@dsh-deepcraft/engine/node/dsh'
 import { harnessPath } from '@dsh-deepcraft/engine/node/harness-home'
 import { pluginPath } from './harness-home.js'
 import { endSocketAfterAnswer, methodRefused, readRequestBody, refusalOf, sendJson } from '@dsh-deepcraft/engine/node/http'
@@ -123,18 +123,29 @@ function sessionDirectoryName(id: string): string {
 const SESSION_ID_RE = /^[A-Za-z0-9._\-:@]{1,200}$/
 
 /**
- * Whether the host holds this session open right now.
+ * Whether the session's agent is inside a turn right now (D86).
  *
- * A live session's log is open and being appended to, so its directory must not
- * be removed under the writer. A sessions service that offers no way to read
- * its live set answers "live": an unreadable set cannot authorize the
- * deletion. A read that throws fails the request (500), which refuses the
- * deletion as well.
+ * Only a running turn refuses deletion: a turn in flight is appending to the
+ * log, so its directory must not be removed under the writer. A finished turn
+ * leaves the agent idle while the host process keeps the session in its live
+ * store — only disposal removes that entry, and no service offers disposal by
+ * id — so presence in the store must not refuse a conversation that is merely
+ * idle. The agents service answers from the agent's status, with any status
+ * other than `idle` counting as running. A host without that service falls
+ * back to presence in the sessions store, which refuses every live session;
+ * a host offering no way to read either set refuses too: an unreadable state
+ * cannot authorize the deletion. A read that throws fails the request (500),
+ * which refuses the deletion as well.
  */
-function sessionIsLive(ctx: DshContext, sessionId: string): boolean {
-  const sessions = ctx.get('sessions')
-  // A host with no sessions service holds nothing open.
-  if (sessions === null || sessions === undefined) return false
+function sessionRunning(ctx: DshContext, sessionId: string): boolean {
+  const agents: DshAgents | undefined = ctx.get('agents')
+  if (typeof agents?.get === 'function') {
+    const agent = agents.get(sessionId)
+    if (agent === undefined || agent === null) return false
+    return agent.status !== 'idle'
+  }
+  const sessions: DshSessions | undefined = ctx.get('sessions')
+  if (sessions === null || sessions === undefined) return true
   if (typeof sessions.get === 'function') {
     const found = sessions.get(sessionId)
     return found !== undefined && found !== null
@@ -142,10 +153,26 @@ function sessionIsLive(ctx: DshContext, sessionId: string): boolean {
   if (typeof sessions.list === 'function') {
     const listed = sessions.list()
     if (Array.isArray(listed)) {
-      return listed.some((item) => (typeof item === 'string' ? item : item?.id ?? item?.sessionId) === sessionId)
+      return listed.some((item) => (typeof item === 'string' ? item : (item as { id?: string, sessionId?: string } | null)?.id ?? (item as { sessionId?: string } | null)?.sessionId) === sessionId)
     }
   }
   return true
+}
+
+/**
+ * Flush one live session's buffered events before its directory is removed (D86).
+ *
+ * An idle live session can still hold events no flush has reached storage yet;
+ * removing the directory first would leave that flush writing into a removed
+ * tree. A session the store does not hold, or a store without a flush, has
+ * nothing to settle here. A failing flush propagates and fails the request.
+ */
+async function flushLiveSession(ctx: DshContext, sessionId: string) {
+  const sessions: DshSessions | undefined = ctx.get('sessions')
+  if (typeof sessions?.flush !== 'function' || typeof sessions.get !== 'function') return
+  const session = sessions.get(sessionId)
+  if (session === undefined || session === null) return
+  await sessions.flush(session)
 }
 
 /**
@@ -164,9 +191,22 @@ async function unarchiveSession(ctx: DshContext, sessionId: string) {
 }
 
 /**
+ * Drop one id from the workspace registry's pin set, durably (D86).
+ *
+ * Deletion is offered on pinned rows too, so the registry entry has to leave
+ * with the record; a failing unpin propagates like the unarchive beside it,
+ * and the next delete retries through the miss branch.
+ */
+async function unpinSession(ctx: DshContext, sessionId: string) {
+  const registry = ctx.get('workspaceRegistry')
+  if (typeof registry?.unpinSession !== 'function') return
+  await registry.unpinSession(sessionId)
+}
+
+/**
  * Delete one stored session: the directory named by the id under one of the
- * sessions root's working-directory directories, and the id's entry in the
- * workspace registry's archive set.
+ * sessions root's working-directory directories, and the id's entries in the
+ * workspace registry's archive set and pin set.
  *
  * The id reaches the filesystem as the name the harness stores it under, never
  * as its own spelling, and only after the id check: the lookup is by exact name
@@ -208,8 +248,18 @@ async function deleteSession(ctx: DshContext, req: DshRequest, res: DshResponse,
   // The id is looked up under the name the storage holds it under, never under
   // its own spelling: `:` and `@` in a plugin-generated id are escaped there.
   const storedName = sessionDirectoryName(sessionId)
-  if (sessionIsLive(ctx, sessionId)) {
-    sendJson(res, 409, { ok: false, error: 'session is open' })
+  if (sessionRunning(ctx, sessionId)) {
+    sendJson(res, 409, { ok: false, error: 'session is running' })
+    return
+  }
+  // An idle live session is deleted too (D86): settle its buffered events
+  // first, then ask once more — the flush waited, and a turn could have begun
+  // meanwhile. No await follows the second answer before the directory scan
+  // and removal below, so the refusal and the removal stay one synchronous
+  // stretch in this process.
+  await flushLiveSession(ctx, sessionId)
+  if (sessionRunning(ctx, sessionId)) {
+    sendJson(res, 409, { ok: false, error: 'session is running' })
     return
   }
   const root = resolve(harnessPath(ctx, 'sessions'))
@@ -226,6 +276,7 @@ async function deleteSession(ctx: DshContext, req: DshRequest, res: DshResponse,
   }
   if (dir === null) {
     await unarchiveSession(ctx, sessionId)
+    await unpinSession(ctx, sessionId)
     sendJson(res, 200, { ok: true, ghost: true })
     return
   }
@@ -240,6 +291,7 @@ async function deleteSession(ctx: DshContext, req: DshRequest, res: DshResponse,
   // A storage fault propagates to the route's 500 answer, carrying the OS error.
   rmSync(dir, { recursive: true, force: true })
   await unarchiveSession(ctx, sessionId)
+  await unpinSession(ctx, sessionId)
   sendJson(res, 200, { ok: true, ghost: false })
 }
 

@@ -49,6 +49,14 @@ export interface DshSessions {
   list(): unknown[]
   /** One attached session by id; `undefined` for an id this host process has not opened. */
   get?(id: string): DshSession | undefined
+  /** Await one session's buffered events reaching durable storage before the half removes its directory. */
+  flush?(session: DshSession): Promise<unknown>
+}
+
+/** The agents service, as the half reads it: only whether a session's agent is inside a turn. */
+export interface DshAgents {
+  /** The live agent for one session id; `undefined` when none is live. Its `status` is `idle` or `running`. */
+  get?(id: string): { readonly status?: string } | undefined
 }
 /**
  * The host's llm runtime (`ctx.get('llm')`), as the half reads it: the catalog

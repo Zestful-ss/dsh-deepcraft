@@ -1,14 +1,14 @@
 {
-  "recentHeading": { "zh": "最近 24 小时", "en": "Last 24 hours" },
+  "recentHeading": { "zh": "最近", "en": "Recent" },
   "recentTitle": { "zh": "最近会话", "en": "Recent sessions" },
-  "recentDesc": { "zh": "在侧栏最上面列出最近 24 小时内有过动静的会话，最多十条；宿主的会话列表与置顶汇总不变。", "en": "Lists the conversations touched in the last 24 hours at the very top of the sidebar, ten at most; the host's own list and the pinned block stay as they are." },
+  "recentDesc": { "zh": "在侧栏最上面列出最近 24 小时内有过动静的会话，最多十条；侧栏的会话行（最近、置顶与工作区）都带删除动作，正在运行的会话会被拒绝，等这一轮结束后可删。", "en": "Lists the conversations touched in the last 24 hours at the very top of the sidebar, ten at most; sidebar session rows (recent, pinned and workspace) all carry a delete action, and a running conversation is refused until its turn finishes." },
   "recentMenu": { "zh": "{title} 的会话操作", "en": "Actions for {title}" },
   "deleteSession": { "zh": "删除会话 {title}", "en": "Delete {title}" },
   "deleteTitle": { "zh": "删除会话？", "en": "Delete this conversation?" },
   "deleteNote": { "zh": "「{title}」的记录会从本机删除，无法恢复。", "en": "The stored record of “{title}” is removed from this device, and cannot be restored." },
   "deleteConfirm": { "zh": "删除", "en": "Delete" },
   "deleteCancel": { "zh": "取消", "en": "Cancel" },
-  "deleteOpen": { "zh": "会话还开着，先关掉它再删除。", "en": "The conversation is still open; close it before deleting." },
+  "deleteRunning": { "zh": "会话正在运行，等这一轮结束后再删除。", "en": "The conversation is running; wait for this turn to finish before deleting." },
   "deleteFailed": { "zh": "删除失败：{value}", "en": "Deleting failed: {value}" },
   "deleteHostDown": { "zh": "插件的宿主服务没有在这个进程里运行，完全重启应用后再试。", "en": "The plugin's host service is not running in this process; restart the application fully and try again." }
 }

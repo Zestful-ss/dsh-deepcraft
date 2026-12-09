@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-10",
+  "group": "fixes",
+  "order": 0,
+  "external": false,
+  "zh": "修复已结束的会话删不掉的问题：删除只拒绝正在运行的一轮，空闲会话可直接删除；删除键改为出现在侧栏全部会话行上（最近、置顶与工作区分组行），最近块标题改为「最近」。",
+  "en": "Fix finished conversations refusing deletion: deletion now refuses only a running turn, an idle conversation deletes directly, the delete button appears on every sidebar session row (recent, pinned and workspace groups), and the recent block is titled “Recent”."
+}

@@ -3,14 +3,14 @@ import { deleteSession } from './delete-session'
 import { copy } from './copy'
 
 /**
- * The delete confirmation (D85).
+ * The delete confirmation (D86).
  *
  * A destructive action gets its own card rather than riding the host's session
  * menu: the card is the skin's, mounted on the body beside the row's trash
  * button, and it states what is lost before anything is sent. Escape or a press
  * outside cancels; the confirm button carries the wait and then reports what the
- * host half answered. A conversation the host still holds open is named there,
- * not deleted: its running turn keeps its store.
+ * host half answered. A conversation whose turn is running is named there,
+ * not deleted: the running turn keeps its store until it finishes.
  */
 
 /** The card's own name in the shared popover registry: two skin cards never share the screen. */
@@ -95,9 +95,9 @@ export function confirmDelete(options: { anchor: HTMLElement, title: string, ses
     remove.setAttribute('data-busy', '')
     note.textContent = copy('deleteNote', { title: options.title })
     void deleteSession(options.sessionId).then((outcome) => {
-      if (outcome.kind === 'open') {
+      if (outcome.kind === 'running') {
         remove.removeAttribute('data-busy')
-        note.textContent = copy('deleteOpen')
+        note.textContent = copy('deleteRunning')
         return
       }
       options.onDeleted()

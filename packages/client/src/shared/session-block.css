@@ -143,9 +143,13 @@ body[data-dsh-deepcraft] .dsh-deepcraft-session-row:hover .dsh-deepcraft-session
 body[data-dsh-deepcraft] .dsh-deepcraft-session-row:hover .dsh-deepcraft-session-delete,
 body[data-dsh-deepcraft] .dsh-deepcraft-session-row:focus-within .dsh-deepcraft-session-menu,
 body[data-dsh-deepcraft] .dsh-deepcraft-session-row:focus-within .dsh-deepcraft-session-delete,
+body[data-dsh-deepcraft] [data-dsh-deepcraft-host-row-delete]:hover .dsh-deepcraft-session-delete,
+body[data-dsh-deepcraft] [data-dsh-deepcraft-host-row-delete]:focus-within .dsh-deepcraft-session-delete,
 body[data-dsh-deepcraft] .dsh-deepcraft-session-menu[aria-expanded='true'] {
   opacity: 1;
 }
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-host-row-gone] { display: none; }
 
 body[data-dsh-deepcraft] .dsh-deepcraft-session-menu:hover,
 body[data-dsh-deepcraft] .dsh-deepcraft-session-delete:hover {

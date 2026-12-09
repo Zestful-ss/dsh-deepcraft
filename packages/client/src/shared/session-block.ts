@@ -10,7 +10,7 @@ import type { HostContext, HostValue } from '@dsh-deepcraft/engine/host'
 
 /**
  * One block of conversation rows in the sidebar, drawn by the skin above the
- * host's own workspace groups (D40, D85). Both readers — the pinned aggregate
+ * host's own workspace groups (D40, D86). Both readers — the pinned aggregate
  * and the recent one — draw the same list: a status dot, the title, the
  * workspace it lives in and the host's own session menu, mounted as one element
  * before the host's tree. Each supplies only what it selects, where its block

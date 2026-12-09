@@ -9,7 +9,7 @@
  * never belong here — the block speaks for the conversations the reader opened.
  */
 
-/** How far back the block reaches: one day (D85). */
+/** How far back the block reaches: one day (D86). */
 export const RECENT_WINDOW_MS = 24 * 60 * 60 * 1000
 
 /** The most rows the block draws; the rest stay in the host's own groups. */

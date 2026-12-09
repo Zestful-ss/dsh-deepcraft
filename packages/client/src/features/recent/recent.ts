@@ -1,27 +1,30 @@
-import * as React from 'react'
-import * as primitives from '@deepseek-ai/dsh-client-ui-primitives'
 import { installSessionBlock, sessionRows } from '../../shared/session-block'
 import type { SessionBlockRow, SessionBlockServices } from '../../shared/session-block'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
 import type manifest from './recent.manifest'
-import { closeDeleteConfirmation, confirmDelete } from './confirm'
+import { closeDeleteConfirmation } from './confirm'
 import { copy } from './copy'
+import { sessionDeleteButton } from './delete-button'
+import { installHostRowDelete } from './host-rows'
 import { selectRecent } from './select'
 
 /**
- * The recent conversations, at the very top of the sidebar (D85).
+ * The recent conversations, at the very top of the sidebar (D86).
  *
  * A reader's working set is what they touched today: this block lists the
  * conversations whose last activity is inside the day, newest first, capped so a
  * busy day cannot push the host's own list off the screen. It sits above the
  * pinned aggregate and the host's workspace groups, draws the host's own status
- * dot and menu, and adds the one action the host's row does not offer — deleting
- * the stored conversation, behind a confirmation (features/recent/confirm.ts).
+ * dot and menu, and adds the delete action the host's row does not offer —
+ * deleting the stored conversation, behind a confirmation
+ * (features/recent/confirm.ts). The same action stands on the pinned block's
+ * rows and, through host-rows.ts, on the host's own workspace rows.
  *
  * The block's mount, subscriptions and drawing are the shared one
  * (packages/client/src/shared/session-block.ts); this module picks the rows,
- * hides the ones the reader deleted, and draws the delete action.
+ * hides the ones the reader deleted, draws the delete action, and follows
+ * the host's rows with it.
  */
 
 export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
@@ -47,27 +50,29 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     place: 'first',
     schedule: () => ui.schedule?.(),
     gather,
-    extraActions: row => React.createElement('button', {
-      type: 'button',
-      className: 'dsh-deepcraft-session-delete',
-      'aria-label': copy('deleteSession', { title: row.title }),
-      title: copy('deleteSession', { title: row.title }),
-      onClick(event: React.MouseEvent<HTMLButtonElement>) {
-        event.stopPropagation()
-        confirmDelete({
-          anchor: event.currentTarget,
-          title: row.title,
-          sessionId: row.id,
-          onDeleted() {
-            deleted.add(row.id)
-            ui.schedule?.()
-          },
-        })
+    extraActions: row => sessionDeleteButton({
+      title: row.title,
+      sessionId: row.id,
+      onDeleted() {
+        deleted.add(row.id)
+        ui.schedule?.()
       },
-    }, React.createElement(primitives.IconTrashOutlineRegular, { size: 14 })),
+    }),
+  })
+  const hostRows = installHostRowDelete(ctx, {
+    onDeleted(sessionId) {
+      deleted.add(sessionId)
+      ui.schedule?.()
+    },
+    isDeleted(sessionId) {
+      return deleted.has(sessionId)
+    },
   })
   ui.recent = {
-    sync: block.sync,
+    sync() {
+      hostRows.sync()
+      block.sync()
+    },
     // Every source the block follows is a subscription that schedules its own
     // pass; what it reads sits in the sidebar, which a batch inside the
     // conversation column never touches (D40).
@@ -78,6 +83,7 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     // not reach it: a reload would leave its buttons answering a dead page.
     closeDeleteConfirmation()
     delete ui.recent
+    hostRows.dispose()
     block.dispose()
   }
 }

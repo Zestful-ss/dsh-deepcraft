@@ -39,7 +39,7 @@ Cindy's warm ivory and near-black canvas, ink-ladder text, the inverted monochro
 - The host draws and operates the conversation's reading column and composer, the home hero, the conversation header and view tabs, the sidebar's search and account rows, and the tool-call rows. The theme supplies colours and typefaces for these surfaces.
 - Back to DS Bot, Remote Workspace and Paper Reader appear as icons in the sidebar footer, with their tooltips available on hover.
 - The sidebar gathers every pinned conversation above the workspaces, most recently pinned first; each row names its workspace and opens, renames, unpins or archives through the host's own session menu, while the host's row stays in its workspace.
-- The very top of the sidebar is "Last 24 hours": the conversations touched today, newest first, ten at most, leaving the host's own list and the pinned block untouched. Each row can delete its conversation: the trash asks first, then removes the stored record on this device; a conversation the host still holds open is refused, and the card says to close it.
+- The very top of the sidebar is "Recent": the conversations touched today, newest first, ten at most, leaving the host's own list and the pinned block untouched. Every sidebar session row carries a delete button (recent block, pinned block and workspace groups): the trash asks first, then removes the stored record on this device and drops it from the pin and archive sets; a running conversation is refused until its turn finishes, and a finished one deletes directly.
 
 ### Pets
 

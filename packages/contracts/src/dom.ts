@@ -48,6 +48,8 @@ export const WORKSPACE_SECTION_LABEL_SELECTOR = '[data-dsh-deepcraft-part~="sect
 export const WORKSPACE_LIST_AREA_SELECTOR = '[data-dsh-deepcraft-part~="list-area"]'
 /** The workspace tree's rows: the host's own row key, or either row part. */
 export const WORKSPACE_TREE_ROW_SELECTOR = '[data-row-key], [data-dsh-deepcraft-part~="session-row"], [data-dsh-deepcraft-part~="project-row"]'
+/** A session row's menu button: the host marks its menu trigger with it (the skin's own rows carry the same mark), and a row's delete button stands before it. */
+export const SESSION_ROW_MENU_BUTTON_SELECTOR = 'button[data-context-menu-trigger]'
 /** The sidebar footer block; the settings page's entry lives inside it. */
 export const FOOT_AREA_SELECTOR = '[data-dsh-deepcraft-part~="foot-area"]'
 /** The host's list slot for plugin buttons above the account row. */
