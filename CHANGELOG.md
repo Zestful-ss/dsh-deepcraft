@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.48.1] - 2026-12-09
 
-<h3 id="cn-unreleased">问题修复</h3>
+[中文](#cn-0.48.1) | [English](#en-0.48.1)
+
+<h3 id="cn-0.48.1">问题修复</h3>
 
 - 修复已结束的会话删不掉的问题：删除只拒绝正在运行的一轮，空闲会话可直接删除；删除键改为出现在侧栏全部会话行上（最近、置顶与工作区分组行），最近块标题改为「最近」。
 
-<h3 id="en-unreleased">Bug Fixes</h3>
+<h3 id="en-0.48.1">Bug Fixes</h3>
 
 - Fix finished conversations refusing deletion: deletion now refuses only a running turn, an idle conversation deletes directly, the delete button appears on every sidebar session row (recent, pinned and workspace groups), and the recent block is titled “Recent”.
 
