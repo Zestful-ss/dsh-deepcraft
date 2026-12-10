@@ -28,7 +28,7 @@
  *
  * Usage:
  *   node packages/testing/shoot.cjs --token <launch-token> [--url http://127.0.0.1:3080]
- *     [--palette cindy|ocean|ember|forest] [--scene home|conversation] [--session <title>]
+ *     [--palette evergarden] [--scene home|conversation] [--session <title>]
  *
  * The launch token comes from the `dsh web` banner (GUI URL `/?token=…`) or
  * the DSH_WEB_TOKEN env var. Chrome comes from packages/testing/browser.cjs and
@@ -57,16 +57,7 @@ const DEMO_TITLE = 'Markdown rendering tour'
  * under `:not([data-ds-dark-theme])`.
  */
 const CANVAS = {
-  cindy: { light: 'rgb(242, 242, 237)', dark: 'rgb(24, 24, 24)' },
-  ocean: { light: 'rgb(252, 252, 251)', dark: 'rgb(32, 36, 39)' },
-  ember: { light: 'rgb(252, 252, 251)', dark: 'rgb(20, 20, 19)' },
-  forest: { light: 'rgb(252, 252, 251)', dark: 'rgb(20, 20, 19)' },
-  solarized: { light: 'rgb(253, 246, 227)', dark: 'rgb(0, 43, 54)' },
-  gruvbox: { light: 'rgb(249, 245, 215)', dark: 'rgb(29, 32, 33)' },
-  catppuccin: { light: 'rgb(239, 241, 245)', dark: 'rgb(30, 30, 46)' },
-  'tokyo-night': { light: 'rgb(225, 226, 231)', dark: 'rgb(22, 22, 30)' },
-  synthwave: { light: 'rgb(254, 246, 255)', dark: 'rgb(12, 12, 12)' },
-  github: { light: 'rgb(246, 248, 250)', dark: 'rgb(1, 4, 9)' },
+  evergarden: { light: 'rgb(248, 244, 237)', dark: 'rgb(59, 74, 84)' },
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -165,7 +156,7 @@ async function captureOnce(page, options, scheme, outFile) {
  * @returns the two files written.
  */
 async function shoot(options) {
-  const palette = options.palette || 'cindy'
+  const palette = options.palette || 'evergarden'
   const scene = options.scene || 'home'
   if (!CANVAS[palette]) throw new Error(`unknown palette "${palette}" (${Object.keys(CANVAS).join(', ')})`)
   if (!HEIGHTS[scene]) throw new Error(`unknown scene "${scene}" (home or conversation)`)
@@ -201,7 +192,7 @@ if (require.main === module) {
   }
   const token = argOf('token') || process.env.DSH_WEB_TOKEN
   if (!token) {
-    console.error('usage: node packages/testing/shoot.cjs --token <launch-token> [--url <base>] [--palette cindy] [--scene home|conversation] [--session <title>]')
+    console.error('usage: node packages/testing/shoot.cjs --token <launch-token> [--url <base>] [--palette evergarden] [--scene home|conversation] [--session <title>]')
     process.exit(2)
   }
   shoot({ token, url: argOf('url'), out: argOf('out'), palette: argOf('palette'), scene: argOf('scene'), session: argOf('session') })

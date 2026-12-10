@@ -179,7 +179,7 @@ function petdexScenario({ check }) {
       await openHome(page, url)
       read.hostPalette = await waitForGuest(page, firstId)
       await openSettings(page)
-      await pickPalette(page, 'cindy')
+      await pickPalette(page, 'evergarden')
       await openHome(page, url)
       read.backPalette = await waitForGuest(page, firstId)
 

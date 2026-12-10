@@ -5,32 +5,37 @@
    host's value on its own. It changes no host structure, inserts no control and
    leaves the sidebar's collapse geometry to the host. */
 
+/* Reference corners: the reference theme's soft corner scale — controls at
+   6–8px, cards at 12px and the wide panels a step further, so a surface reads
+   rounder the more of the window it covers. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette][data-dsh-deepcraft-material-radius="reference"] {
   --dsw-corner-shape: round;
   --dsw-radius-xs: 4px;
-  --dsw-radius-sm: 8px;
-  --dsw-radius-md: 12px;
+  --dsw-radius-sm: 6px;
+  --dsw-radius-md: 8px;
   --dsw-radius-lg: 12px;
-  --dsw-radius-xl: 12px;
-  --dsw-radius-panel: 12px;
+  --dsw-radius-xl: 14px;
+  --dsw-radius-panel: 14px;
 }
 
-/* Reference shadows: Cindy's three shadow rungs — the chip's raised edge, a
-   soft panel and the menu's drop — with dark strengths tuned for low-light
-   contrast. */
+/* Reference shadows: the reference theme's three shadow rungs — the chip's
+   raised edge, a soft panel and the menu's drop. The light rungs fall in the
+   warm ink the canvas is drawn with, so an edge reads as paper over paper;
+   the dark rungs carry the slate theme's deeper black, which a shadow on a
+   light ground never reaches. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette][data-dsh-deepcraft-material-shadow="reference"] {
-  --dsw-shadow-lv1: 0 1px 2px rgba(0, 0, 0, 0.12);
-  --dsw-shadow-lv2: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --dsw-shadow-lv3: 0 4px 16px rgba(0, 0, 0, 0.15);
+  --dsw-shadow-lv1: 0 1px 2px rgba(59, 61, 63, 0.09);
+  --dsw-shadow-lv2: 0 4px 16px rgba(59, 61, 63, 0.09);
+  --dsw-shadow-lv3: 0 4px 16px rgba(59, 61, 63, 0.12);
   --dsw-elevation-soft: var(--dsw-shadow-lv1);
   --dsw-elevation-panel: var(--dsw-shadow-lv2);
   --dsw-elevation-prominent: var(--dsw-shadow-lv3);
 }
 
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette][data-dsh-deepcraft-material-shadow="reference"][data-ds-dark-theme] {
-  --dsw-shadow-lv1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --dsw-shadow-lv2: 0 4px 12px rgba(0, 0, 0, 0.3);
-  --dsw-shadow-lv3: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --dsw-shadow-lv1: 0 1px 2px rgba(0, 0, 0, 0.22);
+  --dsw-shadow-lv2: 0 4px 16px rgba(0, 0, 0, 0.24);
+  --dsw-shadow-lv3: 0 4px 16px rgba(0, 0, 0, 0.36);
 }
 /* Flat: the three shadow levels come off and elevation is drawn as the host's
    own stroke, so a raised surface still separates from what it covers. */
@@ -57,41 +62,39 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcra
   background-color: color-mix(in srgb, var(--dsw-specific-sidebar-fill) calc(62% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="cindy"][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcraft-background-opacity] [data-dsh-deepcraft-part~="sidebar-column"] {
-  background-color: color-mix(in srgb, rgb(238, 238, 233) calc(62% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
+/* Under evergarden the opacity-scaled tint is the palette's own warm paper
+   in light and its slate sidebar fill in dark, hardcoded because the sidebar
+   fill token itself stays opaque while the window behind the app is asked to
+   show through. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcraft-background-opacity] [data-dsh-deepcraft-part~="sidebar-column"] {
+  background-color: color-mix(in srgb, rgb(244, 240, 234) calc(62% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="cindy"][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcraft-background-opacity][data-ds-dark-theme] [data-dsh-deepcraft-part~="sidebar-column"] {
-  background-color: color-mix(in srgb, rgb(24, 24, 24) calc(62% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcraft-background-opacity][data-ds-dark-theme] [data-dsh-deepcraft-part~="sidebar-column"] {
+  background-color: color-mix(in srgb, rgb(52, 66, 75) calc(62% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
 }
 
-/* The cindy palette carries Cindy's own 4/8/12/16/24px corner ladder
-   (docs/STYLE.md) when the reference corner scale is active. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="cindy"][data-dsh-deepcraft-material-radius="reference"] {
-  --dsw-radius-xs: 4px;
-  --dsw-radius-sm: 8px;
-  --dsw-radius-md: 12px;
-  --dsw-radius-lg: 16px;
-  --dsw-radius-xl: 24px;
-  --dsw-radius-panel: 24px;
-}
-
-/* The ambient light: three soft washes behind the whole shell. Light and dark
-   carry their own strengths, and a wallpaper of the reader's own stands in
-   front of them as it does in front of the canvas colour. */
+/* The ambient light: three low-saturation washes behind the whole shell —
+   the paper lamp's warm white over warm paper in light, the slate sky's own
+   glints in dark — each answer desaturated into its theme's family, which is
+   what keeps the ground reading as lit paper and stone. Light and dark carry
+   their own strengths, and a wallpaper of the reader's own stands in front of
+   them as it does in front of the canvas colour. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-material-ambient="1"] {
   background-image:
-    radial-gradient(38% 40% at 0% 0%, rgba(255, 198, 150, 0.95), transparent 72%),
-    radial-gradient(34% 36% at -2% 50%, rgba(158, 186, 255, 0.85), transparent 74%),
-    radial-gradient(32% 32% at 2% 100%, rgba(255, 172, 192, 0.80), transparent 72%);
+    radial-gradient(38% 40% at 0% 0%, rgba(224, 204, 176, 0.85), transparent 72%),
+    radial-gradient(34% 36% at -2% 50%, rgba(168, 186, 200, 0.75), transparent 74%),
+    radial-gradient(32% 32% at 2% 100%, rgba(212, 178, 182, 0.70), transparent 72%),
+    var(--dsh-deepcraft-canvas-texture, none);
   background-attachment: fixed;
 }
 
 body[data-dsh-deepcraft][data-dsh-deepcraft-material-ambient="1"][data-ds-dark-theme] {
   background-image:
-    radial-gradient(38% 40% at 0% 0%, rgba(255, 150, 90, 0.34), transparent 72%),
-    radial-gradient(34% 36% at -2% 50%, rgba(92, 128, 255, 0.32), transparent 74%),
-    radial-gradient(32% 32% at 2% 100%, rgba(255, 112, 152, 0.28), transparent 72%);
+    radial-gradient(38% 40% at 0% 0%, rgba(148, 172, 192, 0.30), transparent 72%),
+    radial-gradient(34% 36% at -2% 50%, rgba(120, 148, 172, 0.28), transparent 74%),
+    radial-gradient(32% 32% at 2% 100%, rgba(201, 154, 175, 0.24), transparent 72%),
+    var(--dsh-deepcraft-canvas-texture, none);
 }
 
 /* The sidebar is a pane of liquid glass: the frame and the sidebar's own inner
@@ -130,17 +133,18 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-material-glass="1"][data-ds-dark-the
   box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 12%, transparent), inset -1px 0 0 color-mix(in srgb, #ffffff 8%, transparent);
 }
 
-/* Under cindy the glass is Cindy's own acrylic: the window backing the app
-   carries (85% warm ivory light, 85% near-black dark), worn here at the
-   sidebar's tint weight with its quiet hairline. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="cindy"][data-dsh-deepcraft-material-glass="1"] [data-dsh-deepcraft-part~="sidebar-column"] {
-  background-color: rgba(238, 238, 233, 0.62);
+/* Under evergarden the glass is the warm-paper acrylic: the palette's own
+   sidebar fills at the tint weight — the paper tone carries the light theme's
+   white sheen poorly, so the top light and the edge are drawn as quiet
+   hairlines in the warm ink and in white. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-material-glass="1"] [data-dsh-deepcraft-part~="sidebar-column"] {
+  background-color: rgba(244, 240, 234, 0.62);
   background-image: none;
-  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.04), inset -1px 0 0 rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 0 rgba(122, 96, 88, 0.10), inset -1px 0 0 rgba(122, 96, 88, 0.12);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="cindy"][data-dsh-deepcraft-material-glass="1"][data-ds-dark-theme] [data-dsh-deepcraft-part~="sidebar-column"] {
-  background-color: rgba(24, 24, 24, 0.62);
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-material-glass="1"][data-ds-dark-theme] [data-dsh-deepcraft-part~="sidebar-column"] {
+  background-color: rgba(52, 66, 75, 0.62);
   background-image: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), inset -1px 0 0 rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset -1px 0 0 rgba(255, 255, 255, 0.09);
 }

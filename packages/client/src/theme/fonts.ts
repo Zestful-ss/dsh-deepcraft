@@ -8,6 +8,7 @@ import {
   FONT_FOLLOW,
   FONT_HOST,
   FONT_PROSE_ANTHROPIC,
+  FONT_PROSE_GARAMOND,
   FONT_PROSE_LITERATA,
   FONT_PROSE_NOTO,
   FONT_PROSE_SOURCE,
@@ -41,6 +42,7 @@ const anthropicSans = `"Anthropic Sans Web Text", ${inter}`
 const notoSerif = `"DeepCraft Noto Serif", ${PROSE_FALLBACK}`
 const sourceSerif = `"DeepCraft Source Serif 4", ${PROSE_FALLBACK}`
 const literata = `"DeepCraft Literata", ${PROSE_FALLBACK}`
+const ebGaramond = `"DeepCraft EB Garamond", ${PROSE_FALLBACK}`
 const anthropicSerif = `"Anthropic Serif Web Text", ${notoSerif}`
 const jetbrains = `"JetBrains Mono", ${CODE_FALLBACK}`
 const geistMono = `"DeepCraft Geist Mono", ${CODE_FALLBACK}`
@@ -91,6 +93,7 @@ export const FONT_ROLES = {
       [FONT_PROSE_NOTO]: notoSerif,
       [FONT_PROSE_SOURCE]: sourceSerif,
       [FONT_PROSE_LITERATA]: literata,
+      [FONT_PROSE_GARAMOND]: ebGaramond,
       [FONT_PROSE_ANTHROPIC]: anthropicSerif,
       [FONT_CUSTOM]: `var(--dsh-deepcraft-font-prose-custom, ${notoSerif})`,
     },

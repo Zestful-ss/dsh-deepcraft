@@ -30,28 +30,15 @@ export const MOTION_FULL = 'full'
 export const MOTION_MODES = [MOTION_SYSTEM, MOTION_REDUCED, MOTION_FULL] as const
 
 /**
- * Who paints the colours: one of the skin's ten palettes — each a full light
- * and dark set of its own (theme/tokens.json, D80) — or the host's colour
- * tokens left to the host and other theme plugins. The last six are drawn
- * from Tern's theme collection, paired by appearance.
+ * Who paints the colours: the skin's evergarden palette — a full light and
+ * dark set of its own (theme/tokens.json, D80), drawn from the Evergarden
+ * visual system — or the host's colour tokens left to the host and other
+ * theme plugins.
  */
-export const PALETTE_CINDY = 'cindy'
-export const PALETTE_OBSIDIAN = 'obsidian'
-export const PALETTE_WARM_CARBON = 'warm-carbon'
-export const PALETTE_NORD = 'nord'
-export const PALETTE_ROSE_PINE = 'rose-pine'
-export const PALETTE_OCEAN = 'ocean'
-export const PALETTE_EMBER = 'ember'
-export const PALETTE_FOREST = 'forest'
-export const PALETTE_SOLARIZED = 'solarized'
-export const PALETTE_GRUVBOX = 'gruvbox'
-export const PALETTE_CATPPUCCIN = 'catppuccin'
-export const PALETTE_TOKYO_NIGHT = 'tokyo-night'
-export const PALETTE_SYNTHWAVE = 'synthwave'
-export const PALETTE_GITHUB = 'github'
+export const PALETTE_EVERGARDEN = 'evergarden'
 export const PALETTE_HOST = 'host'
 /** The skin's own palettes, in the settings page's order; `PALETTE_HOST` follows them. */
-export const SKIN_PALETTES = [PALETTE_CINDY, PALETTE_OBSIDIAN, PALETTE_WARM_CARBON, PALETTE_NORD, PALETTE_ROSE_PINE, PALETTE_OCEAN, PALETTE_EMBER, PALETTE_FOREST, PALETTE_SOLARIZED, PALETTE_GRUVBOX, PALETTE_CATPPUCCIN, PALETTE_TOKYO_NIGHT, PALETTE_SYNTHWAVE, PALETTE_GITHUB] as const
+export const SKIN_PALETTES = [PALETTE_EVERGARDEN] as const
 export const PALETTES = [...SKIN_PALETTES, PALETTE_HOST] as const
 
 /**
@@ -82,6 +69,7 @@ export const FONT_UI_ANTHROPIC = 'anthropic'
 export const FONT_PROSE_NOTO = 'noto-serif'
 export const FONT_PROSE_SOURCE = 'source-serif'
 export const FONT_PROSE_LITERATA = 'literata'
+export const FONT_PROSE_GARAMOND = 'eb-garamond'
 export const FONT_PROSE_ANTHROPIC = 'anthropic-serif'
 export const FONT_CODE_JETBRAINS = 'jetbrains'
 export const FONT_CODE_GEIST = 'geist-mono'
@@ -89,7 +77,7 @@ export const FONT_CODE_FIRA = 'fira-code'
 export const FONT_CODE_COMMIT = 'commit-mono'
 export const FONT_CODE_ANTHROPIC = 'anthropic-mono'
 export const FONT_UI_VALUES = [FONT_HOST, FONT_UI_HARMONY, FONT_UI_INTER, FONT_UI_GEIST, FONT_UI_FIXEL, FONT_UI_ATKINSON, FONT_UI_ANTHROPIC, FONT_CUSTOM] as const
-export const FONT_PROSE_VALUES = [FONT_FOLLOW, FONT_PROSE_NOTO, FONT_PROSE_SOURCE, FONT_PROSE_LITERATA, FONT_PROSE_ANTHROPIC, FONT_CUSTOM] as const
+export const FONT_PROSE_VALUES = [FONT_FOLLOW, FONT_PROSE_NOTO, FONT_PROSE_SOURCE, FONT_PROSE_LITERATA, FONT_PROSE_GARAMOND, FONT_PROSE_ANTHROPIC, FONT_CUSTOM] as const
 export const FONT_CODE_VALUES = [FONT_HOST, FONT_CODE_JETBRAINS, FONT_CODE_GEIST, FONT_CODE_FIRA, FONT_CODE_COMMIT, FONT_CODE_ANTHROPIC, FONT_CUSTOM] as const
 /** Longest accepted custom family list. */
 export const FONT_LIST_MAX = 160
@@ -208,7 +196,7 @@ export const PREFS = {
   materialMotion: { type: 'choice', values: MATERIAL_MOTIONS, default: MATERIAL_REFERENCE },
   /** The sidebar's liquid glass: a translucent tint, a blur and an inner hairline. */
   materialGlass: { type: 'boolean', default: true },
-  /** The ambient light behind the whole shell: three soft radial washes; the cindy palette carries none (docs/STYLE.md). */
+  /** The ambient light behind the whole shell: three soft radial washes. */
   materialAmbient: { type: 'boolean', default: false },
   /** The session must name a subagent model rather than inherit the parent route. */
   subagentModelChoice: { type: 'boolean', default: false },
@@ -218,7 +206,7 @@ export const PREFS = {
   prismRim: { type: 'boolean', default: true },
   /** The composer's caret glow: a smooth trailing bar at the text insertion point. */
   smoothCaret: { type: 'boolean', default: true },
-  palette: { type: 'choice', values: PALETTES, default: PALETTE_CINDY },
+  palette: { type: 'choice', values: PALETTES, default: PALETTE_EVERGARDEN },
   fontUi: { type: 'choice', values: FONT_UI_VALUES, default: FONT_UI_HARMONY },
   fontProse: { type: 'choice', values: FONT_PROSE_VALUES, default: FONT_FOLLOW },
   fontCode: { type: 'choice', values: FONT_CODE_VALUES, default: FONT_CODE_ANTHROPIC },
@@ -328,15 +316,14 @@ const LEGACY_BRAND_OFF = 'off'
 
 /**
  * The colour palette a stored configuration means (D80). A value this build
- * knows wins — including the palettes a build from the palette-slim era wrote
- * down before ocean, ember and forest returned — the host's palette stands,
- * and everything else (the retired claude id, the old brand's answer) reads
- * as the default.
+ * knows wins; the host's palette stands, and everything else — the retired
+ * claude id, the old brand's answer, and every palette id from before the
+ * evergarden consolidation — reads as the default.
  */
 function migratePalette(section: Record<string, unknown>) {
   const raw = section.palette
   if (typeof raw === 'string' && (PALETTES as readonly string[]).includes(raw)) return raw
-  return raw === PALETTE_HOST ? PALETTE_HOST : PALETTE_CINDY
+  return raw === PALETTE_HOST ? PALETTE_HOST : PALETTE_EVERGARDEN
 }
 
 /**

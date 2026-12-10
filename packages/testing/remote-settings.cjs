@@ -91,7 +91,7 @@ function remoteSettingsScenario({ check }) {
       await waitForSkin(remote)
       await dismissOverlays(remote)
       const original = await paletteOf(local)
-      const target = original === 'cindy' ? 'host' : 'cindy'
+      const target = original === 'evergarden' ? 'host' : 'evergarden'
       const notes = { hostname: await remote.evaluate(() => location.hostname), original, target, remoteAtStart: await paletteOf(remote), problems }
       context.notes.remoteSettings = notes
       // The loopback page writes one palette; the remote page follows it without

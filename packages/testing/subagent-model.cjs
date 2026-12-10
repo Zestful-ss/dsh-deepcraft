@@ -557,7 +557,7 @@ function subagentModelScenario({ check }) {
       await openSkinSettings(page)
       await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: /^(外观|Appearance)$/ }).first().click()
       const paletteReadings = []
-      const paletteIds = ['cindy', 'host']
+      const paletteIds = ['evergarden', 'host']
       for (const id of paletteIds) {
         await page.locator(`.dsh-deepcraft-palette-card[data-palette="${id}"]`).click()
         await page.waitForFunction((wanted) => document.body.getAttribute('data-dsh-deepcraft-palette') === wanted, id, { timeout: 15000 }).catch(() => {})
@@ -574,8 +574,8 @@ function subagentModelScenario({ check }) {
           light.palette !== null && dark.palette === light.palette),
         JSON.stringify(paletteReadings.map(({ palette, light, dark }) => ({ palette, light: [light.edge, light.expected], dark: [dark.edge, dark.expected] })))))
 
-      await page.locator('.dsh-deepcraft-palette-card[data-palette="cindy"]').click()
-      await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'cindy', undefined, { timeout: 15000 }).catch(() => {})
+      await page.locator('.dsh-deepcraft-palette-card[data-palette="evergarden"]').click()
+      await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'evergarden', undefined, { timeout: 15000 }).catch(() => {})
       await setAccentColor(page, '#1a7f5a')
       await page.waitForFunction(() => document.body.hasAttribute('data-dsh-deepcraft-accent'), undefined, { timeout: 15000 }).catch(() => {})
       const accentReading = await readCapsuleEdge(page, '[data-dsh-deepcraft-model-capsule]')

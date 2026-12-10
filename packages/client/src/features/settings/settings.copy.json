@@ -119,61 +119,9 @@
     "zh": "悬停卡片即时试色，点击确认；配色只换颜色，标识、宠物与壁纸不变。形状、材质与动效在下面的材质层单独选择。",
     "en": "Hover a card to try its palette, click to keep it; colours only, leaving the mark, pet and wallpaper alone. Shape, material and motion are the material layer's own choice below."
   },
-  "paletteCindy": {
-    "zh": "Cindy",
-    "en": "Cindy"
-  },
-  "paletteObsidian": {
-    "zh": "深空黑曜 / 白昼冷晶",
-    "en": "Obsidian / Crystal"
-  },
-  "paletteWarmCarbon": {
-    "zh": "暖炭玄岩 / 暖白画册",
-    "en": "Warm Carbon"
-  },
-  "paletteNord": {
-    "zh": "极地冰川 Nord",
-    "en": "Nord"
-  },
-  "paletteRosePine": {
-    "zh": "松间玫瑰 Rosé Pine",
-    "en": "Rosé Pine"
-  },
-  "paletteOcean": {
-    "zh": "Ocean",
-    "en": "Ocean"
-  },
-  "paletteEmber": {
-    "zh": "Ember",
-    "en": "Ember"
-  },
-  "paletteForest": {
-    "zh": "Forest",
-    "en": "Forest"
-  },
-  "paletteSolarized": {
-    "zh": "Solarized",
-    "en": "Solarized"
-  },
-  "paletteGruvbox": {
-    "zh": "Gruvbox",
-    "en": "Gruvbox"
-  },
-  "paletteCatppuccin": {
-    "zh": "Catppuccin",
-    "en": "Catppuccin"
-  },
-  "paletteTokyoNight": {
-    "zh": "Tokyo Night",
-    "en": "Tokyo Night"
-  },
-  "paletteSynthwave": {
-    "zh": "Synthwave",
-    "en": "Synthwave"
-  },
-  "paletteGithub": {
-    "zh": "GitHub",
-    "en": "GitHub"
+  "paletteEvergarden": {
+    "zh": "常青花园 Evergarden",
+    "en": "Evergarden"
   },
   "paletteHost": {
     "zh": "跟随宿主",
@@ -184,8 +132,8 @@
     "en": "Corners"
   },
   "materialRadiusDesc": {
-    "zh": "4 / 8 / 12px 的圆角档位，或宿主自己的圆角。",
-    "en": "A 4 / 8 / 12px corner scale, or the host's own radii."
+    "zh": "4 / 6 / 8 / 12 / 14px 的柔和圆角档位，或宿主自己的圆角。",
+    "en": "The soft 4 / 6 / 8 / 12 / 14px corner scale, or the host's own radii."
   },
   "materialRadiusReference": {
     "zh": "参考档位",
@@ -436,6 +384,7 @@
   "fontNotoSerif": { "zh": "Noto Serif", "en": "Noto Serif" },
   "fontSourceSerif": { "zh": "Source Serif 4", "en": "Source Serif 4" },
   "fontLiterata": { "zh": "Literata", "en": "Literata" },
+  "fontGaramond": { "zh": "EB Garamond", "en": "EB Garamond" },
   "fontAnthropicSerif": { "zh": "Anthropic Serif（需自备）", "en": "Anthropic Serif (bring your own)" },
   "fontJetBrains": { "zh": "JetBrains Mono", "en": "JetBrains Mono" },
   "fontGeistMono": { "zh": "Geist Mono", "en": "Geist Mono" },

@@ -168,7 +168,7 @@ function importanceScenario(lane) {
     const label = el.textContent?.trim() ?? ''
     const systemMotion = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full')
     const segments = [
-      [/^(配色|Colours)$/, 'data-dsh-deepcraft-palette', [[/Cindy$/, 'cindy'], [/(跟随宿主|Follow the host)$/, 'host']]],
+      [/^(配色|Colours)$/, 'data-dsh-deepcraft-palette', [[/Evergarden$/, 'evergarden'], [/(跟随宿主|Follow the host)$/, 'host']]],
       [/^(动画效果|Animation)$/, 'data-dsh-deepcraft-motion', [[/^(随系统|Follow the system)$/, systemMotion], [/^(减弱|Reduced)$/, 'reduced'], [/^(总是|Always)$/, 'full']]],
       [/^(聊天框宠物|Chat pet)$/, 'data-dsh-deepcraft-mascot', [[/^(Petdex 宠物|Petdex pet)$/, 'petdex'], [/^(关闭|Off)$/, 'off']]],
       [/^(圆角|Corners)$/, 'data-dsh-deepcraft-material-radius', [[/^(参考档位|Reference scale)$/, 'reference'], [/^(跟随宿主|Follow the host)$/, 'host']]],
@@ -353,22 +353,22 @@ function importanceScenario(lane) {
       // some other state, which is how four palettes once went unaudited.
       const { SKIN_PALETTES } = loadModule('packages/contracts/src/prefs.ts')
       for (const palette of SKIN_PALETTES) {
-        if (palette === 'cindy') continue
+        if (palette === 'evergarden') continue
         await attribute(page, 'data-dsh-deepcraft-palette', palette)
         await audit.state(`${palette} dark`)
         await attribute(page, 'data-ds-dark-theme', null)
         await audit.state(`${palette} light`)
         await attribute(page, 'data-ds-dark-theme', '')
       }
-      await attribute(page, 'data-dsh-deepcraft-palette', 'cindy')
-      await audit.state('cindy dark')
+      await attribute(page, 'data-dsh-deepcraft-palette', 'evergarden')
+      await audit.state('evergarden dark')
       await attribute(page, 'data-ds-dark-theme', null)
-      await audit.state('cindy light')
+      await audit.state('evergarden light')
       // The palette in the dark, and the reader's own accent in the dark: each
       // is a rule of its own in the palette and accent sheets.
       await attribute(page, 'data-ds-dark-theme', '')
       await attribute(page, 'data-dsh-deepcraft-accent', '#d97757')
-      await audit.state('cindy dark accent')
+      await audit.state('evergarden dark accent')
       await attribute(page, 'data-dsh-deepcraft-accent', null)
       await attribute(page, 'data-ds-dark-theme', null)
       const MATERIAL_ATTRS = [
@@ -397,7 +397,7 @@ function importanceScenario(lane) {
       await attribute(page, 'data-dsh-deepcraft-font-prose', 'follow')
       await attribute(page, 'data-dsh-deepcraft-font-code', 'host')
       await audit.state('host palette')
-      await attribute(page, 'data-dsh-deepcraft-palette', 'cindy')
+      await attribute(page, 'data-dsh-deepcraft-palette', 'evergarden')
       await attribute(page, 'data-dsh-deepcraft-font-ui', 'anthropic')
       await attribute(page, 'data-dsh-deepcraft-font-prose', 'anthropic-serif')
       await attribute(page, 'data-dsh-deepcraft-font-code', 'anthropic-mono')
@@ -500,8 +500,8 @@ function importanceScenario(lane) {
       await uploadPng(page, WALLPAPER_FILE_ROUTE)
       await openSkinSettings(page)
       await appearanceTab(page)
-      await rowTitled(page, /^(配色|Colours)$/).locator('.dsh-deepcraft-palette-card[data-palette="cindy"]').click()
-      await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'cindy', undefined, { timeout: 5000 })
+      await rowTitled(page, /^(配色|Colours)$/).locator('.dsh-deepcraft-palette-card[data-palette="evergarden"]').click()
+      await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'evergarden', undefined, { timeout: 5000 })
       const wallpaperRow = rowTitled(page, /^(壁纸|Wallpaper)$/)
       const customButton = wallpaperRow.getByRole('button', { name: /^(自定义|Custom)$/ })
       if (await customButton.getAttribute('aria-pressed') === 'true') {

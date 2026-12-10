@@ -76,18 +76,18 @@
       r.hostPalette = {
         host: await readHost({ palette: 'host', fontUi: 'host', fontProse: 'follow', fontCode: 'host', wallpaperSource: 'off' }, false),
         wallpaper: await readHost(null, true),
-        cindy: await readHost({ palette: 'cindy', fontUi: 'inter', fontProse: 'noto-serif', fontCode: 'jetbrains', wallpaperSource: 'off' }, false),
+        evergarden: await readHost({ palette: 'evergarden', fontUi: 'inter', fontProse: 'noto-serif', fontCode: 'jetbrains', wallpaperSource: 'off' }, false),
         // The wallpaper plugin showing one under the skin palette: the
         // shell stands down, one mask lies over the wallpaper, and the base
         // canvas and the skin's own faces keep their fill.
-        cindyWallpaper: await readHost(null, true),
+        evergardenWallpaper: await readHost(null, true),
       }
       document.body.removeAttribute('data-we-wallpaper')
       await sleep(120)
       // The fills-back check reads the state after the removal, not the
       // pre-wallpaper snapshot: a mask or fill the teardown forgot would
       // otherwise pass unseen.
-      r.hostPalette.cindyRestored = await readHost(null, false)
+      r.hostPalette.evergardenRestored = await readHost(null, false)
       for (var hostKey in hostNodes) hostNodes[hostKey].remove()
     })
     // The settings page, rendered through the stand-in React into a plain tree:
@@ -156,7 +156,7 @@
         linkNode.remove()
         window.__pushForm({ mascot: 'off', palette: 'host', wallpaperSource: 'off' })
         r.settings.parentsOff = { appearance: renderTab('appearance') }
-        window.__pushForm({ mascot: 'brand', palette: 'cindy', wallpaperSource: 'builtin' })
+        window.__pushForm({ mascot: 'brand', palette: 'evergarden', wallpaperSource: 'builtin' })
       }
     })
 

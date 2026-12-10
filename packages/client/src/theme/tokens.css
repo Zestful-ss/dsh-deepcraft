@@ -10,6 +10,25 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
   background-color: var(--dsh-deepcraft-canvas);
 }
 
+/* The evergarden light canvas wears the paper grain its warm-paper ground is
+   drawn with (docs/STYLE.md): a translucent tile over the canvas fill. The
+   grain is one private canvas-texture token (tokens.json), which the ambient
+   light composes into its own washes (material.css): while that layer is on
+   its composite carries the grain, so this direct write steps aside, and the
+   wallpaper sheet clears the token so the whole ground yields to the
+   picture. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"]):not([data-dsh-deepcraft-material-ambient="1"]) {
+  background-image: var(--dsh-deepcraft-canvas-texture);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"]) #root {
+  background-image: var(--dsh-deepcraft-canvas-texture);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"]) [data-dsh-deepcraft-part~="center-column"] {
+  background-image: var(--dsh-deepcraft-canvas-texture);
+}
+
 /* The document element sits above the body and cannot read its tokens, so the
    generated token sheet states each palette's canvas on it per theme
    (scripts/shared/design-tokens.mjs). It stays painted under a wallpaper: the
@@ -39,8 +58,8 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
   --dsw-alias-label-on-color: var(--dsw-alias-label-primary-foreground);
 }
 
-/* Host switches read `--dsw-alias-brand-primary` for their active track; Cindy
-   keeps neutral accents monochrome while giving active switches `#417CDD`. */
+/* Host switches read `--dsw-alias-brand-primary` for their active track; the
+   palette paints them with its business colour instead. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [role="switch"][aria-checked="true"] {
   background: var(--dsw-alias-state-business-primary);
 }

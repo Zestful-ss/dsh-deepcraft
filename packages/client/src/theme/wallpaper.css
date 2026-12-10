@@ -14,6 +14,10 @@
    host would let the shell stand aside by layer. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper="custom"], [data-dsh-deepcraft-wallpaper="builtin"], [data-dsh-deepcraft-wallpaper="dynamic"]) {
   background-color: transparent;
+  /* The canvas texture steps aside with the canvas colour: a paper grain
+     tiled over a photograph reads as dirt on the glass, and the ambient
+     light's washes compose the token, so clearing it here reaches both. */
+  --dsh-deepcraft-canvas-texture: none;
 }
 
 /* The plugin's wallpaper, scrim and effect layers are the body's own children at
@@ -144,7 +148,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
   backdrop-filter: none;
 }
 
-/* The cindy sidebar is a pane of liquid glass (theme/material.css): its tint
+/* The glass sidebar is a pane of liquid glass (theme/material.css): its tint
    already yields to the transparent column above, and its blur pseudo would
    still read as a milky sheet over the picture. Under a wallpaper the column
    shows the picture the way the conversation column does. */

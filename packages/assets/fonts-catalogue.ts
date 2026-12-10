@@ -40,6 +40,8 @@ export const FONT_FACES: readonly FontFaceSpec[] = [
   { family: 'DeepCraft Source Serif 4', file: 'SourceSerif4Variable-Italic.woff2', weight: '200 900', style: 'italic' },
   { family: 'DeepCraft Literata', file: 'LiterataVariable.woff2', weight: '200 900' },
   { family: 'DeepCraft Literata', file: 'LiterataVariable-Italic.woff2', weight: '200 900', style: 'italic' },
+  { family: 'DeepCraft EB Garamond', file: 'EBGaramondVariable.woff2', weight: '400 800' },
+  { family: 'DeepCraft EB Garamond', file: 'EBGaramondVariable-Italic.woff2', weight: '400 800', style: 'italic' },
   { family: 'DeepCraft Geist Mono', file: 'GeistMonoVariable.woff2', weight: '100 900' },
   { family: 'DeepCraft Geist Mono', file: 'GeistMonoVariable-Italic.woff2', weight: '100 900', style: 'italic' },
   { family: 'DeepCraft Fira Code', file: 'FiraCodeVariable.woff2', weight: '300 700' },

@@ -62,7 +62,7 @@
       window.__pushForm({ palette: 'host' })
       await sleep(150)
       r.customBrand.hostTinted = read()
-      window.__pushForm({ palette: 'cindy', brandInk: 'original', brandAccent: '' })
+      window.__pushForm({ palette: 'evergarden', brandInk: 'original', brandAccent: '' })
       await sleep(150)
       r.customBrand.cleared = read()
       sidebar.remove()

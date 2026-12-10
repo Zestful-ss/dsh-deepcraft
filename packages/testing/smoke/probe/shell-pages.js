@@ -33,8 +33,8 @@
         }
       }
       r.palettes = {}
-      for (var at = 0; at < ['cindy'].length; at++) {
-        var id = ['cindy'][at]
+      for (var at = 0; at < ['evergarden'].length; at++) {
+        var id = ['evergarden'][at]
         window.__pushForm({ palette: id, wallpaperSource: 'off' })
         await sleep(150)
         var light = readTheme()
@@ -46,8 +46,8 @@
       }
       canvasBox.remove()
       // The ambient light asks to be on for its reading: it ships off with the
-      // cindy default, and this case proves the layer's own value resolves.
-      window.__pushForm({ palette: 'cindy', materialAmbient: true })
+      // evergarden default, and this case proves the layer's own value resolves.
+      window.__pushForm({ palette: 'evergarden', materialAmbient: true })
       await sleep(150)
       // The material layer's defaults, then every aspect back to the host's
       // value on its own (D84). The column is a stand-in for the host's own

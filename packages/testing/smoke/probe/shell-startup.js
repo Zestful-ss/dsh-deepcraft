@@ -28,7 +28,7 @@
       r.lateAfter = document.body.getAttribute('data-dsh-deepcraft-palette')
       // The shared checks at the tail read the skin's own fills: back to the
       // shipped palette, the host's colours proved their binding above.
-      window.__pushForm({ palette: 'cindy' })
+      window.__pushForm({ palette: 'evergarden' })
       await sleep(200)
     })
   })

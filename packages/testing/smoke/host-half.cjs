@@ -217,7 +217,7 @@ async function hostHalf() {
           return { ok: false, detail: `refused: ${error.message}` }
         }
       }
-      for (const config of [{ brand: 'off' }, { brand: 'claude' }, { chatPetClaude: 'crab-buddy' }, { chatPetDeepseek: 'whaledou' }, { palette: 'claude' }, { palette: 'forest' }, { chatPet: 'my-pet' }]) {
+      for (const config of [{ brand: 'off' }, { brand: 'claude' }, { chatPetClaude: 'crab-buddy' }, { chatPetDeepseek: 'whaledou' }, { palette: 'claude' }, { palette: 'evergarden' }, { chatPet: 'my-pet' }]) {
         const { ok, detail } = resolved(config)
         check(`the Config takes a stored ${JSON.stringify(config)}`, typeof mod.Config === 'function' && ok, detail)
       }

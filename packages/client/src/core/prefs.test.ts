@@ -22,17 +22,17 @@ test('a choice outside its set reads as its default', () => {
 })
 
 test('a stored palette this build knows wins; the older brand ids and retired palettes read as the default (D80)', () => {
-  expect(normalizePrefs({ brand: 'off', palette: 'claude' }).palette).toBe('cindy')
-  expect(normalizePrefs({ brand: 'deepseek' }).palette).toBe('cindy')
-  expect(normalizePrefs({ brand: 'claude' }).palette).toBe('cindy')
-  expect(normalizePrefs({ brand: 'anthropic' }).palette).toBe('cindy')
-  expect(normalizePrefs({ palette: 'claude' }).palette).toBe('cindy')
+  expect(normalizePrefs({ brand: 'off', palette: 'claude' }).palette).toBe('evergarden')
+  expect(normalizePrefs({ brand: 'deepseek' }).palette).toBe('evergarden')
+  expect(normalizePrefs({ brand: 'claude' }).palette).toBe('evergarden')
+  expect(normalizePrefs({ brand: 'anthropic' }).palette).toBe('evergarden')
+  expect(normalizePrefs({ palette: 'claude' }).palette).toBe('evergarden')
   expect(normalizePrefs({ palette: 'host' }).palette).toBe('host')
-  expect(normalizePrefs({ palette: 'forest' }).palette).toBe('forest')
-  expect(normalizePrefs({ palette: 'ocean' }).palette).toBe('ocean')
-  expect(normalizePrefs({ palette: 'ember' }).palette).toBe('ember')
-  expect(normalizePrefs({ palette: 'cindy' }).palette).toBe('cindy')
-  expect(normalizePrefs({}).palette).toBe('cindy')
+  expect(normalizePrefs({ palette: 'evergarden' }).palette).toBe('evergarden')
+  expect(normalizePrefs({ palette: 'forest' }).palette).toBe('evergarden')
+  expect(normalizePrefs({ palette: 'ocean' }).palette).toBe('evergarden')
+  expect(normalizePrefs({ palette: 'cindy' }).palette).toBe('evergarden')
+  expect(normalizePrefs({}).palette).toBe('evergarden')
 })
 
 test('the material layer defaults to the reference theme and answers each aspect on its own (D84)', () => {

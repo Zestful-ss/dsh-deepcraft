@@ -2,7 +2,7 @@
 const { check, basicChecks, commonChecks } = require('./_shared.cjs')
 
 /** The shell surfaces a wallpaper plugin shows through, and what the skin palette paints them */
-const CINDY_SHELL = ['body', 'sidebar', 'conversation']
+const EVERGARDEN_SHELL = ['body', 'sidebar', 'conversation']
 // Fully transparent reads two ways in the computed style: the keyword as
 // `rgba(0, 0, 0, 0)`, and transparent black through a color-mix as
 // `color(srgb 0 0 0 / 0)`. Both are the same absence of paint.
@@ -11,10 +11,10 @@ const CLEAR = (value) => value === 'rgba(0, 0, 0, 0)' || value === 'color(srgb 0
 // palette: under the host's colours it is the host's own fill at the glass
 // weight, so the frame keeps the host's colour read through the material.
 const HOST_GLASS = 'color(srgb 0.956863 0.960784 0.980392 / 0.62)'
-// Under cindy the glass is the palette's own acrylic: the warm ivory at the
-// same weight (material.css).
-const CINDY_GLASS = 'rgba(238, 238, 233, 0.62)'
-const CINDY_FILLS = [['body', 'rgb(242, 242, 237)'], ['sidebar', CINDY_GLASS], ['conversation', 'rgb(242, 242, 237)']]
+// Under evergarden the glass is the palette's own acrylic: the warm paper
+// fill at the same weight (material.css).
+const EVERGARDEN_GLASS = 'rgba(244, 240, 234, 0.62)'
+const EVERGARDEN_FILLS = [['body', 'rgb(248, 244, 237)'], ['sidebar', EVERGARDEN_GLASS], ['conversation', 'rgb(248, 244, 237)']]
 
 module.exports = {
   // The three font roles: bundled choices, host leave-alone, and a custom list.
@@ -44,7 +44,7 @@ module.exports = {
     basicChecks(r)
     const palettes = r.palettes || {}
     const EXPECTED = [
-      ['cindy', { light: 'rgb(242, 242, 237)', dark: 'rgb(24, 24, 24)', accent: '#3c3f43', darkAccent: '#eeeeee', button: 'rgb(60, 63, 67)', darkButton: 'rgb(238, 238, 238)', raised: '#1f1f1f' }],
+      ['evergarden', { light: 'rgb(248, 244, 237)', dark: 'rgb(59, 74, 84)', accent: '#537D96', darkAccent: '#C99AAF', button: 'rgb(83, 125, 150)', darkButton: 'rgb(201, 154, 175)', raised: '#4B5A63' }],
     ]
     for (const [id, want] of EXPECTED) {
       const palette = palettes[id] || {}
@@ -54,32 +54,32 @@ module.exports = {
           dark.accent === (want.darkAccent ?? want.accent) && dark.buttonFill === (want.darkButton ?? want.button),
         JSON.stringify({ light: { canvas: palette.canvas, accent: palette.accent, button: palette.buttonFill }, dark: { canvas: dark.canvas, accent: dark.accent, button: dark.buttonFill } }))
       check(`${id}: the dark canvas keeps the palette's own raised surface`, dark.raised === want.raised, JSON.stringify(dark))
-      check(`${id}: the send button, inline code, switch, platform, menu and Shiki tokens follow Cindy while body keeps host on-color`,
-        palette.infoFill === '#3c3f43' && dark.infoFill === '#eeeeee' &&
-          palette.sendOnColor === '#fcfcfc' && dark.sendOnColor === '#151515' &&
+      check(`${id}: the send button, inline code, switch, platform, menu and Shiki tokens follow Evergarden while body keeps host on-color`,
+        palette.infoFill === '#537D96' && dark.infoFill === '#C99AAF' &&
+          palette.sendOnColor === '#FAF8F2' && dark.sendOnColor === '#26323A' &&
           palette.bodyOnColor === '' && dark.bodyOnColor === '' &&
-          palette.shikiKeyword === '#d73a49' && dark.shikiKeyword === '#ff7b72' &&
-          palette.inlineCode === 'rgba(175, 184, 193, .2)' && dark.inlineCode === 'rgba(110, 118, 129, .22)' &&
-          palette.switchThumb === '#fdfdf8' && dark.switchThumb === '#fcfcfc' &&
-          palette.platformBg === '#eeeee9' && dark.platformBg === '#272727' &&
-          palette.menuFill === 'rgba(251, 251, 246, .9)' && dark.menuFill === 'rgba(21, 21, 21, .8)',
+          palette.shikiKeyword === '#8B3A3A' && dark.shikiKeyword === '#E6B1C4' &&
+          palette.inlineCode === 'rgba(122, 96, 88, .14)' && dark.inlineCode === 'rgba(255, 255, 255, .1)' &&
+          palette.switchThumb === '#FCFAF5' && dark.switchThumb === '#E1EAF0' &&
+          palette.platformBg === '#F1ECE3' && dark.platformBg === '#313E47' &&
+          palette.menuFill === 'rgba(252, 250, 245, .92)' && dark.menuFill === 'rgba(68, 85, 96, .88)',
         JSON.stringify({ light: palette, dark }))
     }
     const material = r.material || {}
     const off = r.materialOff || {}
     const flat = r.materialFlat || {}
-    check('the material layer answers its own values: the 12px circular corners, cindy reference shadows, 150ms fast step, glass sidebar, blue switch track and ambient light (D84)',
-      material.radius === '12px' && material.cornerShape === 'round' &&
-        /^0 1px 2px rgba\(0, 0, 0, 0?\.12\)$/.test(material.shadow) &&
-        material.darkGlass === 'rgba(24, 24, 24, 0.62)' &&
-        material.switchTrack === 'rgb(65, 124, 221)' &&
+    check('the material layer answers its own values: the circular corners, the reference shadows, the fast step, the glass sidebar, the accent switch track and the ambient light (D84)',
+      material.radius === '8px' && material.cornerShape === 'round' &&
+        /^0 1px 2px rgba\(59, 61, 63, 0?\.09\)$/.test(material.shadow) &&
+        material.darkGlass === 'rgba(52, 66, 75, 0.62)' &&
+        material.switchTrack === 'rgb(83, 125, 150)' &&
         /^(150ms|\.15s)$/.test(material.fast) && /blur\(42px\)/.test(material.glass || '') && /radial-gradient/.test(material.ambient || ''),
       JSON.stringify(material))
-    check('flat shadows drop all elevation levels even under the cindy palette',
+    check('flat shadows drop all elevation levels even under the skin palette',
       flat.shadow === 'none' && flat.shadowLv2 === 'none' && /rgba\(0, 0, 0, 0?\.1\)/.test(flat.elevation),
       JSON.stringify(flat))
     check('every material aspect returns to the host on its own, with no palette involved (D84)',
-      off.radius === '' && off.cornerShape === '' && off.shadow === '' && off.shadowLv2 === '' && off.glass === 'none' && off.ambient === 'none',
+      off.radius === '' && off.cornerShape === '' && off.shadow === '' && off.shadowLv2 === '' && off.glass === 'none' && !/radial-gradient/.test(off.ambient || ''),
       JSON.stringify(off))
     commonChecks(r)
   },
@@ -115,7 +115,7 @@ module.exports = {
       JSON.stringify(hostTinted))
     const cleared = brand.cleared || {}
     check('clearing the accent hands the brand\'s own accent back, and the images return to their own colours',
-      cleared.accent === '#3c3f43' && cleared.tintAttr === null && cleared.mark.image.includes(markUrl),
+      cleared.accent === '#537D96' && cleared.tintAttr === null && cleared.mark.image.includes(markUrl),
       JSON.stringify(cleared))
     check('teardown takes the custom brand\'s values off <body>',
       Array.isArray(r.leftBrandProperties) && r.leftBrandProperties.length === 0, JSON.stringify(r.leftBrandProperties))
@@ -142,33 +142,33 @@ module.exports = {
     check('a wallpaper plugin\'s cleared canvas and glass reach the sidebar and the cards',
       CLEAR(wall.sidebar) && wall.popover === 'rgba(255, 255, 255, 0.6)' && CLEAR(wall.body),
       JSON.stringify(wall))
-    const cindy = hp.cindy || {}
+    const skin = hp.evergarden || {}
     check('back on the skin palette the skin\'s colours and faces return',
-      cindy.base === '#f2f2ed' && cindy.body === 'rgb(242, 242, 237)' && cindy.popover === 'rgb(253, 253, 248)',
-      JSON.stringify(cindy))
+      skin.base === '#F8F4ED' && skin.body === 'rgb(248, 244, 237)' && skin.popover === 'rgb(252, 250, 245)',
+      JSON.stringify(skin))
     // A wallpaper under the skin palette. The shell canvases stand down and
     // one fixed mask in the canvas colour lies over the wallpaper; the raised
     // surfaces — dialogs, cards, menus — go translucent and blur the ground
     // behind them, so the picture stays one continuous page. Taking the marker
     // away brings the fills back and lifts the mask. The document element's
     // canvas stays behind the layer.
-    const wallCindy = hp.cindyWallpaper || {}
+    const wallSkin = hp.evergardenWallpaper || {}
     check('with a skin palette and a wallpaper up the shell stands down under one mask',
-      CINDY_SHELL.every((key) => CLEAR(wallCindy[key])) && wallCindy.sidebarFill === 'transparent' &&
-        wallCindy.maskPosition === 'fixed' && /^color\(srgb /.test(wallCindy.mask || '') &&
-        wallCindy.html === 'rgb(242, 242, 237)',
-      JSON.stringify(wallCindy))
+      EVERGARDEN_SHELL.every((key) => CLEAR(wallSkin[key])) && wallSkin.sidebarFill === 'transparent' &&
+        wallSkin.maskPosition === 'fixed' && /^color\(srgb /.test(wallSkin.mask || '') &&
+        wallSkin.html === 'rgb(248, 244, 237)',
+      JSON.stringify(wallSkin))
     check('and the base canvas keeps its fill while the raised surfaces go to glass',
-      wallCindy.base === '#f2f2ed' && /^color\(srgb /.test(wallCindy.popover) && /blur\(12px\)/.test(wallCindy.popoverBlur || ''),
-      JSON.stringify({ wallpaper: wallCindy, cindy }))
+      wallSkin.base === '#F8F4ED' && /^color\(srgb /.test(wallSkin.popover) && /blur\(12px\)/.test(wallSkin.popoverBlur || ''),
+      JSON.stringify({ wallpaper: wallSkin, skin }))
     check('wallpaper turns bubbles, cards and menu surfaces translucent under a skin palette',
-      /^color-mix\(/.test(wallCindy.bubble || '') && /^color-mix\(/.test(wallCindy.cardFill || '') && /^color-mix\(/.test(wallCindy.menuFill || ''),
-      JSON.stringify({ bubble: wallCindy.bubble, cardFill: wallCindy.cardFill, menuFill: wallCindy.menuFill }))
+      /^color-mix\(/.test(wallSkin.bubble || '') && /^color-mix\(/.test(wallSkin.cardFill || '') && /^color-mix\(/.test(wallSkin.menuFill || ''),
+      JSON.stringify({ bubble: wallSkin.bubble, cardFill: wallSkin.cardFill, menuFill: wallSkin.menuFill }))
     // The read after the removal answers this one: comparing the pre-wallpaper
     // snapshot would pass a mask the teardown forgot to lift.
-    const restored = hp.cindyRestored || {}
+    const restored = hp.evergardenRestored || {}
     check('with the wallpaper gone the skin\'s own fills are back and the mask is lifted',
-      CINDY_FILLS.every(([key, value]) => restored[key] === value) && restored.sidebarFill === '#eeeee9' &&
+      EVERGARDEN_FILLS.every(([key, value]) => restored[key] === value) && restored.sidebarFill === '#F4F0EA' &&
         restored.mask === 'rgba(0, 0, 0, 0)',
       JSON.stringify(restored))
     commonChecks(r)

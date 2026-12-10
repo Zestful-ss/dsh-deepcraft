@@ -65,22 +65,29 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Cindy design values
+## Cindy artwork
 
-The `cindy` palette's colours, the corner ladder, the shadow rungs and the
-sidebar's acrylic tint carry the visual system of Cindy (`makecindy/cindy`),
-Apache-2.0, and the bundled wallpapers under `packages/assets/src/wallpapers/`
-are Cindy's own artwork under the same licence. The material layer's corner
-scale, flat shadows, durations, sidebar glass and ambient light adapt that
-system further, as ported by `nothing688/dsh-cindy-skin`.
+The bundled wallpapers under `packages/assets/src/wallpapers/` whose ids begin
+with `cindy-` are Cindy's own artwork (`makecindy/cindy`), Apache-2.0.
 
-Sources: <https://github.com/makecindy/cindy> · <https://github.com/nothing688/dsh-cindy-skin>
+Source: <https://github.com/makecindy/cindy>
+
+## HanaAgent design values
+
+The `evergarden` palette's colours — the light theme's warm paper ground,
+seal-blue accent and warm-ink borders, the dark theme's slate ground, soft-rose
+accent and neutral edges — and the paper grain tile under
+`packages/assets/src/theme/paper-texture.png` carry the visual system of
+HanaAgent (`liliMozi/openhanako`), Apache-2.0.
+
+Source: <https://github.com/liliMozi/openhanako>
 
 ## Bundled fonts
 
 The package ships these Latin faces under the SIL Open Font License 1.1:
 Inter, Geist Sans, Geist Mono, Fixel Text, Atkinson Hyperlegible Next, Noto
-Serif, Source Serif 4, Literata, JetBrains Mono, Fira Code and Commit Mono.
+Serif, Source Serif 4, Literata, EB Garamond, JetBrains Mono, Fira Code and
+Commit Mono.
 The copyright notices and the full licence travel beside each file as
 `packages/assets/src/fonts/OFL-*.txt`; the Anthropic faces are not shipped and a
 user's own copies remain subject to Anthropic's terms.

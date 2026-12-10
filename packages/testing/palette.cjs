@@ -140,22 +140,22 @@ function paletteScenario({ check }) {
       await waitForSkin(page)
       await openSkinSettings(page)
       await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearance }).first().click()
-      for (const id of ['cindy', 'ocean', 'ember', 'forest', 'solarized', 'gruvbox', 'catppuccin', 'tokyo-night', 'synthwave', 'github']) {
+      for (const id of ['evergarden']) {
         await pickPalette(page, id)
         read.palettes[id] = await readBoth(page)
       }
       // The reader's accent over the skin palette.
-      await pickPalette(page, 'cindy')
+      await pickPalette(page, 'evergarden')
       await setAccentColor(page, '#1a7f5a')
       await page.waitForFunction(() => document.body.hasAttribute('data-dsh-deepcraft-accent'), null, { timeout: 15000 })
       await waitForSaved(page)
-      read.tinted = { cindy: await readPage(page) }
+      read.tinted = { evergarden: await readPage(page) }
       // The host palette takes none of the override; back on a skin palette the
       // stored colour returns, and the reset hands the palette's own back.
       await pickPalette(page, 'host')
       read.tinted.host = await readPage(page)
       read.hostAccentDisabled = await page.locator(SKIN.accent).isDisabled()
-      await pickPalette(page, 'cindy')
+      await pickPalette(page, 'evergarden')
       read.tinted.back = await readPage(page)
       await page.locator(SKIN.accentReset).click()
       await waitForSaved(page)
@@ -185,16 +185,7 @@ function paletteScenario({ check }) {
     async assert({ session }) {
       const palettes = read.palettes
       const expected = {
-        cindy: { accent: '#3c3f43', darkAccent: '#eeeeee', prose: '#1d4ed8', darkCanvas: 'rgb(24, 24, 24)' },
-        ocean: { accent: '#5368c9', prose: '#3e5bd6', darkCanvas: 'rgb(32, 36, 39)' },
-        ember: { accent: '#d97757', prose: '#b9542f', darkCanvas: 'rgb(20, 20, 19)' },
-        forest: { accent: '#397657', prose: '#286649', darkCanvas: 'rgb(20, 20, 19)' },
-        solarized: { accent: '#2aa198', darkAccent: '#268bd2', prose: '#217c76', darkCanvas: 'rgb(0, 43, 54)' },
-        gruvbox: { accent: '#689d6a', darkAccent: '#fe8019', prose: '#4f7650', darkCanvas: 'rgb(29, 32, 33)' },
-        catppuccin: { accent: '#8839ef', darkAccent: '#fab387', prose: '#7d34dc', darkCanvas: 'rgb(30, 30, 46)' },
-        'tokyo-night': { accent: '#12987e', darkAccent: '#bb9af7', prose: '#0e705d', darkCanvas: 'rgb(22, 22, 30)' },
-        synthwave: { accent: '#ff71ce', darkAccent: '#ff2975', prose: '#ae4d8d', darkCanvas: 'rgb(12, 12, 12)' },
-        github: { accent: '#0969da', darkAccent: '#58a6ff', prose: '#0861c9', darkCanvas: 'rgb(1, 4, 9)' },
+        evergarden: { accent: '#537D96', darkAccent: '#C99AAF', prose: '#537D96', darkCanvas: 'rgb(59, 74, 84)' },
       }
       const checks = []
       for (const [id, want] of Object.entries(expected)) {
@@ -227,20 +218,20 @@ function paletteScenario({ check }) {
       const tinted = read.tinted || {}
       const kept = (page) => page !== undefined && page.accent === '#1a7f5a'
       checks.push(check('自定义强调色覆盖本套配色的强调',
-        kept(tinted.cindy), JSON.stringify(tinted)))
+        kept(tinted.evergarden), JSON.stringify(tinted)))
       checks.push(check('切到跟随宿主时不覆盖宿主颜色，强调色控件禁用',
         tinted.host?.palette === 'host' && read.hostAccentDisabled === true, JSON.stringify({ host: tinted.host, disabled: read.hostAccentDisabled })))
       checks.push(check('切回内置配色后自定义强调色立即恢复，清除后回到本套配色的强调色',
-        kept(tinted.back) && read.reset?.accent === '#3c3f43', JSON.stringify({ back: tinted.back, reset: read.reset })))
+        kept(tinted.back) && read.reset?.accent === '#537D96', JSON.stringify({ back: tinted.back, reset: read.reset })))
       const identity = (page) => page !== undefined && /brand\/mark/.test(page.mark?.image || '') &&
         /brand\/wordmark/.test(page.word?.image || '')
       checks.push(check('名称、标志与字标画同一份读者上传的图',
-        identity(palettes.cindy?.light),
-        JSON.stringify({ mark: palettes.cindy?.light?.mark })))
+        identity(palettes.evergarden?.light),
+        JSON.stringify({ mark: palettes.evergarden?.light?.mark })))
       checks.push(check('聊天框宠物只保留 Petdex 宠物与关闭', read.mascotChoices.length === 2 &&
         read.mascotChoices.every((label) => /^(Petdex 宠物|Petdex pet|关闭|Off)$/.test(label.trim())), JSON.stringify(read.mascotChoices)))
       checks.push(check('首页与对话画的是同一套默认配色，页面不带旧品牌属性',
-        read.home?.light?.accent === '#3c3f43' && read.conversation?.light?.accent === '#3c3f43' && read.brandAttr === false,
+        read.home?.light?.accent === '#537D96' && read.conversation?.light?.accent === '#537D96' && read.brandAttr === false,
         JSON.stringify({ home: read.home?.light?.accent, conversation: read.conversation?.light?.accent, brandAttr: read.brandAttr })))
       checks.push(check('控制台没有异常', session.problems.length === 0, session.problems.slice(0, 3).join(' | ')))
       return checks
@@ -254,14 +245,14 @@ const LEGACY = {
     brand: 'claude',
     chatPet: 'my-crab',
     profile: ['- id: ui-skin-deepcraft', '  config:', '    brand: claude', `    palette: claude`, `    chatPetClaude: my-crab`],
-    palette: 'cindy',
+    palette: 'evergarden',
     id: 'my-crab',
   },
   deepseek: {
     brand: 'off',
     chatPet: 'my-whale',
     profile: ['- id: ui-skin-deepcraft', '  config:', '    brand: \'off\'', `    palette: claude`, `    chatPetDeepseek: my-whale`],
-    palette: 'cindy',
+    palette: 'evergarden',
     id: 'my-whale',
   },
 }

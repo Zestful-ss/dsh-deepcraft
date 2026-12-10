@@ -1,7 +1,7 @@
 import * as React from 'react'
 import {
   FONT_CODE_ANTHROPIC, FONT_CODE_COMMIT, FONT_CODE_FIRA, FONT_CODE_GEIST, FONT_CODE_JETBRAINS,
-  FONT_CUSTOM, FONT_FOLLOW, FONT_HOST, FONT_LIST_MAX, FONT_PROSE_ANTHROPIC, FONT_PROSE_LITERATA, FONT_PROSE_NOTO, FONT_PROSE_SOURCE,
+  FONT_CUSTOM, FONT_FOLLOW, FONT_HOST, FONT_LIST_MAX, FONT_PROSE_ANTHROPIC, FONT_PROSE_GARAMOND, FONT_PROSE_LITERATA, FONT_PROSE_NOTO, FONT_PROSE_SOURCE,
   FONT_UI_ANTHROPIC, FONT_UI_ATKINSON, FONT_UI_FIXEL, FONT_UI_GEIST, FONT_UI_HARMONY, FONT_UI_INTER,
   MOTION_FULL, MOTION_REDUCED, MOTION_SYSTEM,
   MATERIAL_HOST, MATERIAL_REFERENCE, MATERIAL_SHADOWS_FLAT,
@@ -165,6 +165,7 @@ export function createSettingsAppearanceTab(): SettingsTab {
       { value: FONT_PROSE_NOTO, label: copy('fontNotoSerif') },
       { value: FONT_PROSE_SOURCE, label: copy('fontSourceSerif') },
       { value: FONT_PROSE_LITERATA, label: copy('fontLiterata') },
+      { value: FONT_PROSE_GARAMOND, label: copy('fontGaramond') },
       { value: FONT_PROSE_ANTHROPIC, label: copy('fontAnthropicSerif') },
       { value: FONT_CUSTOM, label: copy('fontCustom') },
     ]

@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">新增功能</h3>
+
+- 外观收编为 Evergarden 视觉体系：配色收敛为一档常青花园（浅色宣纸暖纸配印章青蓝、深色灰岩青夜配柔玫瑰，纸张噪点纹理佩戴在浅色画布上），其余十四档调色板移除，已存选择自动迁移；材质层参考取值同步换成柔和圆角、纸感阴影与暖纸玻璃侧栏；正文字体新增 EB Garamond 衬线。Evergarden 壁纸应用的壁纸因无再分发许可而不内置，既有壁纸全部保留。
+
+<h3 id="en-unreleased">New Features</h3>
+
+- The appearance consolidates into the Evergarden visual system: one evergarden palette (light warm paper with seal blue, dark slate night with soft rose, the paper grain worn over the light canvas), the other fourteen palettes removed with stored choices migrated; the material layer's reference values move to soft corners, paper shadows and a warm-paper glass sidebar; EB Garamond joins the prose fonts. The Evergarden wallpaper app's images ship nowhere without a redistribution licence; every existing wallpaper stays.
+
 ## [0.48.1] - 2026-12-09
 
 [中文](#cn-0.48.1) | [English](#en-0.48.1)
