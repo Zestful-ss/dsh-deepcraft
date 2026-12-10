@@ -4,7 +4,7 @@
 
 **为 DeepSeek Harness 提供可自定义品牌、配色与字体的外观插件。**
 
-> **十四套配色可自由切换，也可退回宿主；标志、名称、强调色与宠物都可以换成你自己的。**
+> **Evergarden 视觉体系的宣纸与青夜，也可退回宿主；标志、名称、强调色与宠物都可以换成你自己的。**
 
 [![简体中文](https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-red.svg)](README.md) [![English](https://img.shields.io/badge/lang-English-blue.svg)](README.en.md)
 
@@ -15,20 +15,20 @@
 
 ## 预览
 
-配色在插件设置的外观页切换：Cindy、Ocean、Ember、Forest 四套原生配色，深空黑曜与白昼冷晶、暖炭玄岩、极地冰川 Nord、松间玫瑰 Rosé Pine 四套光学配色，加上取自 Tern 主题集的 Solarized、Gruvbox、Catppuccin、Tokyo Night、Synthwave、GitHub 六套，十四套配色排成卡片，每张并排画出该套的浅色与深色画布、强调与功能色样，悬停即时预览整页、点击提交，也可以选择跟随宿主；亮暗跟随系统。配色只换颜色，不改标志、名称与宠物，与壁纸自由组合；正文与思考过程在十四套配色里始终是中性墨色，配色改的是画布、表面、强调、链接与代码高亮。外观页还有一层与配色无关的材质：4 / 8 / 12px 圆角（Cindy 下为 4 / 8 / 12 / 16 / 24px 并采用标准圆形圆角）、三级阴影或平铺描边、150 / 200 / 250ms 的动效节奏、玻璃侧栏与环境光，出厂即参考主题的取值，每一项都可以单独退回宿主的样子。同一页还能换上自己的标志、文字标志、强调色、宠物与壁纸——打包了一组静态与动态壁纸，也可以上传自己的图片或视频，铺在整页底层，可见度、模糊、播放方式、取色、滤镜、暗角与颗粒都可调。「表面不透明度」把整窗的画布填充按同一比例调向透明：无壁纸时透出桌面端的亚克力背景，有壁纸时薄纱与玻璃填充随之变薄。输入区另有棱镜边框与平滑光标两项。
+配色是 Evergarden 视觉体系（HanaAgent，Apache-2.0）的一套完整明暗：浅色是宣纸暖纸——`#F8F4ED` 画布上铺着纸张噪点纹理，印章青蓝 `#537D96` 作强调，暖墨棕色勾边；深色是灰岩青夜——`#3B4A54` 地面，柔玫瑰 `#C99AAF` 作强调，中性亮边分界。配色卡片并排画出浅色与深色画布、强调与功能色样，悬停即时预览整页、点击提交，也可以选择跟随宿主；亮暗跟随系统。配色只换颜色，不改标志、名称与宠物，与壁纸自由组合。外观页还有一层与配色无关的材质：4 / 6 / 8 / 12 / 14px 柔和圆角、三级纸感阴影或平铺描边、150 / 200 / 250ms 的动效节奏、玻璃侧栏与环境光，出厂即参考主题的取值，每一项都可以单独退回宿主的样子。同一页还能换上自己的标志、文字标志、强调色、宠物与壁纸——打包了一组静态与动态壁纸，也可以上传自己的图片或视频，铺在整页底层，可见度、模糊、播放方式、取色、滤镜、暗角与颗粒都可调。「表面不透明度」把整窗的画布填充按同一比例调向透明：无壁纸时透出桌面端的亚克力背景，有壁纸时薄纱与玻璃填充随之变薄。输入区另有棱镜边框与平滑光标两项。
 
-### Cindy（默认）
+### Evergarden（默认）
 
-Cindy 的暖象牙与近黑画布、墨水色阶文字、黑白反转主按钮与 #417CDD 功能蓝；圆角取 4 / 8 / 12 / 16 / 24px，侧栏亚克力底，出厂不带环境光，默认配 cindy-whisper 壁纸。配色与壁纸取自开源应用 Cindy（Apache-2.0）。
+浅色是 warm-paper 的宣纸质感：暖纸画布佩戴纸张噪点，印章青蓝按钮与墨黑色阶文字；深色是 midnight 的青夜：灰岩地面、柔玫瑰强调与低饱和纸白文字。圆角取 4 / 6 / 8 / 12 / 14px 柔和梯级，侧栏暖纸玻璃底，出厂不带环境光。配色与纸张纹理取自开源应用 HanaAgent（Apache-2.0）。
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="./docs/screenshots/cindy-home-light.png" alt="Cindy 首页 —— 亮色" /></td>
-    <td align="center" width="50%"><img src="./docs/screenshots/cindy-home-dark.png" alt="Cindy 首页 —— 暗色" /></td>
+    <td align="center" width="50%"><img src="./docs/screenshots/evergarden-home-light.png" alt="Evergarden 首页 —— 亮色" /></td>
+    <td align="center" width="50%"><img src="./docs/screenshots/evergarden-home-dark.png" alt="Evergarden 首页 —— 暗色" /></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="./docs/screenshots/cindy-conversation-light.png" alt="Cindy Markdown 对话 —— 亮色" /></td>
-    <td align="center" width="50%"><img src="./docs/screenshots/cindy-conversation-dark.png" alt="Cindy Markdown 对话 —— 暗色" /></td>
+    <td align="center" width="50%"><img src="./docs/screenshots/evergarden-conversation-light.png" alt="Evergarden Markdown 对话 —— 亮色" /></td>
+    <td align="center" width="50%"><img src="./docs/screenshots/evergarden-conversation-dark.png" alt="Evergarden Markdown 对话 —— 暗色" /></td>
   </tr>
 </table>
 
@@ -63,7 +63,7 @@ dsh plugin --profile desktop add <本地目录>                                 
 
 ## 字体
 
-外观页把界面字体、正文字体与代码字体分开选择；内置 HarmonyOS Sans SC、Inter、Geist Sans、Fixel Text、Atkinson Hyperlegible、Noto Serif、Source Serif 4、Literata、JetBrains Mono、Geist Mono、Fira Code 与 Commit Mono，每个角色也可以用本机已安装的字体名自定义。字号、字重与行高仍由宿主决定。HarmonyOS Sans SC 是默认界面字体，与 Inter 组合：西文取 Inter，中文取 HarmonyOS Sans SC。
+外观页把界面字体、正文字体与代码字体分开选择；内置 HarmonyOS Sans SC、Inter、Geist Sans、Fixel Text、Atkinson Hyperlegible、Noto Serif、Source Serif 4、Literata、EB Garamond、JetBrains Mono、Geist Mono、Fira Code 与 Commit Mono，每个角色也可以用本机已安装的字体名自定义。字号、字重与行高仍由宿主决定。HarmonyOS Sans SC 是默认界面字体，与 Inter 组合：西文取 Inter，中文取 HarmonyOS Sans SC。
 
 > Anthropic 没有公开发行这三款字体；本仓库只提供下载与研究的[副本](https://github.com/Zestful-ss/dsh-deepcraft/tree/master/packages/assets/src/fonts/anthropic)。
 

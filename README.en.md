@@ -4,7 +4,7 @@
 
 **Customizable branding, a colour palette and typefaces for the DeepSeek Harness Web GUI.**
 
-> **Fourteen palettes to switch or to fall back to the host; the mark, name, accent and pet can all be your own.**
+> **The Evergarden visual system's warm paper and slate night, or fall back to the host; the mark, name, accent and pet can all be your own.**
 
 [![English](https://img.shields.io/badge/lang-English-blue.svg)](README.en.md) [![简体中文](https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-red.svg)](README.md)
 
@@ -15,20 +15,20 @@
 
 ## Preview
 
-The Appearance tab of the settings page switches the palette: the four native palettes — Cindy, Ocean, Ember and Forest — join four optical ones — Obsidian with its Crystal light half, Warm Carbon, Nord and Rosé Pine — and six drawn from Tern's theme collection — Solarized, Gruvbox, Catppuccin, Tokyo Night, Synthwave and GitHub — all fourteen standing as cards, each painting that palette's light and dark canvases with its accent and functional colours side by side; hovering one previews the whole page, clicking commits it, and following the host stays a choice; light and dark follow the system. A palette changes colours alone, never the mark, the name or the pet, and combines freely with the wallpaper; across all fourteen, prose and the thinking rows keep neutral ink, while the palette moves the canvas, surfaces, accent, links and code colours. The Appearance tab also carries a material layer of its own, independent of the palette: 4 / 8 / 12px corners (4 / 8 / 12 / 16 / 24px with circular curvature under Cindy), reference or flat shadows, 150 / 200 / 250ms motion timing, a glass sidebar and ambient light, shipped at the reference theme's values and each one able to fall back to the host's own look. The same tab takes your own mark, wordmark, accent colour, pet and wallpaper — a bundled set of stills and videos, or an image or video of your own layered under the whole page, with visibility, blur, playback, accent sampling, filter, vignette and grain all adjustable. Surface opacity mixes every canvas fill toward transparent by one factor: the bare window opens onto the desktop's acrylic backdrop, and under a wallpaper the veil and the glass thin with it. The composer adds a prism rim and a smooth caret.
+The palette is one complete light-and-dark pair from the Evergarden visual system (HanaAgent, Apache-2.0): light is warm paper — a `#F8F4ED` canvas wearing a paper grain tile, seal blue `#537D96` as the accent and warm-ink brown edges; dark is the slate night — a `#3B4A54` ground, soft rose `#C99AAF` as the accent and neutral bright edges. The palette card paints the light and dark canvases with the accent and functional colours side by side; hovering previews the whole page, clicking commits it, and following the host stays a choice; light and dark follow the system. A palette changes colours alone, never the mark, the name or the pet, and combines freely with the wallpaper. The Appearance tab also carries a material layer of its own, independent of the palette: the soft 4 / 6 / 8 / 12 / 14px corner ladder, paper shadows or flat strokes, 150 / 200 / 250ms motion timing, a glass sidebar and ambient light, shipped at the reference theme's values and each one able to fall back to the host's own look. The same tab takes your own mark, wordmark, accent colour, pet and wallpaper — a bundled set of stills and videos, or an image or video of your own layered under the whole page, with visibility, blur, playback, accent sampling, filter, vignette and grain all adjustable. Surface opacity mixes every canvas fill toward transparent by one factor: the bare window opens onto the desktop's acrylic backdrop, and under a wallpaper the veil and the glass thin with it. The composer adds a prism rim and a smooth caret.
 
-### Cindy (default)
+### Evergarden (default)
 
-Cindy's warm ivory and near-black canvas, ink-ladder text, the inverted monochrome primary button and the #417CDD functional blue; 4 / 8 / 12 / 16 / 24px corners, an acrylic sidebar backing, no ambient light at the factory defaults, and the cindy-whisper wallpaper on. The palette and wallpapers come from the open-source app Cindy (Apache-2.0).
+Light is warm-paper: the paper ground wearing its grain, seal-blue buttons and ink-ladder text; dark is midnight: the slate ground, soft-rose accent and low-saturation paper-white text. Corners read the soft 4 / 6 / 8 / 12 / 14px ladder, the sidebar carries a warm-paper glass backing, and no ambient light ships at the factory defaults. The palette and the paper grain come from the open-source app HanaAgent (Apache-2.0).
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="./docs/screenshots/cindy-home-light.png" alt="Cindy, home — light" /></td>
-    <td align="center" width="50%"><img src="./docs/screenshots/cindy-home-dark.png" alt="Cindy, home — dark" /></td>
+    <td align="center" width="50%"><img src="./docs/screenshots/evergarden-home-light.png" alt="Evergarden, home — light" /></td>
+    <td align="center" width="50%"><img src="./docs/screenshots/evergarden-home-dark.png" alt="Evergarden, home — dark" /></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="./docs/screenshots/cindy-conversation-light.png" alt="Cindy, Markdown conversation — light" /></td>
-    <td align="center" width="50%"><img src="./docs/screenshots/cindy-conversation-dark.png" alt="Cindy, Markdown conversation — dark" /></td>
+    <td align="center" width="50%"><img src="./docs/screenshots/evergarden-conversation-light.png" alt="Evergarden, Markdown conversation — light" /></td>
+    <td align="center" width="50%"><img src="./docs/screenshots/evergarden-conversation-dark.png" alt="Evergarden, Markdown conversation — dark" /></td>
   </tr>
 </table>
 
@@ -63,7 +63,7 @@ Keep one theme enabled at a time, and restart DeepSeek Harness afterwards. When 
 
 ## Fonts
 
-Appearance offers separate interface, prose and code font choices: HarmonyOS Sans SC, Inter, Geist Sans, Fixel Text, Atkinson Hyperlegible, Noto Serif, Source Serif 4, Literata, JetBrains Mono, Geist Mono, Fira Code and Commit Mono, plus a custom list of installed family names for each role. Sizes, weights and line heights stay the host's. HarmonyOS Sans SC is the default interface font, paired with Inter: Latin reads Inter, CJK reads HarmonyOS Sans SC.
+Appearance offers separate interface, prose and code font choices: HarmonyOS Sans SC, Inter, Geist Sans, Fixel Text, Atkinson Hyperlegible, Noto Serif, Source Serif 4, Literata, EB Garamond, JetBrains Mono, Geist Mono, Fira Code and Commit Mono, plus a custom list of installed family names for each role. Sizes, weights and line heights stay the host's. HarmonyOS Sans SC is the default interface font, paired with Inter: Latin reads Inter, CJK reads HarmonyOS Sans SC.
 
 > The Anthropic fonts have no public release; this repository only offers [copies](https://github.com/Zestful-ss/dsh-deepcraft/tree/master/packages/assets/src/fonts/anthropic) for download and study.
 
