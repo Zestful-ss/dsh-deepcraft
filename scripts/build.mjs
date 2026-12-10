@@ -398,6 +398,14 @@ async function main() {
     claimed.add(`brand/${file}`)
     images[path.basename(file, '.svg')] = entry.url
   }
+  // The paper texture the evergarden palette's light canvas wears (D84): one
+  // routed tile beside the brand marks, read as the same kind of image token.
+  {
+    const entry = plan.entries.get('theme/paper-texture.png')
+    if (entry === undefined) throw new Error(`build: each asset is claimed or fails the build; theme/paper-texture.png is missing`)
+    claimed.add('theme/paper-texture.png')
+    images['paper-texture'] = entry.url
+  }
   const combines = loadCombines(plan, claimed)
 
   // The mascot characters shipped with the package: `mascot/<id>.png` is one
