@@ -4,10 +4,13 @@
  *
  * Registered in the lane's scenario table (packages/testing/scenarios.cjs).
  *
- * The skin keeps the host's own row height, spacing, icon and order; only
- * colours and families are its. The scenario reads every session and workspace
- * row with the skin's sheet on and off and compares the shape that the sheet
- * could move: display, position, spacing, border and the row's box. Text that
+ * The skin keeps the host's own row height, spacing, icon and order; colours,
+ * families and the corner rungs (D84) are its. The scenario reads every session
+ * and workspace row with the skin's sheet on and off and compares the shape
+ * that the sheet could move: display, position, spacing, border and the row's
+ * box. The corner radius is left out on purpose — the material layer's ladder
+ * re-rungs the tokens the rows read (D84), and the check earlier only passed
+ * because the old ladder's middle rung happened to match the host's. Text that
  * wraps differently because a font arrived late is not a layout difference.
  */
 'use strict'
@@ -35,7 +38,6 @@ function readRows() {
         gap: style.gap,
         borderTopWidth: style.borderTopWidth,
         borderBottomWidth: style.borderBottomWidth,
-        borderRadius: style.borderRadius,
       },
       box: { top: Math.round(box.top), left: Math.round(box.left), height: Math.round(box.height) },
     }

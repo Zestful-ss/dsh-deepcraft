@@ -185,7 +185,7 @@ function paletteScenario({ check }) {
     async assert({ session }) {
       const palettes = read.palettes
       const expected = {
-        evergarden: { accent: '#537D96', darkAccent: '#C99AAF', prose: '#537D96', darkCanvas: 'rgb(59, 74, 84)' },
+        evergarden: { accent: '#456A80', darkAccent: '#C99AAF', prose: '#456A80', darkCanvas: 'rgb(59, 74, 84)' },
       }
       const checks = []
       for (const [id, want] of Object.entries(expected)) {
@@ -222,7 +222,7 @@ function paletteScenario({ check }) {
       checks.push(check('切到跟随宿主时不覆盖宿主颜色，强调色控件禁用',
         tinted.host?.palette === 'host' && read.hostAccentDisabled === true, JSON.stringify({ host: tinted.host, disabled: read.hostAccentDisabled })))
       checks.push(check('切回内置配色后自定义强调色立即恢复，清除后回到本套配色的强调色',
-        kept(tinted.back) && read.reset?.accent === '#537D96', JSON.stringify({ back: tinted.back, reset: read.reset })))
+        kept(tinted.back) && read.reset?.accent === '#456A80', JSON.stringify({ back: tinted.back, reset: read.reset })))
       const identity = (page) => page !== undefined && /brand\/mark/.test(page.mark?.image || '') &&
         /brand\/wordmark/.test(page.word?.image || '')
       checks.push(check('名称、标志与字标画同一份读者上传的图',
@@ -231,7 +231,7 @@ function paletteScenario({ check }) {
       checks.push(check('聊天框宠物只保留 Petdex 宠物与关闭', read.mascotChoices.length === 2 &&
         read.mascotChoices.every((label) => /^(Petdex 宠物|Petdex pet|关闭|Off)$/.test(label.trim())), JSON.stringify(read.mascotChoices)))
       checks.push(check('首页与对话画的是同一套默认配色，页面不带旧品牌属性',
-        read.home?.light?.accent === '#537D96' && read.conversation?.light?.accent === '#537D96' && read.brandAttr === false,
+        read.home?.light?.accent === '#456A80' && read.conversation?.light?.accent === '#456A80' && read.brandAttr === false,
         JSON.stringify({ home: read.home?.light?.accent, conversation: read.conversation?.light?.accent, brandAttr: read.brandAttr })))
       checks.push(check('控制台没有异常', session.problems.length === 0, session.problems.slice(0, 3).join(' | ')))
       return checks

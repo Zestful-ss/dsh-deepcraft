@@ -44,7 +44,7 @@ module.exports = {
     basicChecks(r)
     const palettes = r.palettes || {}
     const EXPECTED = [
-      ['evergarden', { light: 'rgb(248, 244, 237)', dark: 'rgb(59, 74, 84)', accent: '#537D96', darkAccent: '#C99AAF', button: 'rgb(83, 125, 150)', darkButton: 'rgb(201, 154, 175)', raised: '#4B5A63' }],
+      ['evergarden', { light: 'rgb(248, 244, 237)', dark: 'rgb(59, 74, 84)', accent: '#456A80', darkAccent: '#C99AAF', button: 'rgb(69, 106, 128)', darkButton: 'rgb(201, 154, 175)', raised: '#4B5A63' }],
     ]
     for (const [id, want] of EXPECTED) {
       const palette = palettes[id] || {}
@@ -55,7 +55,7 @@ module.exports = {
         JSON.stringify({ light: { canvas: palette.canvas, accent: palette.accent, button: palette.buttonFill }, dark: { canvas: dark.canvas, accent: dark.accent, button: dark.buttonFill } }))
       check(`${id}: the dark canvas keeps the palette's own raised surface`, dark.raised === want.raised, JSON.stringify(dark))
       check(`${id}: the send button, inline code, switch, platform, menu and Shiki tokens follow Evergarden while body keeps host on-color`,
-        palette.infoFill === '#537D96' && dark.infoFill === '#C99AAF' &&
+        palette.infoFill === '#456A80' && dark.infoFill === '#C99AAF' &&
           palette.sendOnColor === '#FAF8F2' && dark.sendOnColor === '#26323A' &&
           palette.bodyOnColor === '' && dark.bodyOnColor === '' &&
           palette.shikiKeyword === '#8B3A3A' && dark.shikiKeyword === '#E6B1C4' &&
@@ -72,7 +72,7 @@ module.exports = {
       material.radius === '8px' && material.cornerShape === 'round' &&
         /^0 1px 2px rgba\(59, 61, 63, 0?\.09\)$/.test(material.shadow) &&
         material.darkGlass === 'rgba(52, 66, 75, 0.62)' &&
-        material.switchTrack === 'rgb(83, 125, 150)' &&
+        material.switchTrack === 'rgb(69, 106, 128)' &&
         /^(150ms|\.15s)$/.test(material.fast) && /blur\(42px\)/.test(material.glass || '') && /radial-gradient/.test(material.ambient || ''),
       JSON.stringify(material))
     check('flat shadows drop all elevation levels even under the skin palette',
@@ -115,7 +115,7 @@ module.exports = {
       JSON.stringify(hostTinted))
     const cleared = brand.cleared || {}
     check('clearing the accent hands the brand\'s own accent back, and the images return to their own colours',
-      cleared.accent === '#537D96' && cleared.tintAttr === null && cleared.mark.image.includes(markUrl),
+      cleared.accent === '#456A80' && cleared.tintAttr === null && cleared.mark.image.includes(markUrl),
       JSON.stringify(cleared))
     check('teardown takes the custom brand\'s values off <body>',
       Array.isArray(r.leftBrandProperties) && r.leftBrandProperties.length === 0, JSON.stringify(r.leftBrandProperties))

@@ -12,7 +12,7 @@ One palette of the skin's own, plus the host's colours left in place:
 
 **Evergarden (the default).** The visual system of HanaAgent, Apache-2.0
 (D87). The light theme is warm paper: a `#F8F4ED` ground wearing a paper
-grain tile, seal blue `#537D96` as the accent, warm-ink borders at
+grain tile, seal blue `#456A80` as the accent, warm-ink borders at
 `rgba(122, 96, 88, 0.18)`. The dark theme is the slate night: a `#3B4A54`
 ground, soft rose `#C99AAF` as the accent, neutral edges at 18% and 26%
 white. Prose links read the accent in light and a mist blue `#B9E2FF` in
@@ -39,18 +39,18 @@ back to another palette's; `—` is a token that palette leaves unset.
 | `--dsw-alias-border-l1` | `rgba(122, 96, 88, 0.18)` | `rgba(255, 255, 255, 0.18)` | host's own | the standard edge: card and panel outlines, dividers, field outlines |
 | `--dsw-alias-border-l2` | `rgba(122, 96, 88, 0.24)` | `rgba(255, 255, 255, 0.26)` | host's own |  |
 | `--dsw-alias-border-l3` | `rgba(122, 96, 88, 0.32)` | `rgba(255, 255, 255, 0.34)` | host's own |  |
-| `--dsw-alias-brand-primary` | `#537D96` | `#C99AAF` | host's own | the single accent: checks, focus rings, selected marks |
+| `--dsw-alias-brand-primary` | `#456A80` | `#C99AAF` | host's own | the single accent: checks, focus rings, selected marks |
 | `--dsw-alias-brand-text` | `#FAF8F2` | `#26323A` | host's own |  |
-| `--dsw-alias-button-primary-fill` | `#537D96` | `#C99AAF` | host's own |  |
-| `--dsw-alias-button-primary-hover` | `#456A80` | `#D8AFC0` | host's own |  |
+| `--dsw-alias-button-primary-fill` | `#456A80` | `#C99AAF` | host's own |  |
+| `--dsw-alias-button-primary-hover` | `#3F6179` | `#D8AFC0` | host's own |  |
 | `--dsw-alias-button-elevated-fill` | `#FCFAF5` | `#445560` | host's own |  |
 | `--dsw-alias-button-floating-fill` | `#FCFAF5` | `#445560` | host's own |  |
 | `--dsw-alias-button-floating-hover` | `#F4F0EA` | `#4B5A63` | host's own |  |
-| `--dsw-alias-button-info-fill` | `#537D96` | `#C99AAF` | host's own |  |
-| `--dsw-alias-button-info-hover` | `#456A80` | `#D8AFC0` | host's own |  |
-| `--dsw-alias-interactive-bg-active` | `rgba(83, 125, 150, 0.14)` | `rgba(201, 154, 175, 0.14)` | host's own |  |
+| `--dsw-alias-button-info-fill` | `#456A80` | `#C99AAF` | host's own |  |
+| `--dsw-alias-button-info-hover` | `#3F6179` | `#D8AFC0` | host's own |  |
+| `--dsw-alias-interactive-bg-active` | `rgba(69, 106, 128, 0.14)` | `rgba(201, 154, 175, 0.14)` | host's own |  |
 | `--dsh-deepcraft-hover-bg` | `rgba(59, 61, 63, 0.05)` | `rgba(255, 255, 255, 0.06)` | `var(--dsw-alias-interactive-bg-hover)` | hover wash |
-| `--dsh-deepcraft-link` | `#537D96` | `#B9E2FF` | `var(--dsw-alias-link)` | markdown links |
+| `--dsh-deepcraft-link` | `#456A80` | `#B9E2FF` | `var(--dsw-alias-link)` | markdown links |
 | `--dsw-alias-markdown-code-block` | `#F1ECE3` | `#37454F` | host's own |  |
 | `--dsw-alias-markdown-code-block-banner` | `#EDE7DC` | `#313E47` | host's own |  |
 | `--dsw-alias-interactive-bg-hover` | `var(--dsh-deepcraft-hover-bg)` | `var(--dsh-deepcraft-hover-bg)` | host's own |  |
@@ -61,15 +61,15 @@ back to another palette's; `—` is a token that palette leaves unset.
 | `--dsw-alias-label-tertiary` | `rgba(142, 145, 150, 0.72)` | `rgba(163, 181, 192, 0.72)` | host's own |  |
 | `--dsw-alias-label-caption` | `rgba(142, 145, 150, 0.52)` | `rgba(163, 181, 192, 0.52)` | host's own |  |
 | `--dsw-alias-label-shimmer` | `color-mix(in srgb, rgba(59, 61, 63, 0.92) 30%, transparent)` | `color-mix(in srgb, rgba(225, 234, 240, 0.92) 45%, transparent)` | host's own | the highlight band's tint over running words: the host's own rows and the skin's band (shared/sweep-band.ts) alike |
-| `--dsw-alias-label-deep-diving` | `#537D96` | `#B9E2FF` | host's own | the running row's label, which the host otherwise paints in its own blue (the band shimmer below is its companion) |
+| `--dsw-alias-label-deep-diving` | `#456A80` | `#B9E2FF` | host's own | the running row's label, which the host otherwise paints in its own blue (the band shimmer below is its companion) |
 | `--dsw-alias-label-deep-diving-shimmer` | `color-mix(in srgb, rgba(59, 61, 63, 0.92) 30%, transparent)` | `color-mix(in srgb, rgba(225, 234, 240, 0.92) 45%, transparent)` | host's own | the band's tint inside the running row, which the host points --dsw-alias-label-shimmer at; the warm palettes wear the same band as everywhere else |
-| `--dsw-alias-state-business-primary` | `#537D96` | `#9CC8E8` | host's own |  |
+| `--dsw-alias-state-business-primary` | `#456A80` | `#9CC8E8` | host's own |  |
 | `--dsw-alias-state-business-tertiary` | `#F1ECE3` | `#4B5A63` | host's own |  |
-| `--dsw-alias-link` | `#537D96` | `#B9E2FF` | host's own | text link at rest |
+| `--dsw-alias-link` | `#456A80` | `#B9E2FF` | host's own | text link at rest |
 | `--dsw-specific-input-major` | `#FCFAF5` | `#37454F` | host's own |  |
 | `--dsw-specific-selector` | `#FCFAF5` | `#445560` | host's own |  |
 | `--dsw-specific-sidebar-fill` | `#F4F0EA` | `#34424B` | host's own |  |
-| `--dsw-alias-brand-primary-new-colorprimary-new-color` | `#537D96` | `#C99AAF` | host's own |  |
+| `--dsw-alias-brand-primary-new-colorprimary-new-color` | `#456A80` | `#C99AAF` | host's own |  |
 | `--dsh-deepcraft-canvas` | `#F8F4ED` | `#3B4A54` | `var(--dsw-alias-bg-base)` | the page canvas |
 | `--dsh-deepcraft-raised` | `#FCFAF5` | `#4B5A63` | `var(--dsw-alias-bg-overlay)` | popovers and menus raised above the dark canvas |
 | `--dsh-deepcraft-card` | `#FCFAF5` | `#445560` | `var(--dsw-alias-bg-overlay)` | cards on the canvas: the subagent model card |
@@ -87,7 +87,7 @@ back to another palette's; `—` is a token that palette leaves unset.
 | `--dsw-alias-settings-card-fill` | `#FCFAF5` | `#445560` | host's own |  |
 | `--dsw-alias-settings-card-stroke` | `rgba(122, 96, 88, 0.18)` | `rgba(255, 255, 255, 0.18)` | host's own |  |
 | `--dsw-specific-sidebar-nav-item-active` | `#FCFAF5` | `#4B5A63` | host's own |  |
-| `--dsw-specific-sidebar-nav-item-active-accent` | `rgba(83, 125, 150, 0.14)` | `rgba(201, 154, 175, 0.14)` | host's own |  |
+| `--dsw-specific-sidebar-nav-item-active-accent` | `rgba(69, 106, 128, 0.14)` | `rgba(201, 154, 175, 0.14)` | host's own |  |
 | `--dsw-specific-sidebar-glass-fill` | `rgba(252, 250, 245, 0.55)` | `rgba(68, 85, 96, 0.55)` | host's own |  |
 | `--dsw-specific-sidebar-glass-hover` | `rgba(252, 250, 245, 0.32)` | `rgba(68, 85, 96, 0.32)` | host's own |  |
 | `--dsw-specific-sidebar-glass-collapsed-fill` | `transparent` | `rgba(68, 85, 96, 0.55)` | host's own |  |
@@ -104,7 +104,7 @@ back to another palette's; `—` is a token that palette leaves unset.
 | `--dsw-alias-scrollbar-hover-l2` | `rgba(59, 61, 63, 0.24)` | `rgba(255, 255, 255, 0.20)` | host's own |  |
 | `--dsw-menu-surface-fill` | `rgba(252, 250, 245, 0.92)` | `rgba(68, 85, 96, 0.88)` | host's own |  |
 | `--dsw-alias-menu-group-header-fill` | `rgba(252, 250, 245, 0.96)` | `rgba(68, 85, 96, 0.94)` | host's own |  |
-| `--shiki-token-constant` | `#537D96` | `#B9E2FF` | host's own |  |
+| `--shiki-token-constant` | `#456A80` | `#B9E2FF` | host's own |  |
 | `--shiki-token-string` | `#4A6B4A` | `#A8DDAA` | host's own |  |
 | `--shiki-token-comment` | `#8E9196` | `#A3B5C0` | host's own |  |
 | `--shiki-token-keyword` | `#8B3A3A` | `#E6B1C4` | host's own |  |
@@ -112,7 +112,7 @@ back to another palette's; `—` is a token that palette leaves unset.
 | `--shiki-token-function` | `#6B4E8B` | `#D2A8FF` | host's own |  |
 | `--shiki-token-string-expression` | `#4A6B4A` | `#A8DDAA` | host's own |  |
 | `--shiki-token-punctuation` | `#6B6F73` | `#B7C5CE` | host's own |  |
-| `--shiki-token-link` | `#537D96` | `#B9E2FF` | host's own |  |
+| `--shiki-token-link` | `#456A80` | `#B9E2FF` | host's own |  |
 <!-- /generated:tokens -->
 
 ## Palettes, material and font roles · 配色、材质与字体归属
