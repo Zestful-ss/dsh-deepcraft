@@ -14,9 +14,7 @@
    host would let the shell stand aside by layer. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper-shown], [data-dsh-deepcraft-dynamic-wallpaper]) {
   background-color: transparent;
-  /* The canvas texture steps aside with the canvas colour: a paper grain
-     tiled over a photograph reads as dirt on the glass, and the ambient
-     light's washes compose the token, so clearing it here reaches both. */
+  /* The paper grain belongs to the bare canvas. */
   --dsh-deepcraft-canvas-texture: none;
 }
 

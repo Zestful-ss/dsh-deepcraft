@@ -30,7 +30,7 @@ back to another palette's; `—` is a token that palette leaves unset.
 <!-- generated:tokens (packages/client/src/theme/tokens.json) -->
 | Token | Evergarden light | Evergarden dark | Host alias | Use |
 |---|---|---|---|---|
-| `--dsh-deepcraft-canvas-texture` | `var(--dsh-deepcraft-image-paper-texture)` | `none` | `none` | the paper grain the light canvas wears: worn directly at full surface opacity, moved to one fixed root layer scaled with the surface share below it (chrome.css); dark ground and the host carry none |
+| `--dsh-deepcraft-canvas-texture` | `var(--dsh-deepcraft-image-paper-texture)` | `none` | `none` | the light canvas's paper grain, grouped with the canvas fill and ambient light below full surface opacity (chrome.css) |
 | `--dsw-alias-bg-base` | `#F8F4ED` | `#3B4A54` | host's own |  |
 | `--dsw-alias-bg-layer-1` | `#FCFAF5` | `#445560` | host's own |  |
 | `--dsw-alias-bg-layer-2` | `#F4F0EA` | `#37454F` | host's own |  |
@@ -150,14 +150,12 @@ A custom accent colour sits over the skin's palettes and rebuilds the accent,
 the low-alpha beds and the prose link from the one colour; under the host's
 palette the row is disabled and the stored colour kept.
 
-**Surface opacity** (Appearance) scales the window's one ground: the body's
-canvas fill mixes toward transparent by the share, the paper grain rides one
-fixed layer over that fill at the same share, and the shell's root, the frame,
-the conversation column and the sidebar's own root stand clear, because a
-second scaled fill stacks its coverage over the grain and closes the share
-again (`theme/chrome.css`). The sidebar's glass tint scales by the same factor
-(`theme/material.css`), and under a wallpaper the dial scales the veil and the
-glass instead.
+**Surface opacity** (Appearance) applies one factor to the fixed background
+that combines the canvas fill, paper grain and ambient light. The shell's root,
+frame and conversation column yield their backgrounds to that assembly, so the
+remaining share shows the desktop's acrylic backdrop (`theme/chrome.css`). The
+sidebar tint scales by the same factor (`theme/material.css`). Under a wallpaper,
+the dial scales the veil and glass surfaces.
 
 ## Typography
 

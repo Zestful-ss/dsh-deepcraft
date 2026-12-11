@@ -5,13 +5,10 @@
  *
  * Registered in the lane's scenario table (packages/testing/scenarios.cjs).
  *
- * Below 100 the ground is one surface: the body's canvas fill scaled by the
- * dial, the paper grain on one fixed layer above it at the same share, and
- * nothing between that layer and the eye. The walk reads the stack off the live
- * page — the grain layer's own opacity, the fills every ancestor on the
- * conversation column paints, and the share the body yields — for the four
- * combinations of the glass material and the ambient light, each driven by the
- * control the reader presses.
+ * Below 100 the dial fades one fixed background containing the fill, paper
+ * grain and ambient light. The walk reads the background and every covering
+ * surface in the four light combinations of glass and ambient light, and in
+ * the dark theme with both controls enabled.
  *
  * The factory state is read first, with no dial set: the light conversation
  * column wears the paper tile, the host's conversation panel gives its own base
@@ -60,24 +57,35 @@ function readStackInPage(texture) {
   const column = document.querySelector('[data-dsh-deepcraft-part~="center-column"]')
   const sidebar = document.querySelector('[data-dsh-deepcraft-part~="sidebar-column"]')
   const sidebarRoot = document.querySelector('[data-dsh-deepcraft-part~="sidebar-root"]')
-  const grain = getComputedStyle(document.body, '::before')
-  const factor = Number.parseFloat(getComputedStyle(document.body).getPropertyValue('--dsh-deepcraft-background-opacity').trim())
+  const body = getComputedStyle(document.body)
+  const canvas = getComputedStyle(document.body, '::before')
+  const factor = Number.parseFloat(body.getPropertyValue('--dsh-deepcraft-background-opacity'))
+  const background = (style) => ({ fill: share(style.backgroundColor), image: style.backgroundImage })
   const fills = []
   for (let node = panel; node !== null && node !== document.body; node = node.parentElement) {
-    fills.push({ name: node.getAttribute('data-dsh-deepcraft-part') ?? node.tagName.toLowerCase(), share: share(getComputedStyle(node).backgroundColor) })
+    fills.push({ name: node.getAttribute('data-dsh-deepcraft-part') ?? node.tagName.toLowerCase(), ...background(getComputedStyle(node)) })
   }
   return {
-    // The dial stands only below 100; at the factory answer there is no factor to read.
+    // The dial sets its factor only below full opacity.
     factor: Number.isFinite(factor) ? factor : null,
-    grain: { opacity: Number(grain.opacity), carries: grain.backgroundImage.includes(texture), content: grain.content },
-    body: share(getComputedStyle(document.body).backgroundColor),
-    html: getComputedStyle(document.documentElement).backgroundColor,
+    canvas: {
+      ...background(canvas),
+      colour: canvas.backgroundColor,
+      opacity: Number(canvas.opacity),
+      tile: texture !== '' && canvas.backgroundImage.includes(texture),
+      washes: (canvas.backgroundImage.match(/radial-gradient\(/g) ?? []).length,
+      fixed: canvas.position === 'fixed' && canvas.zIndex === '-1' && body.isolation === 'isolate',
+      content: canvas.content,
+    },
+    body: background(body),
+    html: background(getComputedStyle(document.documentElement)),
     fills,
     columnTile: column === null ? null : getComputedStyle(column).backgroundImage.includes(texture),
     sidebar: sidebar === null ? null : share(getComputedStyle(sidebar).backgroundColor),
     sidebarRoot: sidebarRoot === null ? null : share(getComputedStyle(sidebarRoot).backgroundColor),
-    glass: document.body.getAttribute('data-dsh-deepcraft-material-glass'),
-    ambient: document.body.getAttribute('data-dsh-deepcraft-material-ambient'),
+    glass: document.body.getAttribute('data-dsh-deepcraft-material-glass') === '1',
+    ambient: document.body.getAttribute('data-dsh-deepcraft-material-ambient') === '1',
+    dark: document.body.hasAttribute('data-ds-dark-theme'),
   }
 }
 
@@ -133,19 +141,36 @@ function readFactoryInPage(texture) {
 async function setSwitch(page, title, on) {
   const control = rowTitled(page, title).locator('[role="switch"]')
   if (((await control.getAttribute('aria-checked')) === 'true') !== on) await control.click()
-  await page.waitForTimeout(150)
+}
+
+/** Wait for the Host's answers before reading the selected material combination. */
+function waitMaterial(page, glass, ambient) {
+  return page.waitForFunction((wanted) => {
+    const body = document.body
+    return !body.hasAttribute('data-dsh-deepcraft-saving') &&
+      (body.getAttribute('data-dsh-deepcraft-material-glass') === '1') === wanted.glass &&
+      (body.getAttribute('data-dsh-deepcraft-material-ambient') === '1') === wanted.ambient
+  }, { glass, ambient }, { timeout: 15000 })
 }
 
 /** Turn the surface opacity dial to one percentage with the slider's own keys. */
 async function setOpacity(page, wanted) {
   const slider = rowTitled(page, SKIN.opacity).locator('input[type="range"]')
-  await slider.focus()
-  await page.keyboard.press('Home')
-  for (let step = 0; step < 120; step++) {
-    if (await page.evaluate(() => document.body.getAttribute('data-dsh-deepcraft-background-opacity')) === String(wanted)) return
-    await page.keyboard.press('ArrowRight')
-    await page.waitForTimeout(40)
+  const maximum = Number(await slider.getAttribute('max'))
+  if (wanted === maximum) {
+    await slider.press('End')
+  } else {
+    const minimum = Number(await slider.getAttribute('min'))
+    const step = Number(await slider.getAttribute('step'))
+    const moves = (wanted - minimum) / step
+    if (!Number.isInteger(moves) || moves < 0 || wanted > maximum) throw new Error(`the opacity slider cannot reach ${wanted}`)
+    await slider.press('Home')
+    for (let move = 0; move < moves; move++) await slider.press('ArrowRight')
   }
+  await page.waitForFunction((opacity) => {
+    const body = document.body
+    return !body.hasAttribute('data-dsh-deepcraft-saving') && body.getAttribute('data-dsh-deepcraft-background-opacity') === opacity
+  }, wanted === maximum ? null : String(wanted), { timeout: 15000 })
 }
 
 function surfaceOpacityScenario({ check }) {
@@ -158,27 +183,30 @@ function surfaceOpacityScenario({ check }) {
     async beforeSend({ page }) {
       await openSkinSettings(page)
       const texture = await paperTexture(page)
+      if (texture === '') throw new Error('the light palette has no paper texture address')
       read.factory = await page.evaluate(readFactoryInPage, texture)
+      const original = await page.evaluate(readStackInPage, texture)
       await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearance }).first().click()
-      await page.waitForTimeout(400)
       await setOpacity(page, 55)
-      await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-background-opacity') === '55', undefined, { timeout: 15000 })
-      await page.waitForTimeout(300)
-      read.stacks = {}
+      read.stacks = []
       for (const glass of [false, true]) {
         for (const ambient of [false, true]) {
           await setSwitch(page, SKIN.glass, glass)
           await setSwitch(page, SKIN.ambient, ambient)
-          await page.waitForTimeout(250)
-          read.stacks[`glass:${glass} ambient:${ambient}`] = await page.evaluate(readStackInPage, texture)
+          await waitMaterial(page, glass, ambient)
+          read.stacks.push({ glass, ambient, dark: false, stack: await page.evaluate(readStackInPage, texture) })
         }
       }
-      // Back to the factory ground: the dial at 100, glass and ambient as the walk found them.
+      await page.emulateMedia({ colorScheme: 'dark' })
+      await page.waitForFunction(() => document.body.hasAttribute('data-ds-dark-theme'))
+      read.stacks.push({ glass: true, ambient: true, dark: true, stack: await page.evaluate(readStackInPage, texture) })
+      await page.emulateMedia({ colorScheme: 'light' })
+      await page.waitForFunction(() => !document.body.hasAttribute('data-ds-dark-theme'))
+      // Restore the opacity and the two material settings for the next walk.
       await setOpacity(page, 100)
-      await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-background-opacity') === null, undefined, { timeout: 15000 })
-      await setSwitch(page, SKIN.glass, true)
-      await setSwitch(page, SKIN.ambient, true)
-      await page.waitForTimeout(300)
+      await setSwitch(page, SKIN.glass, original.glass)
+      await setSwitch(page, SKIN.ambient, original.ambient)
+      await waitMaterial(page, original.glass, original.ambient)
       read.restored = await page.evaluate(readStackInPage, texture)
       await page.keyboard.press('Escape')
       await page.waitForTimeout(300)
@@ -197,27 +225,28 @@ function surfaceOpacityScenario({ check }) {
         JSON.stringify(read.factory?.phased)))
       checks.push(check('皮肤样式表里没有把页面相位属性与中栏收进同一条清底色规则的选择器',
         (read.factory?.offenders ?? []).length === 0, JSON.stringify(read.factory?.offenders)))
-      for (const [label, stack] of Object.entries(read.stacks ?? {})) {
-        const above = (stack.fills ?? []).reduce((kept, fill) => kept * (1 - fill.share), 1)
-        const grainStrength = stack.grain.opacity * above
-        const backdrop = (1 - stack.body) * above
-        checks.push(check(`${label}：55% 时颗粒以约 55% 的原始强度呈现，桌面背景按 45% 透出`,
-          stack.factor === 0.55 && Math.abs(stack.grain.opacity - 0.55) < 1e-6 &&
-            Math.abs(grainStrength - 0.55) < 0.01 && Math.abs(backdrop - 0.45) < 0.01 &&
-            stack.grain.carries === true && stack.html === 'rgba(0, 0, 0, 0)',
-          JSON.stringify({ factor: stack.factor, grain: stack.grain, body: stack.body, above, fills: stack.fills, html: stack.html, grainStrength: Number(grainStrength.toFixed(3)), backdrop: Number(backdrop.toFixed(3)) })))
-        checks.push(check(`${label}：颗粒层之上没有第二层按份额缩放的底色`,
-          (stack.fills ?? []).length > 0 && (stack.fills ?? []).every((fill) => fill.share === 0),
-          JSON.stringify(stack.fills)))
-        checks.push(check(`${label}：侧栏的色相只由一列一层按同一份额缩放`,
-          stack.sidebarRoot === 0 && (stack.glass === '1'
-            ? Math.abs((stack.sidebar ?? 0) - 0.341) < 0.002
-            : stack.sidebar === 0.55),
-          JSON.stringify({ sidebar: stack.sidebar, sidebarRoot: stack.sidebarRoot, glass: stack.glass })))
+      const clear = ({ fill, image }) => fill === 0 && image === 'none'
+      for (const { glass, ambient, dark, stack } of read.stacks) {
+        const label = `${dark ? '深色' : '浅色'} 玻璃${glass ? '开' : '关'} 环境光${ambient ? '开' : '关'}`
+        const { canvas } = stack
+        const above = stack.fills.reduce((kept, fill) => kept * (1 - fill.fill), 1)
+        const backdrop = (1 - stack.html.fill) * (1 - stack.body.fill) * (1 - canvas.fill * canvas.opacity) * above
+        checks.push(check(`${label}的画布、纸纹和环境光同组缩放，桌面透出 45%`,
+          stack.glass === glass && stack.ambient === ambient && stack.dark === dark &&
+            stack.factor === 0.55 && canvas.opacity === stack.factor && canvas.fixed && canvas.content !== 'none' &&
+            canvas.fill === 1 && canvas.colour === (dark ? 'rgb(59, 74, 84)' : 'rgb(248, 244, 237)') &&
+            canvas.tile === !dark && canvas.washes === (ambient ? 3 : 0) && Math.abs(backdrop - 0.45) < 0.01,
+          JSON.stringify({ factor: stack.factor, canvas, backdrop: Number(backdrop.toFixed(3)) })))
+        checks.push(check(`${label}的画布上下各层让出填充与图像`,
+          clear(stack.html) && clear(stack.body) && stack.fills.length > 0 && stack.fills.every(clear),
+          JSON.stringify({ html: stack.html, body: stack.body, fills: stack.fills })))
+        checks.push(check(`${label}的侧栏只用一层缩放后的填充`,
+          stack.sidebarRoot === 0 && (glass ? Math.abs((stack.sidebar ?? 0) - 0.341) < 0.002 : stack.sidebar === 0.55),
+          JSON.stringify({ sidebar: stack.sidebar, sidebarRoot: stack.sidebarRoot })))
       }
-      checks.push(check('表面不透明度回到 100% 后颗粒层收起，画布整片不透明',
-        read.restored?.factor === null && read.restored?.grain.content === 'none' && read.restored.body === 1,
-        JSON.stringify({ factor: read.restored?.factor, grain: read.restored?.grain, body: read.restored?.body })))
+      checks.push(check('表面不透明度恢复 100% 后，背景恢复全不透明并在中栏显示纸纹',
+        read.restored.factor === null && read.restored.canvas.content === 'none' && read.restored.body.fill === 1 && read.restored.columnTile === true,
+        JSON.stringify(read.restored)))
       checks.push(check('控制台没有异常', problems.length === 0, problems.slice(0, 3).join(' | ')))
       return checks
     },

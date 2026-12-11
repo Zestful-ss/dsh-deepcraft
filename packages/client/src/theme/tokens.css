@@ -15,9 +15,9 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    grain is one private canvas-texture token (tokens.json); the wallpaper sheet
    clears the token so the whole ground yields to the picture. The body
    itself wears none: the shell's root covers it edge to edge. At full
-   opacity the root and the conversation column wear the tile directly;
-   below it the tile leaves the ground elements for one fixed layer of its
-   own, scaled with the surface share (chrome.css). */
+   opacity the root and the conversation column wear the tile directly.
+   Below it the tile joins the fill and ambient washes on the fixed ground
+   in chrome.css. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) #root {
   background-image: var(--dsh-deepcraft-canvas-texture);
 }

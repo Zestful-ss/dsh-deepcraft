@@ -20625,7 +20625,7 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "canvas-image": "none",
+        "canvas-image": "none, none",
         "canvas-opacity": "0.55"
       }
     },
@@ -63387,7 +63387,7 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "canvas-image": "url(\"/dsh-deepcraft/assets/3aa411635243.png\")",
+        "canvas-image": "url(\"/dsh-deepcraft/assets/3aa411635243.png\"), none",
         "canvas-opacity": "0.55"
       }
     },

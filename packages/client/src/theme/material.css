@@ -65,24 +65,19 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcra
   background-color: color-mix(in srgb, var(--dsw-specific-sidebar-fill) calc(62% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
 }
 
-/* The ambient light: three low-saturation washes behind the whole shell —
-   the paper lamp's warm white over warm paper in light, the slate sky's own
-   glints in dark — each answer desaturated into its theme's family, which is
-   what keeps the ground reading as lit paper and stone. Light and dark carry
-   their own strengths, and a wallpaper of the reader's own stands in front of
-   them as it does in front of the canvas colour. The paper grain is no layer
-   of this list: a background image cannot scale with the surface opacity, so
-   below 100 the tile rides the body's own fixed pseudo-element (chrome.css). */
+/* The body wears the ambient light directly. The opacity rule moves these
+   washes into the same fixed background as the canvas fill and paper grain. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-material-ambient="1"] {
-  background-image:
+  --dsh-deepcraft-ambient-washes:
     radial-gradient(38% 40% at 0% 0%, rgba(224, 204, 176, 0.85), transparent 72%),
     radial-gradient(34% 36% at -2% 50%, rgba(168, 186, 200, 0.75), transparent 74%),
     radial-gradient(32% 32% at 2% 100%, rgba(212, 178, 182, 0.70), transparent 72%);
+  background-image: var(--dsh-deepcraft-ambient-washes);
   background-attachment: fixed;
 }
 
 body[data-dsh-deepcraft][data-dsh-deepcraft-material-ambient="1"][data-ds-dark-theme] {
-  background-image:
+  --dsh-deepcraft-ambient-washes:
     radial-gradient(38% 40% at 0% 0%, rgba(148, 172, 192, 0.30), transparent 72%),
     radial-gradient(34% 36% at -2% 50%, rgba(120, 148, 172, 0.28), transparent 74%),
     radial-gradient(32% 32% at 2% 100%, rgba(201, 154, 175, 0.24), transparent 72%);

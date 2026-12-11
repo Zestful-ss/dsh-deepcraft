@@ -69,37 +69,29 @@ const readPage = (page) => page.evaluate(() => {
   }
   const painted = (colour) => `rgb(${colour.slice(0, 3).map((value) => Math.round(value)).join(', ')})`
   const windowCanvas = colourOf(canvas)
-  /**
-   * The ground under one node as the eye reaches it: the window's canvas first,
-   * then every ancestor's fill from the outermost inward. Walking the other way
-   * puts the nearest ancestor at the bottom of the stack, which is where a
-   * translucent card leaves the wrong colour under the words it carries.
-   */
-  const groundUnder = (node) => {
-    const fills = []
-    for (let ancestor = node; ancestor !== null && ancestor !== document.documentElement; ancestor = ancestor.parentElement) {
-      fills.push(getComputedStyle(ancestor).backgroundColor)
-    }
-    let ground = windowCanvas
-    for (const fill of fills.reverse()) ground = over(colourOf(fill), ground)
-    return ground
-  }
-  /**
-   * What the reader receives of one line: the text's own alpha composited onto
-   * its real ground, dimmed by the opacity of every control it stands in. A
-   * disabled control that dims as a whole takes its own words with it, and a
-   * readout that sits beside the control answers at its own strength.
-   */
+  /** Composite both readings from the text outward. Each ancestor's opacity
+   * applies to its own fill and everything rendered inside it as one group. */
   const reading = (node) => {
     if (node === null) return null
+    const colour = getComputedStyle(node).color
+    const ink = colourOf(colour)
+    let withInk = ink
+    let withoutInk = [0, 0, 0, 0]
     let opacity = 1
-    for (let ancestor = node; ancestor !== null; ancestor = ancestor.parentElement) opacity *= Number(getComputedStyle(ancestor).opacity)
-    const ground = groundUnder(node)
-    const ink = colourOf(getComputedStyle(node).color)
+    for (let ancestor = node; ancestor !== null && ancestor !== document.documentElement; ancestor = ancestor.parentElement) {
+      const surface = getComputedStyle(ancestor)
+      const fill = colourOf(surface.backgroundColor)
+      const share = Number(surface.opacity)
+      withInk = over(withInk, fill)
+      withoutInk = over(withoutInk, fill)
+      withInk[3] *= share
+      withoutInk[3] *= share
+      opacity *= share
+    }
     return {
-      text: painted(over([ink[0], ink[1], ink[2], ink[3] * opacity], ground)),
-      ground: painted(ground),
-      colour: getComputedStyle(node).color,
+      text: painted(over(withInk, windowCanvas)),
+      ground: painted(over(withoutInk, windowCanvas)),
+      colour,
       alpha: ink[3],
       opacity,
     }

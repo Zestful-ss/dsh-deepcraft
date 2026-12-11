@@ -17,50 +17,29 @@ body[data-dsh-deepcraft] [data-dsh-deepcraft-part~="rightbar-column"] [data-dsh-
 }
 
 /* ---------- the shell's surface opacity ---------- */
-/* Below 100 (settings › Appearance) the window's ground is one surface: the
-   body's own canvas fill mixes toward transparent, the paper grain rides one
-   fixed layer scaled by the same share over that fill, and the window's own
-   acrylic backdrop shows through the share that is left. The ground elements
-   above them — the shell's root, the frame and the conversation column —
-   stand clear, and they have to: a second scaled fill stacks its coverage
-   over the grain and closes the share again, which is how three of them left
-   the grain at a twentieth of its strength. Cards, menus and the composer's
-   tray keep their paint: an opacity is a property of the ground, not of what
-   stands on it. The document element's canvas steps aside in tokens.css, at
-   100 the attribute does not stand so nothing on this page applies, and under
-   a wallpaper the columns already stand down (theme/wallpaper.css) and the
-   dial scales the veil and the glass there instead. */
+/* The body isolates its fixed ground so a negative z-index stays above the
+   desktop backdrop. All the canvas paint moves into that one ground (D87). */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] {
-  background-color: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent);
-  /* The grain layer is the body's own pseudo-element at a negative z-index,
-     which needs a stacking context for the reason the video layer did
-     (theme/wallpaper.css): without one a negative z-index drops below the
-     document canvas on the desktop compositor. */
+  background-color: transparent;
+  background-image: none;
   isolation: isolate;
 }
 
-/* Below full surface opacity the paper grain leaves the ground elements —
-   where a background layer cannot scale with the fill — and becomes one fixed
-   layer of its own: above the body's fill, colour and ambient washes alike,
-   and behind every child of it. The token is `none` in dark and under every
-   wallpaper state, so the layer is empty exactly where the ground carries no
-   grain, and the states themselves are gated out so an edge case in the token
-   never prints grain over a picture. */
+/* Fade the assembled background once so the dial exposes its complement of
+   the desktop acrylic at every point, including under the ambient washes. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity]::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: var(--dsh-deepcraft-canvas-texture, none);
+  background-color: var(--dsh-deepcraft-canvas);
+  background-image: var(--dsh-deepcraft-canvas-texture, none), var(--dsh-deepcraft-ambient-washes, none);
   opacity: var(--dsh-deepcraft-background-opacity, 1);
 }
 
-/* The ground elements above the body answer with none of their own: the one
-   fill below carries the share, so a second one would paint its coverage over
-   the grain and close the window again. The grain tiles leave with the fills;
-   the scroll holder inside the column stays clear for the reason it always
-   was — it would lay a second fill over the column's own. */
+/* The shell's ground surfaces yield their fill and texture to the assembled
+   background. Cards, menus and the composer retain their own surfaces. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] :is(#root, [data-dsh-deepcraft-part~="layout-frame"], [data-dsh-deepcraft-part~="center-column"], [data-dsh-deepcraft-holds~="conversation-scroll"]) {
   background-color: transparent;
   background-image: none;

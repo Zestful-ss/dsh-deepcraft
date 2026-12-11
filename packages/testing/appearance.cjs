@@ -73,10 +73,8 @@ function readInPage({ parts, props }) {
     }
     reading[name] = values
   }
-  // The paper grain may ride a pseudo element rather than the ground itself:
-  // below full surface opacity it becomes one fixed layer of its own on the
-  // body (chrome.css), so the ledger reads that layer as its own part — the
-  // image and the opacity number together are the grain's actual strength.
+  // Below full surface opacity the fixed ground carries the paper grain and
+  // ambient light. Record its image layers and shared opacity from the pseudo.
   const grain = {}
   for (const [label, node] of [['canvas', document.body]]) {
     if (node === null) continue
