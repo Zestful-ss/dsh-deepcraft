@@ -81,14 +81,14 @@
 
   var palette = document.getElementById('preview-palette')
   var themeButton = document.getElementById('preview-theme')
-  var paletteNames = ['cindy', 'ocean', 'ember', 'forest', 'solarized', 'gruvbox', 'catppuccin', 'tokyo-night', 'synthwave', 'github', 'host']
+  var paletteNames = ['evergarden', 'host']
 
   /** The palette the document carries, once the skin has mirrored the prefs. */
   function currentPalette() {
     var mirrored = body.getAttribute('data-dsh-deepcraft-palette')
     if (mirrored !== null) return mirrored
     var stored = window.__previewPrefs().palette
-    return typeof stored === 'string' ? stored : 'cindy'
+    return typeof stored === 'string' ? stored : 'evergarden'
   }
 
   function syncPalette() {
