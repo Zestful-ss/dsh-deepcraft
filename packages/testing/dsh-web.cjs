@@ -44,6 +44,7 @@ const DRIVER_MESSAGE = /^\[\.WebGL-[^\]]*\]GL Driver Message/
  * drawer reads as an overlay that never goes away.
  */
 const NOT_FIRST_RUN = ':not([data-shortcut-modal])'
+const FIRST_RUN_OVERLAYS = `[role="dialog"]${NOT_FIRST_RUN}, [role="presentation"]${NOT_FIRST_RUN}`
 
 /**
  * Give the home a workspace of the lane's own when it has none.
@@ -310,125 +311,86 @@ async function waitForSkin(page, timeoutMs = 30000) {
   await page.waitForFunction(() => document.body.hasAttribute('data-dsh-deepcraft'), undefined, { timeout: timeoutMs })
 }
 
-/**
- * Press one button of the topmost overlay, read and press in the page in one
- * synchronous step: the shell's overlays open and close on their own, so a
- * locator read can find the dialog that answered a count already gone when it
- * resolves, and the read then waits out its default 30s and fails the scenario
- * (a loaded runner failed the release walk exactly there). No frame can run
- * inside one `evaluate`, so nothing can be taken away between the two, and the
- * press needs no hit test, which the shell's mask would never let settle.
- *
- * @param page - the page to press in.
- * @param tried - how many buttons of each dialog, keyed by its text, are spent.
- * @returns which overlay was answered — a dialog with the button's place in it,
- *     a presentation root, its escape, or nothing open to press.
- */
-const pressOverlay = (page, tried) => page.evaluate(({ spent, notFirstRun }) => {
-  const shown = (element) => element.checkVisibility() && element.getBoundingClientRect().width > 0
-  const top = (selector) => {
-    const found = Array.from(document.querySelectorAll(selector)).filter(shown)
-    return found[found.length - 1]
-  }
-  const dialog = top('[role="dialog"]' + notFirstRun)
-  if (dialog !== undefined) {
-    const text = dialog.innerText
-    const buttons = Array.from(dialog.querySelectorAll('button')).filter(shown)
-    const at = spent[text] ?? 0
-    if (buttons.length > at) {
-      buttons[at].click()
-      return { pressed: 'dialog', text, at }
-    }
-  }
-  const layer = top('[role="presentation"]' + notFirstRun)
-  if (layer === undefined) return { pressed: 'none' }
-  const button = Array.from(layer.querySelectorAll('button')).filter(shown)[0]
-  if (button === undefined) return { pressed: 'escape' }
-  button.click()
-  return { pressed: 'layer' }
-}, { spent: tried, notFirstRun: NOT_FIRST_RUN })
+const CLOSE_WORDS = ['关闭', 'Close', 'Cancel', '取消']
 
-/**
- * Close the shell's own first-run overlays so a lane can reach the composer: a
- * fresh `$DSH_HOME` opens them in turn (the preview notice, then the credentials
- * form) behind a full-page mask that takes the pointer events aimed at the page
- * below.
- *
- * The shell ignores Escape, so each overlay is answered by its own buttons, in
- * order: the first one is the notice's only action and the credentials form's
- * "later", and a dialog that survives it — a wizard step whose first button
- * merely focuses a field, a form whose submit is refused while empty — gets the
- * next button on the following pass. A dialog whose every button was pressed and
- * which is still there is not going away, and the loop reports that rather than
- * pressing them again; the press itself is `pressOverlay`, which reads and
- * presses in one step.
- *
- * The pass keeps going until nothing has been open for `quietMs`, because the
- * overlay that follows the one just closed mounts a moment later: a check made
- * in that gap read an empty page, the lane declared the shell dismissed, and the
- * scenario walked into a form whose mask swallows its clicks.
- *
- * @param options.limit - how many overlays to answer before giving up.
- * @param options.quietMs - how long nothing may appear for the page to count as settled.
- * @param options.settleMs - the whole wait, at most.
- * @param options.budget - one wait's running budget, handed from pass to pass.
- * @returns whether no dialog is left open.
- */
-async function dismissOverlays(page, options = {}) {
-  const limit = options.limit ?? 6
-  const quietMs = options.quietMs ?? 1000
-  /**
-   * The one wait's budget, spent by every pass: the presses already made of
-   * each dialog, how many actions stand spent, and the clock the whole call
-   * started on. A retried pass inherits all three, so a dialog that exhausted
-   * its buttons in the first pass is not pressed again in the second, and the
-   * second pass gets the first one's remainder rather than a fresh allowance.
-   */
-  const budget = options.budget ?? {
-    pressed: new Map(),
-    answered: 0,
-    started: Date.now(),
-    settleMs: options.settleMs ?? 8000,
-  }
-  /** What is left of the one wait; every sleep stops at the deadline. */
-  const remaining = () => budget.settleMs - (Date.now() - budget.started)
-  const pause = async (ms) => {
-    const left = remaining()
-    if (left > 0) await page.waitForTimeout(Math.min(ms, left))
-  }
-  const byText = () => page.locator(`[role="dialog"]${NOT_FIRST_RUN}:visible`)
-  const roots = () => page.locator(`[role="presentation"]${NOT_FIRST_RUN}:visible`)
-  const overlayOpen = () => page.evaluate((selector) => Array.from(document.querySelectorAll(selector))
-    .some((element) => element.checkVisibility() && element.getBoundingClientRect().width > 0), `[role="dialog"]${NOT_FIRST_RUN}, [role="presentation"]${NOT_FIRST_RUN}`)
-  let quietSince = null
-  while (remaining() > 0) {
-    if (budget.answered < limit * 3) {
-      const hit = await pressOverlay(page, Object.fromEntries(budget.pressed))
-      if (hit.pressed !== 'none') {
-        if (hit.pressed === 'dialog') budget.pressed.set(hit.text, hit.at + 1)
-        budget.answered += 1
-        if (hit.pressed === 'escape') await page.keyboard.press('Escape')
-        await pause(500)
-        continue
+/** Read and act in the same browser turn so a disappearing overlay cannot leave a locator waiting. */
+function overlayStep(page, selector, tried, canAct, deadline) {
+  return page.evaluate(({ selector, tried, canAct, deadline, closeWords }) => {
+    const shown = (node) => node.checkVisibility() && node.getBoundingClientRect().width > 0
+    const layers = Array.from(document.querySelectorAll(selector)).filter(shown)
+    if (layers.length === 0) return { open: false }
+    if (!canAct || Date.now() >= deadline) return { open: true }
+
+    const dialog = layers.findLast(node => node.getAttribute('role') === 'dialog')
+    if (dialog !== undefined) {
+      const text = dialog.innerText
+      const buttons = Array.from(dialog.querySelectorAll('button:enabled')).filter(shown)
+      const close = buttons.find(button => closeWords.includes(button.textContent.trim())
+        || closeWords.includes(button.getAttribute('aria-label') ?? ''))
+      const at = Object.hasOwn(tried, text) ? tried[text] : 0
+      const button = close ?? buttons[at]
+      if (button !== undefined && Date.now() < deadline) {
+        button.click()
+        return { open: true, acted: true, text, next: close === undefined ? at + 1 : at }
       }
     }
-    const now = Date.now()
-    if (await overlayOpen()) quietSince = null
-    else {
-      quietSince = quietSince ?? now
-      if (now - quietSince >= quietMs) break
+    const layer = layers.findLast(node => node.getAttribute('role') === 'presentation')
+    if (layer === undefined) return { open: true }
+    const button = Array.from(layer.querySelectorAll('button:enabled')).find(shown)
+    if (Date.now() >= deadline) return { open: true }
+    if (button !== undefined) button.click()
+    else (document.activeElement ?? layer).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }))
+    return { open: true, acted: true }
+  }, { selector, tried, canAct, deadline, closeWords: CLOSE_WORDS })
+}
+
+/**
+ * Two quiet windows cover an overlay that mounts as the preceding one closes.
+ * Presses in either window spend the same allowance and end at one deadline.
+ * The scenario drives an ordinary settings dialog through `beforeRetry` and
+ * scopes the same walk to that dialog.
+ */
+async function dismissOverlays(page, { limit = 6, quietMs = 1000, settleMs = 8000,
+  selector = FIRST_RUN_OVERLAYS, beforeRetry } = {}) {
+  const deadline = Date.now() + settleMs
+  const tried = new Map()
+  let actions = limit * 3
+  let timer
+  async function pass() {
+    let quietSince
+    while (Date.now() < deadline) {
+      const step = await overlayStep(page, selector, Object.fromEntries(tried), actions > 0, deadline)
+      const now = Date.now()
+      if (now >= deadline) return false
+      if (step.acted) {
+        actions -= 1
+        if (step.text !== undefined) tried.set(step.text, step.next)
+      }
+      if (step.open) quietSince = undefined
+      else {
+        quietSince ??= now
+        if (now - quietSince >= quietMs) return true
+      }
+      const pause = Math.min(step.acted ? 500 : 150, deadline - now)
+      if (pause > 0) await new Promise(resolve => setTimeout(resolve, pause))
     }
-    await pause(150)
+    return false
   }
-  const closed = (await byText().count()) === 0 && (await roots().count()) === 0
-  if (closed || options.retried === true) return closed
-  // A cold page can mount its first overlay just after an empty quiet window —
-  // the settings scope it waits on is fetched, not rendered — so an overlay
-  // seen at the end of the first pass gets a second one rather than failing a
-  // walk that never had a chance to answer it. The second pass spends what is
-  // left of the first one's budget: its pressed-button count, its actions and
-  // its clock, never a fresh wait of their own.
-  return dismissOverlays(page, { ...options, budget, retried: true })
+  async function dismiss() {
+    // Success is the two quiet windows themselves: the deadline lapsing always
+    // answers false, however empty the page read on the last poll — an overlay
+    // mounted in the final gap would otherwise walk into the composer with the
+    // dismissal's blessing.
+    if (!(await pass()) || Date.now() >= deadline) return false
+    if (beforeRetry !== undefined) await beforeRetry()
+    return pass()
+  }
+  const expired = new Promise(resolve => { timer = setTimeout(() => resolve(false), settleMs) })
+  try {
+    return await Promise.race([expired, dismiss()])
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 /**
@@ -437,7 +399,7 @@ async function dismissOverlays(page, options = {}) {
  * @returns one line of its text, or an empty string when nothing is open.
  */
 async function firstRunOverlayText(page) {
-  const open = page.locator(`[role="dialog"]${NOT_FIRST_RUN}:visible, [role="presentation"]${NOT_FIRST_RUN}:visible`)
+  const open = page.locator(FIRST_RUN_OVERLAYS).filter({ visible: true })
   if (await open.count() === 0) return ''
   const text = await open.last().innerText().catch(() => '')
   return text.replace(/\s+/g, ' ').trim().slice(0, 200)
