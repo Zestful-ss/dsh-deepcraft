@@ -4,6 +4,26 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">问题修复</h3>
+
+- 修复移除自定义壁纸的等待期间换用内置或动态壁纸、或重新打开外观页上传替换文件时，删除落定后仍把来源关到关闭的问题。
+- 修复视频壁纸在首帧到达前就立起显示标记与遮罩，以及把已显示的视频换成仍在解码的图片时画面没有回到普通底色的问题。
+- 修复悬停跟随宿主配色卡片时已摘除视频的迟到首帧与错误事件仍把显示标记打回去、侧栏玻璃随之失去不透明度缩放的问题。
+- 修复已离开的解码或滤镜任务迟到失败时仍清除当前画面挂载、显示标记与色调的问题。
+- 修复表面不透明度调低时三层底色叠在纸纹之上、纸纹只剩约二十分之一强度且桌面背景几乎不透出的问题。
+- 修复清理对话面板底色的规则同时命中中栏里其它带页面相位属性的表面、把宿主的编辑框底色一并打开的问题。
+
+<h3 id="en-unreleased">Bug Fixes</h3>
+
+- Fix a removal settling after the reader picked another wallpaper source, or reopened the appearance page and sent a replacement file, still closing the source to off.
+- Fix a video wallpaper carrying its shown marker and veil before its first frame arrived, and a shown video leaving the page without plain ground while the image replacing it still decoded.
+- Fix the first frame and error of a video the preview had taken down still marking the page, and the sidebar glass losing its opacity scaling with them.
+- Fix a decode or filter pass the page had left behind clearing the mount, the shown marker and the tone of the picture standing in its place when it failed late.
+- Fix three scaled fills stacked over the paper grain below full surface opacity, which left the grain at a twentieth of its strength and the desktop backdrop barely showing.
+- Fix the rule clearing the conversation panel’s own fill also opening every other surface in the column that carries the host’s phase attribute, the composer’s editor among them.
+
 ## [0.49.3] - 2026-12-11
 
 [中文](#cn-0.49.3) | [English](#en-0.49.3)

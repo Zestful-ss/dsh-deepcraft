@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-12",
+  "group": "fixes",
+  "order": 6,
+  "external": false,
+  "zh": "修复清理对话面板底色的规则同时命中中栏里其它带页面相位属性的表面、把宿主的编辑框底色一并打开的问题。",
+  "en": "Fix the rule clearing the conversation panel’s own fill also opening every other surface in the column that carries the host’s phase attribute, the composer’s editor among them."
+}

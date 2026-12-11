@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-12",
+  "group": "fixes",
+  "order": 4,
+  "external": false,
+  "zh": "修复已离开的解码或滤镜任务迟到失败时仍清除当前画面挂载、显示标记与色调的问题。",
+  "en": "Fix a decode or filter pass the page had left behind clearing the mount, the shown marker and the tone of the picture standing in its place when it failed late."
+}
