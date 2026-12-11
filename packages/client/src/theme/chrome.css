@@ -30,12 +30,17 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
   background-color: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"])[data-dsh-deepcraft-background-opacity] #root {
+/* Both textured grounds — the shell's root and the conversation column —
+   share the one write: two longhands because the shorthand's implicit
+   `background-image: none` would strip the paper grain (tokens.css), and the
+   grain's own layer behind a canvas-coloured wash whose opacity is the
+   surface share itself. Composite maths aside, that makes the grain's own
+   visibility scale exactly with the fill's — the texture fades with the
+   canvas (D87) — while the wash and the fill add to the same canvas coverage
+   the dial asked for. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"])[data-dsh-deepcraft-background-opacity] :is(#root, [data-dsh-deepcraft-part~="center-column"], [data-dsh-deepcraft-holds~="conversation-scroll"]) {
   background-color: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent);
-}
-
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"])[data-dsh-deepcraft-background-opacity] :is([data-dsh-deepcraft-part~="center-column"], [data-dsh-deepcraft-holds~="conversation-scroll"]) {
-  background: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent);
+  background-image: var(--dsh-deepcraft-canvas-texture, none), linear-gradient(color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent) 0 0);
 }
 
 /* ---------- the animation choice: reduced motion ---------- */
