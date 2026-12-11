@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-11",
+  "group": "fixes",
+  "order": 1,
+  "external": false,
+  "zh": "修复浅色对话主栏在关闭壁纸后没有纸纹、且在表面不透明度调低时纸纹不随画布淡出的问题。",
+  "en": "Fix the light conversation column losing its paper grain with the wallpaper off, and the grain refusing to fade with the canvas as the surface opacity is lowered."
+}

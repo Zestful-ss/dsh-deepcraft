@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-11",
+  "group": "fixes",
+  "order": 0,
+  "external": false,
+  "zh": "修复正文字体选择 EB Garamond 后回落到普通衬线的问题：两份字体文件此前不在宿主路由的允许名单里，浏览器拿不到字形。",
+  "en": "Fix EB Garamond falling back to a generic serif once picked: the two font files were missing from the host route's allow-list, so the browser never received the glyphs."
+}

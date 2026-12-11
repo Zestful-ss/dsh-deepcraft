@@ -4,6 +4,34 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">体验优化</h3>
+
+- 凹槽控件落实到出厂外观：滑块轨道压成凹槽、下拉框佩戴内影与纸感箭头；EB Garamond 成为出厂正文字体；预览页的配色下拉只剩常青花园与跟随宿主。
+
+### 问题修复
+
+- 修复正文字体选择 EB Garamond 后回落到普通衬线的问题：两份字体文件此前不在宿主路由的允许名单里，浏览器拿不到字形。
+- 修复浅色对话主栏在关闭壁纸后没有纸纹、且在表面不透明度调低时纸纹不随画布淡出的问题。
+- 修复深色壁纸下降低表面不透明度时玻璃侧栏多盖一层青灰的问题。
+- 修复设置页说明文字对比度过低的问题：三级文字令牌加深并纳入 4.5:1 对比度契约。
+- 修复新装默认佩戴内置壁纸遮住纸纹的问题，出厂地面恢复为配色自己的画布；修复移除自定义壁纸后来源仍停在自定义、画布不恢复的问题。
+- 修复发布包缺少 Apache-2.0 许可证全文的问题：纸张纹理素材所依据的许可证文本随包发放。
+
+<h3 id="en-unreleased">Improvements</h3>
+
+- The grooved controls reach the factory appearance: slider rails press into their groove, selects wear the inset shade and the paper-language chevron; EB Garamond becomes the factory prose font; the preview page's palette picker narrows to evergarden and the host.
+
+### Bug Fixes
+
+- Fix EB Garamond falling back to a generic serif once picked: the two font files were missing from the host route's allow-list, so the browser never received the glyphs.
+- Fix the light conversation column losing its paper grain with the wallpaper off, and the grain refusing to fade with the canvas as the surface opacity is lowered.
+- Fix the glass sidebar laying a second slate pane over a dark wallpaper once the surface opacity is lowered.
+- Fix the settings rows' description text falling short on contrast: the tertiary label token deepens and joins the 4.5:1 contrast contract.
+- Fix a fresh install wearing a built-in wallpaper over the paper grain; the factory ground is the palette's own canvas again. Fix removing a custom wallpaper leaving the source on custom, so the canvas never came back.
+- Fix the published package missing the Apache-2.0 licence text: the licence the paper texture is used under now travels inside the package.
+
 ## [0.49.0] - 2026-12-10
 
 [中文](#cn-0.49.0) | [English](#en-0.49.0)

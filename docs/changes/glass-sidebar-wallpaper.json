@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-11",
+  "group": "fixes",
+  "order": 2,
+  "external": false,
+  "zh": "修复深色壁纸下降低表面不透明度时玻璃侧栏多盖一层青灰的问题。",
+  "en": "Fix the glass sidebar laying a second slate pane over a dark wallpaper once the surface opacity is lowered."
+}
