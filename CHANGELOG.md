@@ -4,9 +4,11 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.49.3] - 2026-12-11
 
-<h3 id="cn-unreleased">问题修复</h3>
+[中文](#cn-0.49.3) | [English](#en-0.49.3)
+
+<h3 id="cn-0.49.3">问题修复</h3>
 
 - 修复出厂外观下对话主栏仍被一层不透明底色盖住纸纹的问题。
 - 修复调低表面不透明度时纸张噪点仍全强度透出、以及关闭玻璃材质时侧栏不随窗口其余部分一起半透明的问题。
@@ -15,7 +17,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 - 修复悬停配色卡片预览「跟随宿主」时壁纸与动态壁纸仍留在页面上、侧栏玻璃随之失去不透明度缩放的问题。
 - 修复禁用滑块的数值读数随控件一起变暗、跌出对比度契约的问题：变暗现在只属于拒绝输入的控件本身。
 
-<h3 id="en-unreleased">Bug Fixes</h3>
+<h3 id="en-0.49.3">Bug Fixes</h3>
 
 - Fix an opaque fill over the conversation column still covering the paper grain in the factory appearance.
 - Fix the paper grain showing through at full strength below full surface opacity, and the sidebar refusing to turn translucent with the rest of the window while the glass material is off.

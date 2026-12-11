@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-11",
-  "group": "fixes",
-  "order": 3,
-  "external": false,
-  "zh": "修复壁纸在其媒体就绪前就被页面标记为已渲染的问题：无法解码的图片会让系统误以为壁纸仍然在位，视频则在首帧尚未到达时就声称已渲染。",
-  "en": "Fix a wallpaper being marked as rendered before its media is ready: an undecodable image left the shell believing the wallpaper was still up, and a video claimed to be rendered before its first frame arrived."
-}

@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-11",
-  "group": "fixes",
-  "order": 5,
-  "external": false,
-  "zh": "修复悬停配色卡片预览「跟随宿主」时壁纸与动态壁纸仍留在页面上、侧栏玻璃随之失去不透明度缩放的问题。",
-  "en": "Fix hovering the Follow the host palette card leaving the wallpaper and the dynamic wallpaper on the page, and with them the sidebar glass losing its opacity scaling."
-}

@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-11",
-  "group": "fixes",
-  "order": 6,
-  "external": false,
-  "zh": "修复禁用滑块的数值读数随控件一起变暗、跌出对比度契约的问题：变暗现在只属于拒绝输入的控件本身。",
-  "en": "Fix a disabled slider's value readout dimming with its control out of the contrast contract: the dimming now belongs to the controls that refuse input."
-}
