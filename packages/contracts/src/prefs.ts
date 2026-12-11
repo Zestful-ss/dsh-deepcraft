@@ -208,7 +208,7 @@ export const PREFS = {
   smoothCaret: { type: 'boolean', default: true },
   palette: { type: 'choice', values: PALETTES, default: PALETTE_EVERGARDEN },
   fontUi: { type: 'choice', values: FONT_UI_VALUES, default: FONT_UI_HARMONY },
-  fontProse: { type: 'choice', values: FONT_PROSE_VALUES, default: FONT_FOLLOW },
+  fontProse: { type: 'choice', values: FONT_PROSE_VALUES, default: FONT_PROSE_GARAMOND },
   fontCode: { type: 'choice', values: FONT_CODE_VALUES, default: FONT_CODE_ANTHROPIC },
   fontUiCustom: { type: 'text', default: '', max: FONT_LIST_MAX },
   fontProseCustom: { type: 'text', default: '', max: FONT_LIST_MAX },
