@@ -59,4 +59,24 @@ function commonChecks(r) {
   check('no pass runs after teardown', r.passesAfterTeardown === 0, `${r.passesAfterTeardown} passes`)
 }
 
-module.exports = { MARKUP, same, check, contrast, basicChecks, commonChecks }
+/**
+ * Two colour spellings read as the same paint: `rgba(r, g, b, a)` and the
+ * `color(srgb …)` serialization Chromium gives a `color-mix()` result share
+ * one channel tuple. Reads are compared numerically because the serialization
+ * a computed value lands in is the engine's, not the sheet's.
+ */
+function sameColour(a, b) {
+  const channels = (css) => {
+    const srgb = /^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/.exec(String(css).trim())
+    if (srgb !== null) return srgb.slice(1).filter((x) => x !== undefined).map((x, at) => Math.round(Number(x) * (at === 3 ? 100 : 255) * 100) / 100)
+    const raw = String(css).match(/[\d.]+/g)
+    if (raw === null || raw.length < 3) return null
+    return raw.map((x, at) => Math.round(Number(x) * (at === 3 ? 100 : 1) * 100) / 100)
+  }
+  const one = channels(a)
+  const two = channels(b)
+  if (one === null || two === null || one.length !== two.length) return false
+  return one.every((value, at) => Math.abs(value - two[at]) < (at === 3 ? 1 : 0.6))
+}
+
+module.exports = { MARKUP, same, check, contrast, sameColour, basicChecks, commonChecks }

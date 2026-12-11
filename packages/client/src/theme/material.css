@@ -57,21 +57,12 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette][data-dsh-deepcraft-material
 /* Under a surface opacity the glass scales with the ground: the tint's own
    share multiplies by the factor, so the sidebar joins the rest of the shell
    in opening toward the acrylic backdrop. The variable is absent at 100, and
-   the fallback keeps the tint the paint it has always been. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcraft-background-opacity] [data-dsh-deepcraft-part~="sidebar-column"] {
+   the fallback keeps the tint the paint it has always been. The wallpaper
+   states are excluded: theme/wallpaper.css already puts the column's fill
+   away entirely, and this rule's extra attribute would otherwise win the
+   cascade and lay a second slate pane over the picture. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcraft-background-opacity]:not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"]) [data-dsh-deepcraft-part~="sidebar-column"] {
   background-color: color-mix(in srgb, var(--dsw-specific-sidebar-fill) calc(62% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-}
-
-/* Under evergarden the opacity-scaled tint is the palette's own warm paper
-   in light and its slate sidebar fill in dark, hardcoded because the sidebar
-   fill token itself stays opaque while the window behind the app is asked to
-   show through. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcraft-background-opacity] [data-dsh-deepcraft-part~="sidebar-column"] {
-  background-color: color-mix(in srgb, rgb(244, 240, 234) calc(62% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-}
-
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcraft-background-opacity][data-ds-dark-theme] [data-dsh-deepcraft-part~="sidebar-column"] {
-  background-color: color-mix(in srgb, rgb(52, 66, 75) calc(62% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
 }
 
 /* The ambient light: three low-saturation washes behind the whole shell —
@@ -134,17 +125,15 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-material-glass="1"][data-ds-dark-the
 }
 
 /* Under evergarden the glass is the warm-paper acrylic: the palette's own
-   sidebar fills at the tint weight — the paper tone carries the light theme's
-   white sheen poorly, so the top light and the edge are drawn as quiet
-   hairlines in the warm ink and in white. */
+   sidebar fill read at the tint weight from its token — the paper tone
+   carries the light theme's white sheen poorly, so the top light and the
+   edge are drawn as quiet hairlines in the warm ink and in white. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-material-glass="1"] [data-dsh-deepcraft-part~="sidebar-column"] {
-  background-color: rgba(244, 240, 234, 0.62);
+  background-color: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 62%, transparent);
   background-image: none;
   box-shadow: inset 0 1px 0 rgba(122, 96, 88, 0.10), inset -1px 0 0 rgba(122, 96, 88, 0.12);
 }
 
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-material-glass="1"][data-ds-dark-theme] [data-dsh-deepcraft-part~="sidebar-column"] {
-  background-color: rgba(52, 66, 75, 0.62);
-  background-image: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset -1px 0 0 rgba(255, 255, 255, 0.09);
 }

@@ -1,5 +1,5 @@
 'use strict'
-const { check, basicChecks, commonChecks } = require('./_shared.cjs')
+const { check, basicChecks, commonChecks, sameColour } = require('./_shared.cjs')
 
 /** The shell surfaces a wallpaper plugin shows through, and what the skin palette paints them */
 const EVERGARDEN_SHELL = ['body', 'sidebar', 'conversation']
@@ -12,9 +12,10 @@ const CLEAR = (value) => value === 'rgba(0, 0, 0, 0)' || value === 'color(srgb 0
 // weight, so the frame keeps the host's colour read through the material.
 const HOST_GLASS = 'color(srgb 0.956863 0.960784 0.980392 / 0.62)'
 // Under evergarden the glass is the palette's own acrylic: the warm paper
-// fill at the same weight (material.css).
-const EVERGARDEN_GLASS = 'rgba(244, 240, 234, 0.62)'
-const EVERGARDEN_FILLS = [['body', 'rgb(248, 244, 237)'], ['sidebar', EVERGARDEN_GLASS], ['conversation', 'rgb(248, 244, 237)']]
+// fill at the same weight, read off the sidebar token (material.css). The
+// sheet writes it through color-mix, whose computed serialization is the
+// engine's own, so the comparison reads the channels.
+const evergardenGlass = (value) => sameColour(value, 'rgba(244, 240, 234, 0.62)')
 
 module.exports = {
   // The three font roles: bundled choices, host leave-alone, and a custom list.
@@ -71,7 +72,7 @@ module.exports = {
     check('the material layer answers its own values: the circular corners, the reference shadows, the fast step, the glass sidebar, the accent switch track and the ambient light (D84)',
       material.radius === '8px' && material.cornerShape === 'round' &&
         /^0 1px 2px rgba\(59, 61, 63, 0?\.09\)$/.test(material.shadow) &&
-        material.darkGlass === 'rgba(52, 66, 75, 0.62)' &&
+        sameColour(material.darkGlass, 'rgba(52, 66, 75, 0.62)') &&
         material.switchTrack === 'rgb(69, 106, 128)' &&
         /^(150ms|\.15s)$/.test(material.fast) && /blur\(42px\)/.test(material.glass || '') && /radial-gradient/.test(material.ambient || ''),
       JSON.stringify(material))
@@ -168,7 +169,8 @@ module.exports = {
     // snapshot would pass a mask the teardown forgot to lift.
     const restored = hp.evergardenRestored || {}
     check('with the wallpaper gone the skin\'s own fills are back and the mask is lifted',
-      EVERGARDEN_FILLS.every(([key, value]) => restored[key] === value) && restored.sidebarFill === '#F4F0EA' &&
+      restored.body === 'rgb(248, 244, 237)' && evergardenGlass(restored.sidebar) &&
+        restored.conversation === 'rgb(248, 244, 237)' && restored.sidebarFill === '#F4F0EA' &&
         restored.mask === 'rgba(0, 0, 0, 0)',
       JSON.stringify(restored))
     commonChecks(r)
