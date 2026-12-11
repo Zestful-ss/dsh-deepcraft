@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-12",
+  "group": "fixes",
+  "order": 10,
+  "external": false,
+  "zh": "修复移除自定义壁纸时使用已被拒绝或已被更新的来源选择，删除成功后按当前来源更新界面。",
+  "en": "Fix wallpaper removal using a rejected or superseded source choice, so a successful deletion respects the current source."
+}

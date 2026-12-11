@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-12",
+  "group": "fixes",
+  "order": 30,
+  "external": false,
+  "zh": "修复视频首帧前出现暗角和颗粒的问题，并在结束「跟随宿主」预览后恢复视频及其效果。",
+  "en": "Fix vignette and grain appearing before the first frame and restore playable video with its effects when the Follow the host preview ends."
+}

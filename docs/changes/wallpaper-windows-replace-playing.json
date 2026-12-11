@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-12",
+  "group": "fixes",
+  "order": 35,
+  "external": false,
+  "zh": "修复 Windows 上旧视频仍在读取时无法上传同格式壁纸的问题。",
+  "en": "Fix replacing a video wallpaper with another of the same format while Windows is still reading the previous file."
+}

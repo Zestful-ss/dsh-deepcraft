@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-12",
+  "group": "fixes",
+  "order": 40,
+  "external": false,
+  "zh": "修复纸纹和环境光使画布比设定更不透明的问题，让桌面背景按表面不透明度设置透出。",
+  "en": "Fix paper grain and ambient light making the canvas more opaque than the Surface opacity setting."
+}
