@@ -179,12 +179,18 @@ async function until(condition, what, timeoutMs = 20000) {
  * reaches this process and waits for the walk, so the page's own state can be
  * read while the answer is in flight. A request the filter lets through is sent
  * on untouched.
+ *
+ * `release` lets the route through from then on and sends every request still
+ * waiting: a media element asks again after the first answer — a second range,
+ * a seek, a retry — and a request arriving while the walk is still holding
+ * would otherwise wait forever.
  */
 async function holdRoute(page, pattern, { method, when }) {
   const held = []
+  let holding = true
   const handler = (route) => {
     const request = route.request()
-    if (request.method() !== method || (when !== undefined && !when(request.url()))) return route.continue()
+    if (!holding || request.method() !== method || (when !== undefined && !when(request.url()))) return route.continue()
     held.push(route)
   }
   await page.route(pattern, handler)
@@ -192,7 +198,14 @@ async function holdRoute(page, pattern, { method, when }) {
     held,
     async open(at = 0) { await held[at].continue() },
     async fail(at = 0) { await held[at].abort() },
-    async stop() { await page.unroute(pattern, handler) },
+    async release() {
+      holding = false
+      for (const route of held.splice(0)) await route.continue().catch(() => undefined)
+    },
+    async stop() {
+      await page.unroute(pattern, handler)
+      for (const route of held.splice(0)) await route.continue().catch(() => undefined)
+    },
   }
 }
 
@@ -294,7 +307,7 @@ function wallpaperScenario({ check }) {
         await until(() => bytes.held.length > 0, 'the video bytes to reach the route')
         await page.waitForTimeout(400)
         read.videoWaiting = await readPage(page)
-        for (let at = 0; at < bytes.held.length; at++) await bytes.open(at)
+        await bytes.release()
         await waitShown(page)
         await page.waitForTimeout(400)
         read.videoReady = await readPage(page)
@@ -306,7 +319,7 @@ function wallpaperScenario({ check }) {
         await until(() => stills.held.length > 0, 'the still to reach the route')
         await page.waitForTimeout(400)
         read.stillWaiting = await readPage(page)
-        for (let at = 0; at < stills.held.length; at++) await stills.open(at)
+        await stills.release()
         await waitShown(page)
         await page.waitForTimeout(400)
         read.stillReady = await readPage(page)
@@ -391,6 +404,7 @@ function wallpaperScenario({ check }) {
         await page.waitForTimeout(400)
         read.movedSource.before = await readPage(page)
         await paints.fail(0)
+        await paints.release()
         await page.waitForTimeout(1000)
         read.movedSource.after = await readPage(page)
         await paints.stop()
