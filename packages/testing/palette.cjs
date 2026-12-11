@@ -57,6 +57,8 @@ const readPage = (page) => page.evaluate(() => {
     accentInk: style.getPropertyValue('--dsw-alias-brand-text').trim(),
     hover: style.getPropertyValue('--dsw-alias-button-primary-hover').trim(),
     prose: style.getPropertyValue('--dsh-deepcraft-link').trim(),
+    tertiary: style.getPropertyValue('--dsw-alias-label-tertiary').trim(),
+    settingsSurface: style.getPropertyValue('--dsw-alias-settings-card-fill').trim(),
     bubble: style.getPropertyValue('--dsw-specific-bubble').trim(),
     selector: style.getPropertyValue('--dsw-specific-selector').trim(),
     mark: art('[data-dsh-deepcraft-part~="brand-mark"]', '::before'),
@@ -213,6 +215,12 @@ function paletteScenario({ check }) {
             lightButton: contrast(light.accentInk, light.accent).toFixed(2),
             darkButton: contrast(dark.accentInk, dark.accent).toFixed(2),
             link: contrast(light.prose, light.canvas).toFixed(2),
+          })))
+        checks.push(check(`${id}：设置说明文字在其卡片上的对比度不低于 4.5:1`,
+          contrast(light.tertiary, light.settingsSurface) >= 4.5 && contrast(dark.tertiary, dark.settingsSurface) >= 4.5,
+          JSON.stringify({
+            lightDesc: contrast(light.tertiary, light.settingsSurface).toFixed(2),
+            darkDesc: contrast(dark.tertiary, dark.settingsSurface).toFixed(2),
           })))
       }
       const tinted = read.tinted || {}

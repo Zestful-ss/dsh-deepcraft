@@ -58,7 +58,7 @@ back to another palette's; `—` is a token that palette leaves unset.
 | `--dsw-alias-label-primary` | `rgba(59, 61, 63, 0.92)` | `rgba(225, 234, 240, 0.92)` | host's own |  |
 | `--dsw-alias-label-primary-bluish` | `rgba(59, 61, 63, 0.92)` | `rgba(225, 234, 240, 0.92)` | host's own |  |
 | `--dsw-alias-label-secondary` | `rgba(85, 89, 94, 0.9)` | `#C8D4DB` | host's own |  |
-| `--dsw-alias-label-tertiary` | `rgba(142, 145, 150, 0.72)` | `rgba(163, 181, 192, 0.72)` | host's own |  |
+| `--dsw-alias-label-tertiary` | `#6A6E72` | `#BAC8D1` | host's own |  |
 | `--dsw-alias-label-caption` | `rgba(142, 145, 150, 0.52)` | `rgba(163, 181, 192, 0.52)` | host's own |  |
 | `--dsw-alias-label-shimmer` | `color-mix(in srgb, rgba(59, 61, 63, 0.92) 30%, transparent)` | `color-mix(in srgb, rgba(225, 234, 240, 0.92) 45%, transparent)` | host's own | the highlight band's tint over running words: the host's own rows and the skin's band (shared/sweep-band.ts) alike |
 | `--dsw-alias-label-deep-diving` | `#456A80` | `#B9E2FF` | host's own | the running row's label, which the host otherwise paints in its own blue (the band shimmer below is its companion) |
