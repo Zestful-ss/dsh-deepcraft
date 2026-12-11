@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-11",
+  "group": "fixes",
+  "order": 1,
+  "external": false,
+  "zh": "修复出厂外观下对话主栏仍被一层不透明底色盖住纸纹的问题。",
+  "en": "Fix an opaque fill over the conversation column still covering the paper grain in the factory appearance."
+}

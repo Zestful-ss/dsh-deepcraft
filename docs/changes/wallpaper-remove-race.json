@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-11",
+  "group": "fixes",
+  "order": 4,
+  "external": false,
+  "zh": "修复移除自定义壁纸的等待期间换用内置或动态壁纸仍被删除落定后的写回覆盖的问题。",
+  "en": "Fix switching to the built-in or dynamic wallpaper during a custom wallpaper's removal still being overwritten when the removal's write-back settles."
+}

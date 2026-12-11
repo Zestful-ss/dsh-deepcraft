@@ -4,6 +4,26 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">问题修复</h3>
+
+- 修复出厂外观下对话主栏仍被一层不透明底色盖住纸纹的问题。
+- 修复调低表面不透明度时纸张噪点仍全强度透出、以及关闭玻璃材质时侧栏不随窗口其余部分一起半透明的问题。
+- 修复壁纸在其媒体就绪前就被页面标记为已渲染的问题：无法解码的图片会让系统误以为壁纸仍然在位，视频则在首帧尚未到达时就声称已渲染。
+- 修复移除自定义壁纸的等待期间换用内置或动态壁纸仍被删除落定后的写回覆盖的问题。
+- 修复悬停配色卡片预览「跟随宿主」时壁纸与动态壁纸仍留在页面上、侧栏玻璃随之失去不透明度缩放的问题。
+- 修复禁用滑块的数值读数随控件一起变暗、跌出对比度契约的问题：变暗现在只属于拒绝输入的控件本身。
+
+<h3 id="en-unreleased">Bug Fixes</h3>
+
+- Fix an opaque fill over the conversation column still covering the paper grain in the factory appearance.
+- Fix the paper grain showing through at full strength below full surface opacity, and the sidebar refusing to turn translucent with the rest of the window while the glass material is off.
+- Fix a wallpaper being marked as rendered before its media is ready: an undecodable image left the shell believing the wallpaper was still up, and a video claimed to be rendered before its first frame arrived.
+- Fix switching to the built-in or dynamic wallpaper during a custom wallpaper's removal still being overwritten when the removal's write-back settles.
+- Fix hovering the Follow the host palette card leaving the wallpaper and the dynamic wallpaper on the page, and with them the sidebar glass losing its opacity scaling.
+- Fix a disabled slider's value readout dimming with its control out of the contrast contract: the dimming now belongs to the controls that refuse input.
+
 ## [0.49.2] - 2026-12-11
 
 [中文](#cn-0.49.2) | [English](#en-0.49.2)

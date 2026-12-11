@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-11",
+  "group": "fixes",
+  "order": 2,
+  "external": false,
+  "zh": "修复调低表面不透明度时纸张噪点仍全强度透出、以及关闭玻璃材质时侧栏不随窗口其余部分一起半透明的问题。",
+  "en": "Fix the paper grain showing through at full strength below full surface opacity, and the sidebar refusing to turn translucent with the rest of the window while the glass material is off."
+}
