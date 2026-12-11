@@ -1,9 +1,9 @@
-import { PALETTE_ATTR, QUIET_ATTR, WALLPAPER_BUILTIN, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO, WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_MEDIA_ATTR, WALLPAPER_MOUNT_ATTR, WALLPAPER_MOTION_DYNAMIC, WALLPAPER_SHOWN_ATTR } from '../../constants'
+import { PALETTE_ATTR, QUIET_ATTR, WALLPAPER_BUILTIN, WALLPAPER_CUSTOM, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO, WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_MEDIA_ATTR, WALLPAPER_MOUNT_ATTR, WALLPAPER_MOTION_DYNAMIC, WALLPAPER_SHOWN_ATTR } from '../../constants'
 import { PALETTE_HOST } from '@dsh-deepcraft/contracts/prefs'
 import { WALLPAPERS } from 'virtual:dsh-deepcraft/generated'
 import { motionReduced, readPrefs, subscribePrefs } from '../../core/prefs'
 import { motionMs } from '../../shared/motion'
-import { loadWallpaper, readWallpaper, subscribeWallpaper } from '../../shared/custom-wallpaper'
+import { loadWallpaper, readWallpaper, readWallpaperStanding, subscribeWallpaper } from '../../shared/custom-wallpaper'
 import { decodeImage } from '../../shared/body-mount'
 import { subscribeMutations } from '@dsh-deepcraft/engine/bus'
 import { createWallpaperTone } from './wallpaper-tone'
@@ -72,6 +72,8 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
   let mounted = false
   let dead = false
   let lastSource: string | null = null
+  /** The custom source waits for its own fresh status, since the cached file may have changed on the Host. */
+  let statusFlight: Promise<WallpaperFile | null> | null = null
   let paintedUrl: string | null = null
   /** Which paint owns the surfaces: the mount, the marker and the tone answer to the standing key alone. */
   const paint = createPaintLedger()
@@ -82,7 +84,29 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
    * stands there are not its to touch.
    */
   let videoLive = false
+  let videoRestored = false
+  // A corrupt file stays down until the source changes or the host confirms it again.
+  let videoFailed = false
   const tone = createWallpaperTone()
+
+  const mountLayer = () => {
+    if (mounted) return
+    document.body.appendChild(layer)
+    mounted = true
+  }
+
+  const retireVideo = () => {
+    const element = video
+    if (element === null) return
+    video = null
+    videoLive = false
+    videoRestored = false
+    // Removing the source stops reads for a detached element. Its events have lost ownership.
+    element.pause()
+    element.removeAttribute('src')
+    element.load()
+    element.remove()
+  }
 
   /** Whether the video plays right now: the reader's choices plus the page's own visibility. */
   const plays = () =>
@@ -100,6 +124,10 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       if (wallpaper === undefined) return null
       return { state: { type: wallpaper.video ? 'video/mp4' : 'image/webp', version: wallpaper.url, video: wallpaper.video }, url: wallpaper.url }
     }
+    // Only a confirmed-present file may paint: an unconfirmed or failed status
+    // leaves the canvas bare rather than resurrecting media the host half may
+    // no longer hold, and the next authoritative answer is what lifts it.
+    if (readWallpaperStanding() !== 'present') return null
     return readWallpaper()
   }
 
@@ -209,10 +237,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     ghost.style.backgroundSize = '100% 100%, cover'
     ghost.style.backgroundPosition = 'center'
     layer.appendChild(ghost)
-    if (!mounted) {
-      document.body.appendChild(layer)
-      mounted = true
-    }
+    mountLayer()
     // On a layer wipe mid-fade the animation cancels; the blob and the
     // mount still clean up exactly once. The wipe marks the ghosts whose
     // blobs it revoked, and a settle that finds its ghost marked leaves the
@@ -253,7 +278,12 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       if (paintedUrl.startsWith('blob:')) URL.revokeObjectURL(paintedUrl)
       paintedUrl = null
     }
-    if (video !== null) video.pause()
+    // Keep a decoded frame for instant preview exit. An unfinished load may
+    // fail while detached and gets a new element on the next entry.
+    if (video !== null) {
+      if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || video.error !== null) retireVideo()
+      else video.pause()
+    }
     for (const ghost of layer.querySelectorAll('div[data-src]')) {
       const src = ghost.getAttribute('data-src') ?? ''
       if (src.startsWith('blob:')) {
@@ -265,7 +295,6 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       ghost.remove()
     }
     if (mounted) {
-      // A detached video keeps decoding unless it is told to stop.
       layer.remove()
       mounted = false
     }
@@ -296,8 +325,10 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
         ? processToUrl(file, prefs.wallpaperLite ? 0 : blur, filter)
         : decodeImage(file.url, 'wallpaper image failed to decode').then(() => file.url)
       void urlPromise.then(url => {
-        if (!owns()) {
+        const owned = owns()
+        if (!owned || effectivePalette() === PALETTE_HOST) {
           if (url.startsWith('blob:')) URL.revokeObjectURL(url)
+          if (owned) clearSurfaces()
           return
         }
         const outgoing = paintedUrl
@@ -309,8 +340,13 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
         // fails, or the palette follows the host, and the canvas rules would
         // stand down over a bare picture that never came. The tone layer is
         // this paint's as well: a video taken down for it left the layer
-        // clear, and the vignette returns with the picture it lies over.
-        tone.sync(prefs)
+        // clear, and the vignette returns with the picture it lies over. The
+        // commit reads the preferences as they stand now rather than the ones
+        // the paint started with: a vignette, grain or accent change mid-decode
+        // leaves the bitmap's key unchanged, and the answer that lands must be
+        // the current one.
+        const settled = readPrefs()
+        tone.sync(settled)
         document.body.setAttribute(WALLPAPER_SHOWN_ATTR, '')
         tone.extractFromImage(file.url)
         if (outgoing !== null && outgoing !== url) fadeOut(outgoing)
@@ -344,6 +380,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
    * marker, so no mask lies over a picture that is not there yet.
    */
   const syncVideo = (file: WallpaperFile, prefs: Prefs) => {
+    if (videoFailed) return
     // A video replaces any image paint outright, in flight or not: the retire
     // takes the paint's settles, success or failure, and the failure of a
     // picture already left behind never clears this video's marker.
@@ -353,27 +390,32 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     document.documentElement.style.removeProperty(VEIL_PROPERTY)
     const outgoing = paintedUrl
     paintedUrl = null
-    /**
-     * Whether an event belongs to the video the layer plays right now: the
-     * element is still its own, and no teardown has taken the layer down
-     * between the event being queued and arriving.
-     */
-    const owns = (element: HTMLVideoElement) => !dead && video === element && videoLive
+    if (video !== null && (video.getAttribute('src') !== file.url || video.error !== null)) {
+      // Each element owns one URL. Its events lose ownership when the file changes.
+      retireVideo()
+    }
     if (video === null) {
+      // A new video has no frame. Clear readiness inherited from either an image or a video.
+      document.body.removeAttribute(WALLPAPER_SHOWN_ATTR)
+      tone.clear()
       const element = document.createElement('video')
       element.addEventListener('loadeddata', () => {
-        if (!owns(element)) return
+        if (dead || video !== element || !videoLive || effectivePalette() === PALETTE_HOST) return
+        if (element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return
+        // The first frame is what the tone layer mounts on: its vignette and
+        // grain belong over actual media, never over the bare canvas the
+        // video's wait still shows. The layer is already mounted under the
+        // tone root, so this sync only ever brings the tone back over it.
+        tone.sync(readPrefs())
         document.body.setAttribute(WALLPAPER_SHOWN_ATTR, '')
         tone.extractFromVideo(element)
       })
       element.addEventListener('error', () => {
-        if (!owns(element)) return
-        // The frame the layer showed is gone with the file: the marker, the
-        // veil's gate and the tone that was sampled from it go together, and
-        // the layer stops holding a video nothing stands behind.
-        video = null
-        videoLive = false
-        element.remove()
+        if (video !== element || dead) return
+        const wasLive = videoLive && effectivePalette() !== PALETTE_HOST
+        const wasRestored = videoRestored
+        retireVideo()
+        if (!wasLive) return
         document.body.removeAttribute(WALLPAPER_MEDIA_ATTR)
         document.body.removeAttribute(WALLPAPER_SHOWN_ATTR)
         tone.clear()
@@ -381,37 +423,35 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
           layer.remove()
           mounted = false
         }
+        // The browser can deliver a detached load's error after the frame was restored.
+        // A new element gets one load in its place and holds no preview history.
+        if (wasRestored) sync()
+        else videoFailed = true
       })
-      video = element
-      layer.replaceChildren(element)
-    }
-    const element = video
-    if (element.getAttribute('src') !== file.url) {
-      // A replaced source has no frame yet: the marker and the colour sampled
-      // from the old picture leave with it, and the veil returns with the new
-      // first frame.
-      document.body.removeAttribute(WALLPAPER_SHOWN_ATTR)
-      tone.forget()
       element.muted = true
       element.loop = true
       element.setAttribute('playsinline', '')
       element.src = file.url
+      video = element
+      layer.replaceChildren(element)
       element.load()
-    } else if (element.readyState >= 2) {
+    } else if (!videoLive) {
+      videoRestored = true
+    }
+    const element = video
+    document.body.setAttribute(WALLPAPER_MEDIA_ATTR, 'video')
+    videoLive = true
+    // Video and tone share a z-index. Mount the video first so the tone lies over it.
+    mountLayer()
+    if (element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
       // The frame is already there — a palette preview put the layer aside and
       // brought it back — so the marker returns at once and the sampled colour
       // is read again, since the tone went down with the surfaces.
-      if (!document.body.hasAttribute(WALLPAPER_SHOWN_ATTR)) tone.extractFromVideo(element)
+      if (!document.body.hasAttribute(WALLPAPER_SHOWN_ATTR)) {
+        tone.sync(prefs)
+        tone.extractFromVideo(element)
+      }
       document.body.setAttribute(WALLPAPER_SHOWN_ATTR, '')
-    }
-    document.body.setAttribute(WALLPAPER_MEDIA_ATTR, 'video')
-    videoLive = true
-    if (!mounted) {
-      document.body.appendChild(layer)
-      mounted = true
-      // Both the layer and the tone sit at z-index -1; appending the tone
-      // again keeps it after the video it covers.
-      tone.sync(prefs)
     }
     // The ghost lands after the video in the layer, so it dissolves over it.
     if (outgoing !== null) fadeOut(outgoing)
@@ -433,9 +473,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
    */
   const syncImage = (file: WallpaperFile) => {
     if (video !== null) {
-      video.pause()
-      video = null
-      videoLive = false
+      retireVideo()
       layer.replaceChildren()
       if (mounted) {
         layer.remove()
@@ -454,31 +492,68 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     paintImage(file)
   }
 
+  /** Ask the host half for the custom file's truth again and hold all painting until it lands. */
+  const beginStatusRead = () => {
+    const flight = loadWallpaper(true)
+    statusFlight = flight
+    void flight.then(() => {
+      // Only the read that still owns the wait releases it: a switch away
+      // from `custom` (or a newer entry into it) has already replaced it.
+      if (statusFlight !== flight) return
+      statusFlight = null
+      sync()
+    }, (error: unknown) => {
+      // The host half did not answer: the truth is failed in
+      // shared/custom-wallpaper.ts, so no sync can paint the cached file, but
+      // the surfaces must still settle — the flight never blocks again — and
+      // the failure is reported once at this feature's boundary (D12), since
+      // the canvas itself cannot say it.
+      reportError(error)
+      if (statusFlight !== flight) return
+      statusFlight = null
+      sync()
+    })
+  }
+
   const sync = () => {
     if (dead) return
     const prefs = readPrefs()
-    // The feature stays installed across the builtin↔custom switch, so the
-    // cached answer can predate a file dropped through the file route: a
-    // switch into `custom` re-reads the host half once.
     if (prefs.wallpaperSource !== lastSource) {
       lastSource = prefs.wallpaperSource
-      if (prefs.wallpaperSource !== WALLPAPER_BUILTIN) {
-        void loadWallpaper(true).then(sync)
+      if (lastSource === WALLPAPER_CUSTOM) {
+        // Retire the previous source before looking up the custom file.
+        clearSurfaces()
+        beginStatusRead()
         return
       }
+      statusFlight = null
     }
-    current = currentFile()
-    const palette = effectivePalette()
-    if (current === null || palette === PALETTE_HOST) {
+    // A palette preview can ask for teardown while a status read is pending.
+    if (effectivePalette() === PALETTE_HOST) {
       clearSurfaces()
       return
     }
-    tone.sync(prefs)
+    if (statusFlight !== null && prefs.wallpaperSource === WALLPAPER_CUSTOM) return
+    const next = currentFile()
+    if (next?.url !== current?.url) videoFailed = false
+    current = next
+    if (current === null) {
+      clearSurfaces()
+      return
+    }
+    // The tone answers the amounts wherever they change, but its layer mounts
+    // only over actual media (the shown marker): before the first frame of a
+    // video the canvas is the ordinary one, and the vignette has nothing to
+    // lie over.
+    if (document.body.hasAttribute(WALLPAPER_SHOWN_ATTR)) tone.sync(prefs)
     if (current.state.video === true) syncVideo(current, prefs)
     else syncImage(current)
   }
 
-  const offWallpaper = subscribeWallpaper(sync)
+  const offWallpaper = subscribeWallpaper((_file, readError) => {
+    if (readError === null) videoFailed = false
+    sync()
+  })
   const offPrefs = subscribePrefs(sync)
   const onVisibility = () => sync()
   document.addEventListener('visibilitychange', onVisibility)
@@ -505,20 +580,18 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
         || pick(before, '--dsh-deepcraft-wallpaper-blur') !== pick(after, '--dsh-deepcraft-wallpaper-blur')
     })) sync()
   })
-  // A fresh read: the feature installs and retires with the source switch, so a
-  // "no file" cached by an earlier install must not outlive the file the reader
-  // uploaded in between.
-  void loadWallpaper(true).then(sync)
+  sync()
 
   return () => {
     dead = true
+    statusFlight = null
     paint.retire()
     videoLive = false
     offWallpaper()
     offPrefs()
     offDraft()
     document.removeEventListener('visibilitychange', onVisibility)
-    if (video !== null) video.pause()
+    retireVideo()
     clearSurfaces()
     tone.dispose()
     bakeCache.dispose()

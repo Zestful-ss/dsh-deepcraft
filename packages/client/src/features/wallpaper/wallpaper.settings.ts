@@ -28,12 +28,12 @@ import {
   noteWallpaperAnswer,
   readWallpaper,
   readWallpaperAnswerCount,
-  readWallpaperAnswerSource,
+  readWallpaperReadError,
   removeWallpaper,
   subscribeWallpaper,
   uploadWallpaper,
 } from '../../shared/custom-wallpaper'
-import { readPrefs } from '../../core/prefs'
+import { prefsWritesTail, readPrefs } from '../../core/prefs'
 import { featureCopy } from '../../core/i18n'
 import COPY from './wallpaper.copy.json'
 import type { SettingsRowView } from '../../core/feature'
@@ -48,16 +48,23 @@ import type { SettingsRowView } from '../../core/feature'
 /** One line of this feature's own interface copy. */
 const copy = (key: keyof typeof COPY, params?: { value?: string | number }) => featureCopy(COPY, key, params)
 
-/** The stored file, followed live as uploads and removals land. */
+/** The tile follows the last confirmed file and the latest read failure, including while settings are open. */
 function useWallpaperFile() {
   const [file, setFile] = React.useState(readWallpaper())
+  const [failure, setFailure] = React.useState(readWallpaperReadError())
   React.useEffect(() => {
-    const off = subscribeWallpaper(setFile)
+    const off = subscribeWallpaper((next, error) => {
+      setFile(next)
+      setFailure(error)
+    })
     setFile(readWallpaper())
-    void loadWallpaper().then(setFile)
+    setFailure(readWallpaperReadError())
+    void loadWallpaper().catch(() => { /* the subscription already carries the error to the tile */ })
     return off
   }, [])
-  return file
+  const readError = failure === null ? null
+    : copy('wallpaperReadFailed', { value: failure instanceof Error ? failure.message : String(failure) })
+  return { file, readError }
 }
 /**
  * The source row's control: the off / custom choice on one side of the file
@@ -68,7 +75,7 @@ function useWallpaperFile() {
  * on, so the choice lands in one move.
  */
 function WallpaperSourceControl(props: SettingsRowView) {
-  const file = useWallpaperFile()
+  const { file, readError } = useWallpaperFile()
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const picker = React.useRef<HTMLInputElement>(null)
@@ -95,7 +102,7 @@ function WallpaperSourceControl(props: SettingsRowView) {
     // The pick is the reader's answer from this moment on, not from the
     // moment its settings write lands: a removal still in flight must not
     // close the source over a file the reader is already replacing.
-    noteWallpaperAnswer(WALLPAPER_CUSTOM)
+    noteWallpaperAnswer()
     if (props.prefs.wallpaperSource !== WALLPAPER_CUSTOM) props.write({ wallpaperSource: WALLPAPER_CUSTOM })
     run(uploadWallpaper(picked))
   }
@@ -148,12 +155,19 @@ function WallpaperSourceControl(props: SettingsRowView) {
           // the reader's newest answer closes the source: a pick or an upload
           // made while the DELETE travels wins even where its own settings
           // write is still queued, and neither answer is lost with the page —
-          // the ledger lives in shared/custom-wallpaper.ts, not in this render.
+          // the count lives in shared/custom-wallpaper.ts, not in this render.
+          // The source itself is read from the settled preferences once every
+          // write started before the removal has landed: a refused write has
+          // re-read the stored value by then (D75), so no shadow of what the
+          // reader once asked for can outvote what the host actually holds.
           onClick: () => {
             const at = readWallpaperAnswerCount()
-            run(removeWallpaper().then(() => {
+            run(removeWallpaper().then(async () => {
               if (readWallpaperAnswerCount() !== at) return
-              if ((readWallpaperAnswerSource() ?? readPrefs().wallpaperSource) !== WALLPAPER_CUSTOM) return
+              const tail = prefsWritesTail()
+              if (tail !== null) await tail
+              if (readWallpaperAnswerCount() !== at) return
+              if (readPrefs().wallpaperSource !== WALLPAPER_CUSTOM) return
               props.write({ wallpaperSource: WALLPAPER_OFF })
             }))
           },
@@ -174,7 +188,7 @@ function WallpaperSourceControl(props: SettingsRowView) {
           'aria-pressed': custom || builtin || dynamic ? 'false' : 'true',
           onClick: () => {
             if (!(custom || builtin || dynamic)) return
-            noteWallpaperAnswer(WALLPAPER_OFF)
+            noteWallpaperAnswer()
             props.write({ wallpaperSource: WALLPAPER_OFF })
           },
         }, copy('wallpaperOff')),
@@ -186,7 +200,7 @@ function WallpaperSourceControl(props: SettingsRowView) {
           'aria-pressed': custom ? 'true' : 'false',
           onClick: () => {
             if (custom) return
-            noteWallpaperAnswer(WALLPAPER_CUSTOM)
+            noteWallpaperAnswer()
             props.write({ wallpaperSource: WALLPAPER_CUSTOM })
           },
         }, copy('wallpaperCustom')),
@@ -198,7 +212,7 @@ function WallpaperSourceControl(props: SettingsRowView) {
           'aria-pressed': builtin ? 'true' : 'false',
           onClick: () => {
             if (builtin) return
-            noteWallpaperAnswer(WALLPAPER_BUILTIN)
+            noteWallpaperAnswer()
             props.write({ wallpaperSource: WALLPAPER_BUILTIN })
           },
         }, copy('wallpaperBuiltin')),
@@ -210,14 +224,16 @@ function WallpaperSourceControl(props: SettingsRowView) {
           'aria-pressed': dynamic ? 'true' : 'false',
           onClick: () => {
             if (dynamic) return
-            noteWallpaperAnswer(WALLPAPER_DYNAMIC)
+            noteWallpaperAnswer()
             props.write({ wallpaperSource: WALLPAPER_DYNAMIC })
           },
         }, copy('wallpaperDynamic')),
       ),
       custom || builtin || dynamic ? null : React.createElement('span', { className: 'dsh-deepcraft-settings-wallpaper-off' }, copy('wallpaperFileDesc')),
     ),
-    error === null ? null : React.createElement('div', { className: 'dsh-deepcraft-settings-wallpaper-error', role: 'alert' }, error),
+    error !== null || readError !== null
+      ? React.createElement('div', { className: 'dsh-deepcraft-settings-wallpaper-error', role: 'alert' }, error ?? readError)
+      : null,
   )
 }
 
@@ -321,7 +337,7 @@ function WallpaperBuiltinControl(props: SettingsRowView) {
           'aria-pressed': id === active ? 'true' : 'false',
           'aria-label': copy(`wallpaperBuiltin_${id}` as keyof typeof COPY),
           onClick: () => {
-            noteWallpaperAnswer(WALLPAPER_BUILTIN)
+            noteWallpaperAnswer()
             props.write({ wallpaperSource: WALLPAPER_BUILTIN, wallpaperBuiltinId: id })
           },
         },

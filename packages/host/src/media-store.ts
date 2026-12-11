@@ -6,8 +6,10 @@
  * to the byte signature where a format has one, and a bounded body read for
  * the upload.
  */
+import { randomUUID } from 'node:crypto'
 import { createReadStream, mkdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { PACKAGE_NAME } from '@dsh-deepcraft/contracts/package'
 import type { DshContext, DshRequest, DshResponse } from '@dsh-deepcraft/engine/node/dsh'
 import { pluginPath } from './harness-home.js'
 import { endSocketAfterAnswer, fenceRefused, methodRefused, readRequestBody, sendJson } from '@dsh-deepcraft/engine/node/http'
@@ -32,6 +34,41 @@ export interface MediaFile {
   /** Changes whenever the bytes do: mtime and size together. */
   version: string
   size: number
+}
+
+/** Cleaning an unused copy must neither invalidate an installed file nor hide a failed write. */
+function discardMediaFile(ctx: DshContext, path: string) {
+  try {
+    rmSync(path, { force: true })
+  } catch (error) {
+    ctx.logger?.warn?.(`${PACKAGE_NAME} could not remove an unused media file (${String(error)})`)
+  }
+}
+
+function replaceMediaFile(ctx: DshContext, temporary: string, target: string) {
+  try {
+    renameSync(temporary, target)
+    return
+  } catch (error) {
+    // Windows refuses to overwrite an open destination. Its read handles keep
+    // reading the old bytes after the file moves to a different name.
+    if (process.platform !== 'win32' || (error as NodeJS.ErrnoException).code !== 'EPERM'
+      || statSync(target, { throwIfNoEntry: false })?.isFile() !== true) throw error
+  }
+  const previous = `${target}.${randomUUID()}.previous`
+  renameSync(target, previous)
+  try {
+    renameSync(temporary, target)
+  } catch (error) {
+    // Keep the previous file available if the replacement cannot be installed.
+    try {
+      renameSync(previous, target)
+    } catch (restoreError) {
+      throw new AggregateError([error, restoreError], `Media replacement failed and the previous file remains at ${previous}`)
+    }
+    throw error
+  }
+  discardMediaFile(ctx, previous)
 }
 
 /**
@@ -63,8 +100,13 @@ export function createMediaStore<K extends string>(ctx: DshContext, opts: MediaS
     mkdirSync(dir(), { recursive: true })
     const target = join(dir(), `${kind}.${extension}`)
     const temporary = `${target}.${process.pid}.tmp`
-    writeFileSync(temporary, bytes)
-    renameSync(temporary, target)
+    try {
+      writeFileSync(temporary, bytes)
+      replaceMediaFile(ctx, temporary, target)
+    } catch (error) {
+      discardMediaFile(ctx, temporary)
+      throw error
+    }
     for (const other of Object.values(opts.types)) {
       if (other !== extension) rmSync(join(dir(), `${kind}.${other}`), { force: true })
     }

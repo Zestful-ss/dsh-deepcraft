@@ -223,6 +223,9 @@ export function createSettingsBinding(options: SettingsBindingOptions) {
       return settle
     },
 
+    /** The settlement of the writes this binding has already queued. */
+    pending() { return writes },
+
     /** Release the form and directory subscriptions this binding opened. */
     dispose() {
       if (formUnsubscribe !== null) {

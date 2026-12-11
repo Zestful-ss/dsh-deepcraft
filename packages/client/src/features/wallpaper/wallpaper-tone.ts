@@ -1,4 +1,3 @@
-import { PALETTE_HOST, WALLPAPER_BUILTIN, WALLPAPER_CUSTOM } from '../../constants'
 import { decodeImage, placeLastOnBody } from '../../shared/body-mount'
 import type { Prefs } from '../../constants'
 
@@ -25,12 +24,6 @@ interface AccentColor {
 /** The public handle of one wallpaper tone layer. */
 export interface WallpaperTone {
   sync(prefs: Prefs): void
-  /**
-   * Drop the colour sampled from a picture the page is leaving — a replaced
-   * video, a source about to decode — while the vignette and grain stay: the
-   * layer belongs to the wallpaper state, the accent to one frame of it.
-   */
-  forget(): void
   extractFromImage(url: string): void
   extractFromVideo(video: HTMLVideoElement): void
   clear(): void
@@ -131,12 +124,7 @@ export function createWallpaperTone(): WallpaperTone {
     document.body.style.setProperty(GRAIN_PROPERTY, String(next.wallpaperGrain))
     if (next.wallpaperAccent) writeAccent()
     else removeAccent()
-    const wallpapered = next.wallpaperSource === WALLPAPER_CUSTOM || next.wallpaperSource === WALLPAPER_BUILTIN
-    if (next.palette === PALETTE_HOST || !wallpapered) {
-      clear()
-      return
-    }
-    // The body's marker lets the sheet make the tone a stacking context.
+    // The renderer mounts this only while media is shown under the effective palette.
     placeLastOnBody(root)
     document.body.setAttribute('data-dsh-deepcraft-wallpaper-tone', '')
   }
@@ -178,7 +166,6 @@ export function createWallpaperTone(): WallpaperTone {
 
   return {
     sync,
-    forget: clearAccent,
     extractFromImage,
     extractFromVideo,
     clear,

@@ -217,6 +217,11 @@ export function resolveMascot(current: Prefs) {
  */
 let saving: { count: number } = { count: 0 }
 
+/** The existing save queue settles after it adopts the Host's answers (D75). */
+export function prefsWritesTail(): Promise<void> | null {
+  return saving.count === 0 ? null : binding.pending()
+}
+
 /**
  * Write a partial preference change through the official form. The document
  * carries `SAVING_ATTR` from the call until the write settles — the mirrored

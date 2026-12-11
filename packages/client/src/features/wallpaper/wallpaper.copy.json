@@ -43,6 +43,10 @@
     "zh": "保存失败：{value}",
     "en": "Saving failed: {value}"
   },
+  "wallpaperReadFailed": {
+    "zh": "读取壁纸状态失败：{value}",
+    "en": "Reading the wallpaper status failed: {value}"
+  },
   "wallpaperVisibilityTitle": {
     "zh": "壁纸可见度",
     "en": "Wallpaper visibility"
