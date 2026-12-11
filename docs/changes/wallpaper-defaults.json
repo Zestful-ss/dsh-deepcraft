@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-11",
-  "group": "fixes",
-  "order": 4,
-  "external": false,
-  "zh": "修复新装默认佩戴内置壁纸遮住纸纹的问题，出厂地面恢复为配色自己的画布；修复移除自定义壁纸后来源仍停在自定义、画布不恢复的问题。",
-  "en": "Fix a fresh install wearing a built-in wallpaper over the paper grain; the factory ground is the palette's own canvas again. Fix removing a custom wallpaper leaving the source on custom, so the canvas never came back."
-}

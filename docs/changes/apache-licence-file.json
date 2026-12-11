@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-11",
-  "group": "fixes",
-  "order": 5,
-  "external": false,
-  "zh": "修复发布包缺少 Apache-2.0 许可证全文的问题：纸张纹理素材所依据的许可证文本随包发放。",
-  "en": "Fix the published package missing the Apache-2.0 licence text: the licence the paper texture is used under now travels inside the package."
-}

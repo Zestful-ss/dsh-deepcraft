@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-11",
-  "group": "fixes",
-  "order": 3,
-  "external": false,
-  "zh": "修复设置页说明文字对比度过低的问题：三级文字令牌加深并纳入 4.5:1 对比度契约。",
-  "en": "Fix the settings rows' description text falling short on contrast: the tertiary label token deepens and joins the 4.5:1 contrast contract."
-}

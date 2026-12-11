@@ -4,9 +4,11 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.49.1] - 2026-12-11
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.49.1) | [English](#en-0.49.1)
+
+<h3 id="cn-0.49.1">体验优化</h3>
 
 - 凹槽控件落实到出厂外观：滑块轨道压成凹槽、下拉框佩戴内影与纸感箭头；EB Garamond 成为出厂正文字体；预览页的配色下拉只剩常青花园与跟随宿主。
 
@@ -19,7 +21,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 - 修复新装默认佩戴内置壁纸遮住纸纹的问题，出厂地面恢复为配色自己的画布；修复移除自定义壁纸后来源仍停在自定义、画布不恢复的问题。
 - 修复发布包缺少 Apache-2.0 许可证全文的问题：纸张纹理素材所依据的许可证文本随包发放。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.49.1">Improvements</h3>
 
 - The grooved controls reach the factory appearance: slider rails press into their groove, selects wear the inset shade and the paper-language chevron; EB Garamond becomes the factory prose font; the preview page's palette picker narrows to evergarden and the host.
 
