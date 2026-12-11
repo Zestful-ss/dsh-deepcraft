@@ -1,6 +1,7 @@
 import { readPrefs, subscribePrefs } from '../../core/prefs'
-import { PALETTE_HOST, WALLPAPER_DYNAMIC } from '../../constants'
+import { PALETTE_ATTR, PALETTE_HOST, WALLPAPER_DYNAMIC } from '../../constants'
 import { placeLastOnBody } from '../../shared/body-mount'
+import { subscribeMutations } from '@dsh-deepcraft/engine/bus'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
 import type manifest from './dynamic-wallpaper.manifest'
@@ -45,12 +46,16 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
    * Follow the switch: the layer stands only while the dynamic source is on
    * and the palette shows it — under "follow the host" the shell keeps the
    * host's own paint and the layer has nowhere to show through (D80), the
-   * same answer the reader's own wallpaper gives in features/wallpaper.
+   * same answer the reader's own wallpaper gives in features/wallpaper. The
+   * palette answer is the document's, not the preference's: the palette
+   * cards' hover preview writes the attribute ahead of any stored value
+   * (settings-tab-appearance.ts), and the stylesheets gate on it alone.
    */
   function sync() {
     if (!alive) return
     const prefs = readPrefs()
-    const wanted = prefs.wallpaperSource === WALLPAPER_DYNAMIC && prefs.palette !== PALETTE_HOST
+    const palette = document.body.getAttribute(PALETTE_ATTR) ?? prefs.palette
+    const wanted = prefs.wallpaperSource === WALLPAPER_DYNAMIC && palette !== PALETTE_HOST
     if (!wanted) {
       remove()
       return
@@ -75,12 +80,17 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   }
 
   const offPrefs = subscribePrefs(sync)
+  const offPalette = subscribeMutations(document.body, {
+    attributes: true,
+    attributeFilter: [PALETTE_ATTR],
+  }, () => sync())
   ui.dynamicWallpaper = { sync }
   sync()
 
   return () => {
     alive = false
     offPrefs()
+    offPalette()
     remove()
     delete ui.dynamicWallpaper
   }

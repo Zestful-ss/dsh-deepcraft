@@ -1,4 +1,4 @@
-import { QUIET_ATTR, WALLPAPER_BUILTIN, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO, WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_MEDIA_ATTR, WALLPAPER_MOUNT_ATTR, WALLPAPER_MOTION_DYNAMIC, WALLPAPER_SHOWN_ATTR } from '../../constants'
+import { PALETTE_ATTR, QUIET_ATTR, WALLPAPER_BUILTIN, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO, WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_MEDIA_ATTR, WALLPAPER_MOUNT_ATTR, WALLPAPER_MOTION_DYNAMIC, WALLPAPER_SHOWN_ATTR } from '../../constants'
 import { PALETTE_HOST } from '@dsh-deepcraft/contracts/prefs'
 import { WALLPAPERS } from 'virtual:dsh-deepcraft/generated'
 import { motionReduced, readPrefs, subscribePrefs } from '../../core/prefs'
@@ -93,6 +93,16 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     }
     return readWallpaper()
   }
+
+  /**
+   * The palette the page actually paints with: the document attribute the
+   * palette cards' hover preview writes ahead of any preference (settings-tab-appearance.ts).
+   * The stylesheets gate on that attribute alone, so the renderer must answer
+   * the same value — the preview flipping the document to the host hides the
+   * canvas picture at once, and a shown marker left behind would tell the
+   * glass scaling the wallpaper is still up (theme/material.css).
+   */
+  const effectivePalette = () => document.body.getAttribute(PALETTE_ATTR) ?? readPrefs().palette
 
   /** One amount as the document carries it right now — a slider's draft custom property outranks the stored preference. */
   const wallpaperAmount = (name: string, fallback: number) => {
@@ -218,6 +228,10 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
 
   /** Take both wallpaper surfaces down: the html canvas, the body's layer and the tone over them. */
   const clearSurfaces = () => {
+    // An image paint can still be decoding when the surfaces come down; its
+    // settles are retired with the rest, so the marker of whatever stands next
+    // is never one late failure's to clear.
+    paintSeq += 1
     tone.clear()
     document.documentElement.removeAttribute(WALLPAPER_MOUNT_ATTR)
     document.documentElement.style.removeProperty(IMAGE_PROPERTY)
@@ -250,7 +264,9 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
   /**
    * Paint an image into the document canvas. The mount attribute, the veil and
    * the image go on together each sync, so a visibility or canvas-colour change
-   * under the same file still repaints.
+   * under the same file still repaints. The file decodes before the page is
+   * marked as showing it — the bare handover includes it — so a file that
+   * cannot be decoded never carries the shown marker the canvas gates read.
    */
   const paintImage = (file: WallpaperFile) => {
     const prefs = readPrefs()
@@ -264,7 +280,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       const bake = filter !== WALLPAPER_FILTER_NONE || (blur > 0 && !prefs.wallpaperLite)
       const urlPromise = bake
         ? processToUrl(file, prefs.wallpaperLite ? 0 : blur, filter)
-        : Promise.resolve(file.url)
+        : decodeImage(file.url, 'wallpaper image failed to decode').then(() => file.url)
       void urlPromise.then(url => {
         if (dead || seq !== paintSeq || paintedKey !== key) {
           if (url.startsWith('blob:')) URL.revokeObjectURL(url)
@@ -283,8 +299,12 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
         if (outgoing !== null && outgoing !== url) fadeOut(outgoing)
       }, () => {
         // A filter or blur pass that fails, or a file that cannot decode,
-        // leaves the page without wallpaper rather than a broken half-state (D12).
-        if (seq === paintSeq) {
+        // leaves the page without wallpaper rather than a broken half-state
+        // (D12). The key is what the settle still belongs to: a newer paint —
+        // or the video branch, which bumps the paint sequence — retires the
+        // key, and a late failure of a picture the page already left must not
+        // clear the marker of what stands in its place.
+        if (paintedKey === key) {
           paintedKey = null
           document.documentElement.style.removeProperty(IMAGE_PROPERTY)
           document.documentElement.removeAttribute(WALLPAPER_MOUNT_ATTR)
@@ -309,14 +329,19 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       }
     }
     current = currentFile()
-    const mountsVideo = current !== null && current.state.video === true && prefs.palette !== PALETTE_HOST
+    const palette = effectivePalette()
+    const mountsVideo = current !== null && current.state.video === true && palette !== PALETTE_HOST
     document.body.setAttribute(WALLPAPER_MEDIA_ATTR, mountsVideo ? 'video' : '')
-    if (current === null || prefs.palette === PALETTE_HOST) {
+    if (current === null || palette === PALETTE_HOST) {
       clearSurfaces()
       return
     }
     tone.sync(prefs)
     if (current.state.video === true) {
+      // A video replaces any image paint outright, in flight or not: the bump
+      // retires the paint's settles, success or failure, and the failure of a
+      // picture already left behind never clears this video's marker.
+      paintSeq += 1
       document.documentElement.removeAttribute(WALLPAPER_MOUNT_ATTR)
       document.documentElement.style.removeProperty(IMAGE_PROPERTY)
       document.documentElement.style.removeProperty(VEIL_PROPERTY)
@@ -325,18 +350,39 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       paintedKey = null
       if (video === null) {
         const element = document.createElement('video')
+        // The shown marker follows the first decoded frame: a file the video
+        // cannot decode never tells the shell's gates a wallpaper is up, and
+        // an error arriving late takes the marker back — but only while the
+        // element is still the one the layer plays, so a replaced video's
+        // late error cannot unmark the picture that took its place.
         element.addEventListener('loadeddata', () => {
-          if (!dead && video === element) tone.extractFromVideo(element)
+          if (!dead && video === element) {
+            document.body.setAttribute(WALLPAPER_SHOWN_ATTR, '')
+            tone.extractFromVideo(element)
+          }
+        })
+        element.addEventListener('error', () => {
+          if (!dead && video === element) {
+            // The frame the layer showed for the file is gone with the
+            // marker; the veil is what a broken source keeps from the shell.
+            document.body.removeAttribute(WALLPAPER_SHOWN_ATTR)
+            tone.clear()
+            video = null
+            element.remove()
+          }
         })
         video = element
         layer.replaceChildren(video)
       }
       if (video.getAttribute('src') !== current.url) {
+        document.body.removeAttribute(WALLPAPER_SHOWN_ATTR)
         video.muted = true
         video.loop = true
         video.setAttribute('playsinline', '')
         video.src = current.url
         video.load()
+      } else if (video.readyState >= 2) {
+        document.body.setAttribute(WALLPAPER_SHOWN_ATTR, '')
       }
       if (!mounted) {
         document.body.appendChild(layer)
@@ -345,7 +391,6 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
         // again keeps it after the video it covers.
         tone.sync(prefs)
       }
-      document.body.setAttribute(WALLPAPER_SHOWN_ATTR, '')
       // The ghost lands after the video in the layer, so it dissolves over it.
       if (outgoing !== null) fadeOut(outgoing)
       if (plays()) {
@@ -376,11 +421,18 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
   // The amount sliders preview through the body's own custom properties
   // before their preference lands; an image's veil and blurred bitmap are
   // baked from the stored value, so a live draft must repaint them itself.
+  // The palette attribute joins the watch: the palette cards' hover preview
+  // writes it ahead of any preference, and the video or image standing on the
+  // page must answer the flip the moment the document says "follow the host".
   const offDraft = subscribeMutations(document.body, {
     attributes: true,
-    attributeFilter: ['style'],
+    attributeFilter: ['style', PALETTE_ATTR],
     attributeOldValue: true,
   }, records => {
+    if (records.some(record => record.attributeName === PALETTE_ATTR)) {
+      sync()
+      return
+    }
     if (records.some(record => {
       const before = record.oldValue ?? ''
       const after = document.body.getAttribute('style') ?? ''

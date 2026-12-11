@@ -98,6 +98,35 @@ function wallpaperScenario({ check }) {
     prompt: 'hello there',
     async beforeSend({ page }) {
       try {
+        // The file route's writes are evidence in both orderings below, and a
+        // patched-once fetch is the only witness that never lies about whether
+        // a DELETE was issued at all: every delete is logged with its settle
+        // time, and the failure half asks for its refusal through a flag on
+        // the same patch rather than a second wrapper around it. The wrapper
+        // adds one microtask to the route's answers, nothing more.
+        await page.evaluate((route) => {
+          const original = window.fetch.bind(window)
+          window.__deepcraftFetchLog = { deletes: [], refuseNext: false }
+          window.fetch = (input, init) => {
+            if (init !== undefined && init.method === 'DELETE' && String(input).includes(route)) {
+              const entry = { started: Date.now(), settled: null, refused: window.__deepcraftFetchLog.refuseNext }
+              window.__deepcraftFetchLog.deletes.push(entry)
+              if (entry.refused) {
+                window.__deepcraftFetchLog.refuseNext = false
+                entry.settled = Date.now()
+                return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'read-only test refusal' }), { status: 403, headers: { 'content-type': 'application/json' } }))
+              }
+              return original(input, init).then((response) => {
+                entry.settled = Date.now()
+                return response
+              }, (reason) => {
+                entry.settled = Date.now()
+                throw reason
+              })
+            }
+            return original(input, init)
+          }
+        }, ROUTES.file)
         read.upload = await uploadPng(page, ROUTES.file)
         read.status = await page.evaluate(async (route) => (await fetch(route)).json(), ROUTES.status)
         await pickSource(page, SKIN.custom)
@@ -110,31 +139,37 @@ function wallpaperScenario({ check }) {
         // The remove button's own path: back to custom, then one press on
         // 移除 must delete the file first and turn the source off only after
         // the host half answers, or the page would say the wallpaper is off
-        // while the file still sits in place.
+        // while the file still sits in place. The ordering is read off the
+        // fetch log and a mutation observer stamped in the page itself: a
+        // source written off before the DELETE settles shows up as the two
+        // times crossing, however fast either one moves.
         await pickSource(page, SKIN.custom)
+        await page.evaluate(() => {
+          new MutationObserver((records) => {
+            if (window.__deepcraftOffAt !== undefined) return
+            if (records.some((record) => document.body.getAttribute(record.attributeName) === 'off')) window.__deepcraftOffAt = Date.now()
+          }).observe(document.body, { attributes: true, attributeFilter: ['data-dsh-deepcraft-wallpaper'] })
+        })
         const removing = await wallpaperRow(page)
         await removing.getByRole('button', { name: /^(移除|Remove)$/ }).click()
         await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'off', undefined, { timeout: 15000 }).catch(() => {})
         read.goneAfterRemove = await page.evaluate(async (route) => (await fetch(route)).json(), ROUTES.status)
+        read.removeOrdering = await page.evaluate(() => ({
+          offAt: window.__deepcraftOffAt ?? null,
+          deletes: (window.__deepcraftFetchLog?.deletes ?? []).map((entry) => ({ started: entry.started, settled: entry.settled, refused: entry.refused })),
+        }))
         await page.waitForTimeout(300)
         read.afterRemove = await readPage(page)
         // The failure half of the same ordering: a DELETE the route refuses
         // must leave the file and the source where they were. The refusal is
-        // the page's own fetch patched for the one request — the host half's
-        // route has no failure mode of its own to ask for — and the write is
-        // handed back before the picker sees it again.
+        // the page's own fetch answering for the one request — the host half's
+        // route has no failure mode of its own to ask for — and the log the
+        // patch keeps is the proof the DELETE was issued at all.
         await uploadPng(page, ROUTES.file)
         await pickSource(page, SKIN.custom)
         await page.waitForTimeout(400)
         await page.evaluate(() => {
-          const original = window.fetch.bind(window)
-          window.__deepcraftOriginalFetch = original
-          window.fetch = (input, init) => {
-            if (init !== undefined && init.method === 'DELETE' && String(input).includes('/dsh-deepcraft/wallpaper/file')) {
-              return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'read-only test refusal' }), { status: 403, headers: { 'content-type': 'application/json' } }))
-            }
-            return original(input, init)
-          }
+          window.__deepcraftFetchLog.refuseNext = true
         })
         const refusing = await wallpaperRow(page)
         await refusing.getByRole('button', { name: /^(移除|Remove)$/ }).click()
@@ -142,11 +177,8 @@ function wallpaperScenario({ check }) {
         read.failedRemove = await page.evaluate(async (route) => ({
           source: document.body.getAttribute('data-dsh-deepcraft-wallpaper'),
           file: (await (await fetch(route)).json()).wallpaper,
+          refusedDeletes: (window.__deepcraftFetchLog?.deletes ?? []).filter((entry) => entry.refused).length,
         }), ROUTES.status)
-        await page.evaluate(() => {
-          if (window.__deepcraftOriginalFetch !== undefined) window.fetch = window.__deepcraftOriginalFetch
-          delete window.__deepcraftOriginalFetch
-        })
         await page.keyboard.press('Escape')
         await page.waitForTimeout(300)
         // A built-in video keeps the body's own layer: the html canvas stays
@@ -247,7 +279,14 @@ function wallpaperScenario({ check }) {
         check('来源关掉后画布回到纯色', read.off?.attribute === 'off' && read.off?.mount === null && read.off?.shown === false, JSON.stringify(read.off)),
         check('移除按钮把来源一并关掉，画布不再按有壁纸处理', read.afterRemove?.attribute === 'off' && read.afterRemove?.mount === null, JSON.stringify(read.afterRemove)),
         check('移除按钮的动作一落定，宿主半边的文件就已经删除', read.goneAfterRemove?.ok === true && read.goneAfterRemove?.wallpaper === null, JSON.stringify(read.goneAfterRemove)),
-        check('删除被拒绝时文件与来源都留在原处', read.failedRemove?.source === 'custom' && read.failedRemove?.file !== null && read.failedRemove?.file !== undefined, JSON.stringify(read.failedRemove)),
+        check('删除在来源关闭之前落定：DELETE 确曾发出，且其落定不晚于来源属性的关闭',
+          (() => {
+            const deletes = (read.removeOrdering?.deletes ?? []).filter((entry) => !entry.refused && entry.settled !== null)
+            return deletes.length > 0 && read.removeOrdering?.offAt !== null && deletes.every((entry) => entry.settled <= read.removeOrdering.offAt)
+          })(),
+          JSON.stringify(read.removeOrdering)),
+        check('删除被拒绝时文件与来源都留在原处，且拒绝的 DELETE 确曾发出',
+          read.failedRemove?.source === 'custom' && read.failedRemove?.file !== null && read.failedRemove?.file !== undefined && (read.failedRemove?.refusedDeletes ?? 0) > 0, JSON.stringify(read.failedRemove)),
         check('移除之后状态里没有壁纸', read.removed?.ok === true && read.removed?.wallpaper === null, JSON.stringify(read.removed)),
         check('控制台没有异常', problems.length === 0, problems.slice(0, 3).join(' | ')),
       ]

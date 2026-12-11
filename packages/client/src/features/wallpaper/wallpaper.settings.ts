@@ -24,6 +24,7 @@ import { BACKGROUND_OPACITY_ATTR, BACKGROUND_OPACITY_VAR } from '../../constants
 import { WALLPAPER_MAX_BYTES, WALLPAPER_TYPES } from '@dsh-deepcraft/contracts/wallpaper'
 import { WALLPAPERS } from 'virtual:dsh-deepcraft/generated'
 import { loadWallpaper, readWallpaper, removeWallpaper, subscribeWallpaper, uploadWallpaper } from '../../shared/custom-wallpaper'
+import { readPrefs, subscribePrefs } from '../../core/prefs'
 import { featureCopy } from '../../core/i18n'
 import COPY from './wallpaper.copy.json'
 import type { SettingsRowView } from '../../core/feature'
@@ -130,10 +131,22 @@ function WallpaperSourceControl(props: SettingsRowView) {
           // The source turns off only after the file is gone: turning it off
           // first would close the choice while a failed DELETE leaves the
           // file in place, and the wallpaper would sit in the host half with
-          // the page already saying it is off.
-          onClick: () => run(removeWallpaper().then(() => {
-            if (props.prefs.wallpaperSource === WALLPAPER_CUSTOM) props.write({ wallpaperSource: WALLPAPER_OFF })
-          })),
+          // the page already saying it is off. Whether the source is still
+          // the custom one is read when the write lands, never from this
+          // render's props: a switch to the bundled or dynamic pick made
+          // while the delete was in flight is the newer answer, and the
+          // success of an older removal does not close over it.
+          onClick: () => {
+            let strayed = false
+            const off = subscribePrefs(prefs => {
+              if (prefs.wallpaperSource !== WALLPAPER_CUSTOM) strayed = true
+            })
+            run(removeWallpaper()
+              .then(() => {
+                if (!strayed && readPrefs().wallpaperSource === WALLPAPER_CUSTOM) props.write({ wallpaperSource: WALLPAPER_OFF })
+              })
+              .finally(() => off()))
+          },
         }, copy('wallpaperRemove')),
       ),
     ),
