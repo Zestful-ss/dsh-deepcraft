@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This package includes material from the projects below. Each keeps its own license; the MIT license of this package does not relicense it.
+This package includes material from the projects below. Each keeps its own license; the MIT license of this package does not relicense it. The full text of the Apache License 2.0, under which the Cindy artwork and the HanaAgent design values below are used, travels beside this file as `LICENSE-Apache-2.0.txt`.
 
 ## Petdex
 
