@@ -157,8 +157,9 @@ line height and spacing its own rules give it.
 
 - **Interface** — chrome and body (`--dsw-font-family`). `Follow the host`
   leaves the host's own token untouched.
-- **Prose** — Markdown body and headings (`--dsh-deepcraft-font-prose`); it
-  follows the interface by default.
+- **Prose** — Markdown body and headings (`--dsh-deepcraft-font-prose`); the
+  factory face is EB Garamond, and it follows the interface only when the
+  reader chooses it.
 - **Code** — code blocks, inline code and technical labels
   (`--ds-font-family-code`). `Follow the host` leaves the host's own token
   untouched.
