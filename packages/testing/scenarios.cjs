@@ -15,8 +15,10 @@ const { longSessionScenario } = require('./long-session.cjs')
 const { sidebarRailScenario } = require('./sidebar-rail.cjs')
 const { remoteSettingsScenario } = require('./remote-settings.cjs')
 const { hostVisibilityScenario } = require('./host-visibility.cjs')
+const { overlayBudgetScenario } = require('./overlay-budget.cjs')
 const { customBrandScenario } = require('./custom-brand.cjs')
 const { wallpaperScenario } = require('./wallpaper.cjs')
+const { surfaceOpacityScenario } = require('./surface-opacity.cjs')
 const { recentScenario } = require('./recent.cjs')
 const { petdexScenario } = require('./petdex.cjs')
 const { paletteScenario, legacyScenario } = require('./palette.cjs')
@@ -81,6 +83,8 @@ const SCENARIOS = {
   desktopHeader: desktopHeaderScenario({ check }),
   /** The host's own footer controls under the skin: the Cordis action and the outage button. */
   hostVisibility: hostVisibilityScenario({ check }),
+  /** The first-run dismissal's one budget: a late dialog, an exhausted action allowance and the deadline (dsh-web.cjs). */
+  overlayBudget: overlayBudgetScenario({ check }),
   /** The host's own layout with the skin's sheet on and off, and its controls pressed (native-layout.cjs, D81). */
   nativeLayout: nativeLayoutScenario({ check }),
   /** A scripted answer: the reader's message, the thought, the markdown. */
@@ -260,6 +264,7 @@ const SCENARIOS = {
   /** The reader's own brand images through the host half's routes and on the real shell (packages/testing/custom-brand.cjs, D80). */
   customBrand: customBrandScenario({ check }),
   wallpaper: wallpaperScenario({ check }),
+  surfaceOpacity: surfaceOpacityScenario({ check }),
   recent: recentScenario({ check }),
   /** Complete Petdex packages imported into the real host and kept as one pet across palettes (packages/testing/petdex.cjs, D80). */
   petdex: petdexScenario({ check }),

@@ -53,43 +53,60 @@ const readPage = (page) => page.evaluate(() => {
   // answer is which surface actually stands under the text — the settings
   // sheet's cards are translucent answers of their own — so the ground is
   // walked off the live page, never assumed.
-  const channels = (css) => {
-    const srgb = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(String(css).trim())
-    if (srgb !== null) return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255]
-    const parts = String(css).match(/[\d.]+/g) ?? []
-    return [Number(parts[0] ?? 0), Number(parts[1] ?? 0), Number(parts[2] ?? 0)]
+  const colourOf = (css) => {
+    const text = String(css).trim()
+    const srgb = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?/.exec(text)
+    if (srgb !== null) return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255, srgb[4] === undefined ? 1 : Number(srgb[4])]
+    const parts = (text.match(/[\d.]+/g) ?? []).map(Number)
+    return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts.length > 3 ? parts[3] : 1]
   }
-  const alphaOf = (css) => {
-    if (/^color\(srgb\s/.test(String(css).trim())) {
-      const slash = /\)\s*\/\s*([\d.]+)/.exec(String(css)) ?? /\s\/\s*([\d.]+)\)$/.exec(String(css))
-      return slash === null ? 1 : Number(slash[1])
-    }
-    const parts = String(css).match(/[\d.]+/g) ?? []
-    return parts.length > 3 ? Number(parts[3]) : 1
+  /** One paint over another, alpha and all: the order the surfaces are stacked in is the order this walks. */
+  const over = (paint, base) => {
+    const alpha = paint[3] + base[3] * (1 - paint[3])
+    if (alpha === 0) return [0, 0, 0, 0]
+    const channel = (at) => (paint[at] * paint[3] + base[at] * base[3] * (1 - paint[3])) / alpha
+    return [channel(0), channel(1), channel(2), alpha]
   }
-  const composite = (text, under, cover) => {
-    const over = channels(text)
-    const base = channels(under)
-    return `rgb(${over.map((value, at) => Math.round(value * cover + base[at] * (1 - cover))).join(', ')})`
-  }
+  const painted = (colour) => `rgb(${colour.slice(0, 3).map((value) => Math.round(value)).join(', ')})`
+  const windowCanvas = colourOf(canvas)
+  /**
+   * The ground under one node as the eye reaches it: the window's canvas first,
+   * then every ancestor's fill from the outermost inward. Walking the other way
+   * puts the nearest ancestor at the bottom of the stack, which is where a
+   * translucent card leaves the wrong colour under the words it carries.
+   */
   const groundUnder = (node) => {
-    let base = canvas
-    for (let ancestor = node.parentElement; ancestor !== null && ancestor !== document.documentElement; ancestor = ancestor.parentElement) {
-      const fill = getComputedStyle(ancestor).backgroundColor
-      const cover = alphaOf(fill)
-      if (cover > 0) base = composite(fill, base, cover)
+    const fills = []
+    for (let ancestor = node; ancestor !== null && ancestor !== document.documentElement; ancestor = ancestor.parentElement) {
+      fills.push(getComputedStyle(ancestor).backgroundColor)
     }
-    return base
+    let ground = windowCanvas
+    for (const fill of fills.reverse()) ground = over(colourOf(fill), ground)
+    return ground
   }
+  /**
+   * What the reader receives of one line: the text's own alpha composited onto
+   * its real ground, dimmed by the opacity of every control it stands in. A
+   * disabled control that dims as a whole takes its own words with it, and a
+   * readout that sits beside the control answers at its own strength.
+   */
   const reading = (node) => {
     if (node === null) return null
     let opacity = 1
     for (let ancestor = node; ancestor !== null; ancestor = ancestor.parentElement) opacity *= Number(getComputedStyle(ancestor).opacity)
-    return { color: getComputedStyle(node).color, opacity, ground: groundUnder(node) }
+    const ground = groundUnder(node)
+    const ink = colourOf(getComputedStyle(node).color)
+    return {
+      text: painted(over([ink[0], ink[1], ink[2], ink[3] * opacity], ground)),
+      ground: painted(ground),
+      colour: getComputedStyle(node).color,
+      alpha: ink[3],
+      opacity,
+    }
   }
-  // A disabled sub-row's description as the eye reads it: every ancestor's
-  // opacity multiplies down onto the text, and a row that dims as a whole
-  // takes the words with it.
+  // The sub-row of a disabled parent carries the description the control's
+  // refusal leaves standing, and its readout sits beside the dimmed control:
+  // both are read as the chain paints them.
   const desc = document.querySelector('.dsh-deepcraft-settings-row-sub[data-disabled] .dsh-deepcraft-settings-row-desc')
   const enabledDesc = document.querySelector('.dsh-deepcraft-settings-row:not(.dsh-deepcraft-settings-row-sub) .dsh-deepcraft-settings-row-desc')
   const sliderValue = document.querySelector('.dsh-deepcraft-settings-row-sub[data-disabled] .dsh-deepcraft-settings-wallpaper-value')
@@ -151,20 +168,10 @@ function contrast(a, b) {
   return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)
 }
 
-/** A computed colour as 0–255 channels; `color(srgb …)` writes them 0–1. */
-function colourChannels(css) {
-  const srgb = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(String(css).trim())
-  if (srgb !== null) return [Number(srgb[1]), Number(srgb[2]), Number(srgb[3])].map((value) => value * 255)
-  const hex = /^#([0-9a-f]{6})$/i.exec(String(css).trim())
-  if (hex !== null) return [0, 2, 4].map((at) => parseInt(hex[1].slice(at, at + 2), 16))
-  return String(css).match(/[\d.]+/g).slice(0, 3).map(Number)
-}
-
-/** A colour read at an opacity step over its surface: the row's text as the eye sees it. */
-function blended(text, surface, opacity) {
-  const over = colourChannels(text)
-  const under = colourChannels(surface)
-  return `rgb(${over.map((value, at) => Math.round(value * opacity + under[at] * (1 - opacity))).join(', ')})`
+/** What the reader receives of one line, in the page's own compositing: the text over its ground. */
+const readContrast = (page, key) => {
+  const line = page?.[key]
+  return line === null || line === undefined ? null : contrast(line.text, line.ground)
 }
 
 function paletteScenario({ check }) {
@@ -281,27 +288,21 @@ function paletteScenario({ check }) {
             link: contrast(light.prose, light.canvas).toFixed(2),
           })))
         // The description's ground is the surface the page actually paints
-        // under it, walked off the element's ancestors: the settings sheet's
-        // card answers are translucent over the canvas, so a contrast decided
+        // under it, walked off the element's ancestors from the outside in:
+        // the settings sheet's cards are translucent over the canvas, and the
+        // words themselves carry an alpha of their own, so a contrast decided
         // against the card's token alone passes text the reader cannot make
         // out on the lit ground beneath it.
-        const descContrast = (page) => page?.enabledDesc === null || page?.enabledDesc === undefined
-          ? null
-          : contrast(page.enabledDesc.color, page.enabledDesc.ground)
+        const lightDesc = readContrast(palettes.evergarden?.light, 'enabledDesc')
+        const darkDesc = readContrast(palettes.evergarden?.dark, 'enabledDesc')
         checks.push(check(`${id}：设置说明文字在其真实地面上的对比度不低于 4.5:1`,
-          (descContrast(light) ?? 0) >= 4.5 && (descContrast(dark) ?? 0) >= 4.5,
-          JSON.stringify({
-            lightDesc: descContrast(light)?.toFixed(2),
-            darkDesc: descContrast(dark)?.toFixed(2),
-          })))
-        // The row's own opacity, not only the colour token: a disabled row
-        // that dims as a whole multiplies the description's colour away.
-        const disabledDescContrast = (page) => page?.disabledDesc === null || page?.disabledDesc === undefined
-          ? null
-          : contrast(blended(page.disabledDesc.color, page.disabledDesc.ground, page.disabledDesc.opacity), page.disabledDesc.ground)
-        const lightDisabled = disabledDescContrast(palettes.evergarden?.light)
-        const darkDisabled = disabledDescContrast(palettes.evergarden?.dark)
-        checks.push(check(`${id}：禁用子行的说明文字按整行不透明度合成后仍不低于 4.5:1`,
+          lightDesc !== null && darkDesc !== null && lightDesc >= 4.5 && darkDesc >= 4.5,
+          JSON.stringify({ lightDesc: lightDesc?.toFixed(2), darkDesc: darkDesc?.toFixed(2) })))
+        // The row's own opacity, not only the colour token: a control that
+        // dims as a whole multiplies the description's colour away.
+        const lightDisabled = readContrast(palettes.evergarden?.light, 'disabledDesc')
+        const darkDisabled = readContrast(palettes.evergarden?.dark, 'disabledDesc')
+        checks.push(check(`${id}：禁用子行的说明文字按控件祖先的不透明度合成后仍不低于 4.5:1`,
           lightDisabled !== null && darkDisabled !== null && lightDisabled >= 4.5 && darkDisabled >= 4.5,
           JSON.stringify({
             lightDisabled: lightDisabled?.toFixed(2),
@@ -312,11 +313,8 @@ function paletteScenario({ check }) {
         // A disabled control's dimming belongs to what refuses input; the
         // slider's readout is information the row still owes the reader, so
         // it answers at full strength over the same real ground.
-        const sliderValueContrast = (page) => page?.sliderValue === null || page?.sliderValue === undefined
-          ? null
-          : contrast(blended(page.sliderValue.color, page.sliderValue.ground, page.sliderValue.opacity), page.sliderValue.ground)
-        const lightSliderValue = sliderValueContrast(palettes.evergarden?.light)
-        const darkSliderValue = sliderValueContrast(palettes.evergarden?.dark)
+        const lightSliderValue = readContrast(palettes.evergarden?.light, 'sliderValue')
+        const darkSliderValue = readContrast(palettes.evergarden?.dark, 'sliderValue')
         checks.push(check(`${id}：禁用滑块的数值读数不被控件的变暗拖下去，对比度不低于 4.5:1`,
           lightSliderValue !== null && darkSliderValue !== null && lightSliderValue >= 4.5 && darkSliderValue >= 4.5,
           JSON.stringify({

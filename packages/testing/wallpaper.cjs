@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * wallpaper.cjs — the reader's own wallpaper on the real host (D84).
+ * wallpaper.cjs — the reader's own wallpaper on the real host (D66, D84).
  *
  * Registered in the lane's scenario table (packages/testing/scenarios.cjs).
  *
@@ -8,13 +8,29 @@
  * picker sends it, and the source is switched on by its own control: an image
  * paints into the document element's canvas background (theme/wallpaper.css),
  * the sidebar column must give up its fill, and the canvas veil must ride over
- * the image as the gradient's colour at the stored visibility. Switching the
- * source off takes the canvas back to plain colour, and the file is removed
- * before the scenario ends so the home the next scenario boots on carries none.
+ * the image as the gradient's colour at the stored visibility.
+ *
+ * What the walk judges with it:
+ *
+ * - the removal's ordering. A DELETE is held at the route while the reader
+ *   picks another source, so the source read mid-flight and the answer read
+ *   after it are two readings of one page; a page closed and opened again
+ *   sends a replacement over the same flight; and a refusal is answered by the
+ *   route itself, so the file and the source staying put is the host's answer
+ *   and not a page that never asked.
+ * - the media's readiness. A video's bytes are held until the walk reads the
+ *   page before the first frame — no marker, no veil — and a still taking the
+ *   video's place is held the same way, with the canvas back to its ordinary
+ *   paint until the bitmap arrives. A file that cannot decode leaves nothing.
+ * - the palette preview and the paint's ownership. The host's palette card
+ *   puts the video aside with a hover and brings it back when the pointer
+ *   leaves, and the first frame and the error of the element left behind mark
+ *   nothing; a paint still decoding while the reader's next file arrives
+ *   settles into nothing when its decode finally fails.
  */
 'use strict'
 const { openSkinSettings } = require('./settings-route.cjs')
-const { uploadPng } = require('./media-fixture.cjs')
+const { PNG_BASE64, uploadPng } = require('./media-fixture.cjs')
 
 /** The routes under test (packages/contracts/src/routes.ts). */
 const ROUTES = {
@@ -28,9 +44,30 @@ const SKIN = {
   rowTitle: /^(壁纸|Wallpaper)$/,
   custom: /^(自定义|Custom)$/,
   builtin: /^(内置|Built-in)$/,
+  dynamic: /^(动态|Dynamic)$/,
+  image: /^(Dune Dawn)$/,
   video: /^(Cindy Window)$/,
   off: /^(关闭|Off)$/,
+  remove: /^(移除|Remove)$/,
+  filterTitle: /^(壁纸滤镜|Wallpaper filter)$/,
+  filterWarm: /^(暖|Warm)$/,
+  opacity: /^(表面不透明度|Surface opacity)$/,
+  colours: /^(配色|Colours)$/,
+  host: '.dsh-deepcraft-palette-card[data-palette="host"]',
 }
+
+/** The good file the picker sends, and one the host stores but no browser can decode. */
+const GOOD_PNG = Buffer.from(PNG_BASE64, 'base64')
+/** The same picture with trailing bytes: a second file with a version of its own, still decodable. */
+const OTHER_PNG = Buffer.concat([GOOD_PNG, Buffer.alloc(64, 0x20)])
+/** A PNG signature and nothing a decoder accepts after it. */
+const BROKEN_PNG = Buffer.concat([GOOD_PNG.subarray(0, 8), Buffer.from([0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0xff])])
+/** An MP4 box tag the host's signature check takes, with nothing a decoder can play. */
+const BROKEN_MP4 = Buffer.concat([Buffer.from([0x00, 0x00, 0x00, 0x20]), Buffer.from('ftypisom', 'latin1'), Buffer.alloc(64, 0x11)])
+
+/** The settings row under one title, by the label the interface language gives it. */
+const rowTitled = (page, title) => page.locator('.dsh-deepcraft-settings-row')
+  .filter({ has: page.locator('.dsh-deepcraft-settings-row-title').filter({ hasText: title }) }).first()
 
 /** Open the Appearance tab and answer the wallpaper row's locator. */
 async function wallpaperRow(page) {
@@ -41,28 +78,58 @@ async function wallpaperRow(page) {
     .filter({ has: page.locator('.dsh-deepcraft-settings-row-title').filter({ hasText: SKIN.rowTitle }) }).first()
 }
 
-/** Press one of the wallpaper source's three choices. */
-async function pickSource(page, choice) {
+/** Press one of the wallpaper source's choices. */
+async function pressSource(page, choice) {
   const row = await wallpaperRow(page)
   await row.getByRole('button', { name: choice }).click()
-  await page.waitForTimeout(600)
-  await page.keyboard.press('Escape')
-  await page.waitForTimeout(600)
+  await page.waitForTimeout(400)
 }
 
-/** The settings row under one title, by the label the interface language gives it. */
-const rowTitled = (page, title) => page.locator('.dsh-deepcraft-settings-row')
-  .filter({ has: page.locator('.dsh-deepcraft-settings-row-title').filter({ hasText: title }) }).first()
+/** Press the removal button of the file tile. */
+async function pressRemove(page) {
+  const row = await wallpaperRow(page)
+  await row.getByRole('button', { name: SKIN.remove }).click()
+}
 
 /** Switch the source to the built-in set and press one tile by its name. */
 async function pickBuiltin(page, name) {
   const row = await wallpaperRow(page)
   await row.getByRole('button', { name: SKIN.builtin }).click()
-  await page.waitForTimeout(400)
+  await page.waitForTimeout(300)
   await page.locator('.dsh-deepcraft-settings-wallpaper-builtin-item').filter({ hasText: name }).first().click()
+  await page.waitForTimeout(500)
+}
+
+/** One file sent through the tile's own picker, the way the reader's dialog sends it. */
+async function pickFile(page, file) {
+  await wallpaperRow(page)
+  await page.locator('.dsh-deepcraft-settings-wallpaper-buttons input[type="file"]').setInputFiles(file)
   await page.waitForTimeout(600)
-  await page.keyboard.press('Escape')
-  await page.waitForTimeout(600)
+}
+
+/**
+ * One of the bundled scenes sent through the picker as the reader's own video:
+ * the picker takes the bytes the built-in tiles carry, so the layer's request
+ * for the new file is a URL of its own that the walk can hold.
+ */
+async function pickBundledVideo(page, asset) {
+  await wallpaperRow(page)
+  await page.evaluate(async (source) => {
+    const bytes = await (await fetch(source)).blob()
+    const input = document.querySelector('.dsh-deepcraft-settings-wallpaper-buttons input[type="file"]')
+    const transfer = new DataTransfer()
+    transfer.items.add(new File([bytes], 'wallpaper.mp4', { type: 'video/mp4' }))
+    input.files = transfer.files
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }, asset)
+  await page.waitForTimeout(800)
+}
+
+/** The bundled video's address, read off the built-in row's own tile. */
+async function bundledVideo(page) {
+  await wallpaperRow(page)
+  const tile = page.locator('.dsh-deepcraft-settings-wallpaper-builtin-item').filter({ hasText: SKIN.video }).first()
+  return tile.locator('video').getAttribute('src')
 }
 
 /** What the page paints for the wallpaper and the shell it should stand down. */
@@ -71,174 +138,262 @@ const readPage = (page) => page.evaluate(() => {
   const style = getComputedStyle(html)
   const column = document.querySelector('[data-dsh-deepcraft-part~="sidebar-column"]')
   const root = document.querySelector('#root')
-  const pane = document.querySelector('[data-pane="conversation"]')
-  const sideRoot = document.querySelector('[data-dsh-deepcraft-part~="sidebar-root"]')
-  const docked = document.querySelector('[data-dsh-deepcraft-part~="rightbar-column"] [data-dsh-deepcraft-part~="panel-guide"]')
+  const layer = document.querySelector('[data-dsh-deepcraft-wallpaper-layer]')
+  const media = layer === null ? null : layer.firstElementChild
+  const mask = getComputedStyle(document.body, '::after')
   return {
     attribute: document.body.getAttribute('data-dsh-deepcraft-wallpaper'),
     shown: document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'),
     mount: html.getAttribute('data-dsh-deepcraft-wallpaper-mount'),
+    media: document.body.getAttribute('data-dsh-deepcraft-wallpaper-media'),
     image: style.getPropertyValue('--dsh-deepcraft-wallpaper-image').trim(),
-    // The veil rides the image as the html canvas's gradient layer.
     painted: style.backgroundImage,
-    columnFill: column === null ? null : getComputedStyle(column).backgroundColor,
-    // The skin's own canvas rules gate out under a wallpaper: an opaque fill
-    rootFill: root === null ? null : getComputedStyle(root).backgroundColor,
-    paneFill: pane === null ? null : getComputedStyle(pane).backgroundColor,
-    sideRootFill: sideRoot === null ? null : getComputedStyle(sideRoot).backgroundColor,
-    dockedFill: docked === null ? null : getComputedStyle(docked).backgroundColor,
     veil: style.getPropertyValue('--dsh-deepcraft-wallpaper-veil').trim(),
+    mask: mask.content === 'none' ? null : mask.backgroundColor,
+    tag: media === null ? null : media.tagName.toLowerCase(),
+    layer: layer !== null,
+    tone: document.body.hasAttribute('data-dsh-deepcraft-wallpaper-tone'),
+    dynamic: document.body.hasAttribute('data-dsh-deepcraft-dynamic-wallpaper'),
+    isolation: getComputedStyle(document.body).isolation,
+    canvas: getComputedStyle(document.body).backgroundColor,
+    columnFill: column === null ? null : getComputedStyle(column).backgroundColor,
+    rootFill: root === null ? null : getComputedStyle(root).backgroundColor,
+    factor: getComputedStyle(document.body).getPropertyValue('--dsh-deepcraft-background-opacity').trim(),
   }
 })
+
+/** The host half's answer about the file in place. */
+const statusOf = (page) => page.evaluate(async (route) => (await fetch(route)).json(), ROUTES.status)
+
+/** Wait until a Node-side condition holds, failing by name when it never does. */
+async function until(condition, what, timeoutMs = 20000) {
+  const started = Date.now()
+  while (!(await condition())) {
+    if (Date.now() - started > timeoutMs) throw new Error(`waited for ${what} and it never came`)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
+}
+
+/**
+ * Hold the requests one route carries, answering each on demand: the request
+ * reaches this process and waits for the walk, so the page's own state can be
+ * read while the answer is in flight. A request the filter lets through is sent
+ * on untouched.
+ */
+async function holdRoute(page, pattern, { method, when }) {
+  const held = []
+  const handler = (route) => {
+    const request = route.request()
+    if (request.method() !== method || (when !== undefined && !when(request.url()))) return route.continue()
+    held.push(route)
+  }
+  await page.route(pattern, handler)
+  return {
+    held,
+    async open(at = 0) { await held[at].continue() },
+    async fail(at = 0) { await held[at].abort() },
+    async stop() { await page.unroute(pattern, handler) },
+  }
+}
+
+/** Wait until the page marks the standing media as showing. */
+const waitShown = (page) => page.waitForFunction(() => document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'), undefined, { timeout: 20000 })
+
+/** Wait until the page has taken the wallpaper's surfaces down entirely. */
+const waitBare = (page) => page.waitForFunction(() => !document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown')
+  && document.body.getAttribute('data-dsh-deepcraft-wallpaper-mount') === null, undefined, { timeout: 20000 })
 
 function wallpaperScenario({ check }) {
   const read = {}
   return {
     script: 'greeting',
     prompt: 'hello there',
+    deadlineMs: 360000,
     async beforeSend({ page }) {
       try {
-        // The file route's writes are evidence in both orderings below, and a
-        // patched-once fetch is the only witness that never lies about whether
-        // a DELETE was issued at all: every delete is logged with its settle
-        // time, and the failure half asks for its refusal through a flag on
-        // the same patch rather than a second wrapper around it. The wrapper
-        // adds one microtask to the route's answers, nothing more.
-        await page.evaluate((route) => {
-          const original = window.fetch.bind(window)
-          window.__deepcraftFetchLog = { deletes: [], refuseNext: false }
-          window.fetch = (input, init) => {
-            if (init !== undefined && init.method === 'DELETE' && String(input).includes(route)) {
-              const entry = { started: Date.now(), settled: null, refused: window.__deepcraftFetchLog.refuseNext }
-              window.__deepcraftFetchLog.deletes.push(entry)
-              if (entry.refused) {
-                window.__deepcraftFetchLog.refuseNext = false
-                entry.settled = Date.now()
-                return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'read-only test refusal' }), { status: 403, headers: { 'content-type': 'application/json' } }))
-              }
-              return original(input, init).then((response) => {
-                entry.settled = Date.now()
-                return response
-              }, (reason) => {
-                entry.settled = Date.now()
-                throw reason
-              })
-            }
-            return original(input, init)
-          }
-        }, ROUTES.file)
+        // ---- the file, its status, and the source it turns on
         read.upload = await uploadPng(page, ROUTES.file)
-        read.status = await page.evaluate(async (route) => (await fetch(route)).json(), ROUTES.status)
-        await pickSource(page, SKIN.custom)
-        await page.waitForFunction(() => document.documentElement.getAttribute('data-dsh-deepcraft-wallpaper-mount') === 'image', undefined, { timeout: 15000 }).catch(() => {})
+        read.status = await statusOf(page)
+        await pressSource(page, SKIN.custom)
+        await waitShown(page)
         read.on = await readPage(page)
-        await pickSource(page, SKIN.off)
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'off', undefined, { timeout: 15000 }).catch(() => {})
-        await page.waitForTimeout(300)
+        await pressSource(page, SKIN.off)
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'off', undefined, { timeout: 20000 })
         read.off = await readPage(page)
-        // The remove button's own path: back to custom, then one press on
-        // 移除 must delete the file first and turn the source off only after
-        // the host half answers, or the page would say the wallpaper is off
-        // while the file still sits in place. The ordering is read off the
-        // fetch log and a mutation observer stamped in the page itself: a
-        // source written off before the DELETE settles shows up as the two
-        // times crossing, however fast either one moves.
-        await pickSource(page, SKIN.custom)
-        await page.evaluate(() => {
-          new MutationObserver((records) => {
-            if (window.__deepcraftOffAt !== undefined) return
-            if (records.some((record) => document.body.getAttribute(record.attributeName) === 'off')) window.__deepcraftOffAt = Date.now()
-          }).observe(document.body, { attributes: true, attributeFilter: ['data-dsh-deepcraft-wallpaper'] })
-        })
-        const removing = await wallpaperRow(page)
-        await removing.getByRole('button', { name: /^(移除|Remove)$/ }).click()
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'off', undefined, { timeout: 15000 }).catch(() => {})
-        read.goneAfterRemove = await page.evaluate(async (route) => (await fetch(route)).json(), ROUTES.status)
-        read.removeOrdering = await page.evaluate(() => ({
-          offAt: window.__deepcraftOffAt ?? null,
-          deletes: (window.__deepcraftFetchLog?.deletes ?? []).map((entry) => ({ started: entry.started, settled: entry.settled, refused: entry.refused })),
-        }))
-        await page.waitForTimeout(300)
-        read.afterRemove = await readPage(page)
-        // The failure half of the same ordering: a DELETE the route refuses
-        // must leave the file and the source where they were. The refusal is
-        // the page's own fetch answering for the one request — the host half's
-        // route has no failure mode of its own to ask for — and the log the
-        // patch keeps is the proof the DELETE was issued at all.
-        await uploadPng(page, ROUTES.file)
-        await pickSource(page, SKIN.custom)
+        // ---- one of the bundled scenes, through its own row
+        await pickBuiltin(page, SKIN.image)
+        await waitShown(page)
+        read.builtin = await readPage(page)
+
+        // ---- a DELETE held at the route, and the newer answer picked over it
+        await pressSource(page, SKIN.custom)
+        await waitShown(page)
+        const deletes = await holdRoute(page, '**/dsh-deepcraft/wallpaper/file*', { method: 'DELETE' })
+        await pressRemove(page)
+        await until(() => deletes.held.length === 1, 'the DELETE to reach the file route')
         await page.waitForTimeout(400)
-        await page.evaluate(() => {
-          window.__deepcraftFetchLog.refuseNext = true
-        })
-        const refusing = await wallpaperRow(page)
-        await refusing.getByRole('button', { name: /^(移除|Remove)$/ }).click()
-        await page.waitForTimeout(1200)
-        read.failedRemove = await page.evaluate(async (route) => ({
-          source: document.body.getAttribute('data-dsh-deepcraft-wallpaper'),
-          file: (await (await fetch(route)).json()).wallpaper,
-          refusedDeletes: (window.__deepcraftFetchLog?.deletes ?? []).filter((entry) => entry.refused).length,
-        }), ROUTES.status)
+        read.held = { page: await readPage(page), file: await statusOf(page) }
+        await pressSource(page, SKIN.builtin)
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'builtin', undefined, { timeout: 20000 })
+        await deletes.open(0)
+        await until(async () => (await statusOf(page)).wallpaper === null, 'the held DELETE to settle')
+        await page.waitForTimeout(600)
+        read.pickedDuring = { page: await readPage(page), file: await statusOf(page) }
+        await deletes.stop()
+
+        // ---- the same flight across a page closed and opened again
+        await uploadPng(page, ROUTES.file)
+        await pressSource(page, SKIN.custom)
+        await waitShown(page)
+        const reopening = await holdRoute(page, '**/dsh-deepcraft/wallpaper/file*', { method: 'DELETE' })
+        await pressRemove(page)
+        await until(() => reopening.held.length === 1, 'the second DELETE to reach the file route')
         await page.keyboard.press('Escape')
-        await page.waitForTimeout(300)
-        // A built-in video keeps the body's own layer: the html canvas stays
-        // unmounted, and the body becomes the stacking context a negative-z
-        // layer needs on the desktop compositor.
-        await pickBuiltin(page, SKIN.video)
-        await page.waitForFunction(() => document.querySelector('[data-dsh-deepcraft-wallpaper-layer] video') !== null, undefined, { timeout: 15000 }).catch(() => {})
-        read.video = await page.evaluate(() => {
-          const layer = document.querySelector('[data-dsh-deepcraft-wallpaper-layer]')
-          const media = layer === null ? null : layer.firstElementChild
-          const column = document.querySelector('[data-dsh-deepcraft-part~="sidebar-column"]')
-          const veil = getComputedStyle(document.body, '::after')
-          return {
-            attribute: document.body.getAttribute('data-dsh-deepcraft-wallpaper'),
-            mediaAttr: document.body.getAttribute('data-dsh-deepcraft-wallpaper-media'),
-            mount: document.documentElement.getAttribute('data-dsh-deepcraft-wallpaper-mount'),
-            isolation: getComputedStyle(document.body).isolation,
-            layer: layer !== null,
-            tag: media === null ? null : media.tagName.toLowerCase(),
-            columnFill: column === null ? null : getComputedStyle(column).backgroundColor,
-            veil: veil.content === 'none' || veil.backgroundColor === 'rgba(0, 0, 0, 0)' ? null : veil.backgroundColor,
-          }
-        })
-        // Follow the host with the video still mounted and the surface
-        // opacity lowered: no wallpaper renders, so the shell answers as a
-        // bare window — the rendered attribute is gone, the column stops
-        // standing down, and the glass scaling reads the factor the same as
-        // it does without any wallpaper choice at all.
-        await wallpaperRow(page)
-        const slider = rowTitled(page, /^(表面不透明度|Surface opacity)$/).locator('input[type="range"]')
+        await page.waitForTimeout(600)
+        await pickFile(page, { name: 'replacement.png', mimeType: 'image/png', buffer: OTHER_PNG })
+        const replaced = await statusOf(page)
+        read.replacedDuring = { version: replaced.wallpaper?.version ?? null }
+        await reopening.open(0)
+        await until(async () => (await statusOf(page)).wallpaper === null, 'the second held DELETE to settle')
+        await page.waitForTimeout(800)
+        read.replacedDuring.file = await statusOf(page)
+        read.replacedDuring.after = await readPage(page)
+        await reopening.stop()
+
+        // ---- a refusal answered by the route itself
+        await uploadPng(page, ROUTES.file)
+        await pressSource(page, SKIN.custom)
+        await waitShown(page)
+        const refusing = await holdRoute(page, '**/dsh-deepcraft/wallpaper/file*', { method: 'DELETE' })
+        await pressRemove(page)
+        await until(() => refusing.held.length === 1, 'the refused DELETE to reach the file route')
+        await refusing.held[0].fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'refused by the lane' }) })
+        await page.waitForTimeout(900)
+        read.refused = {
+          page: await readPage(page),
+          file: await statusOf(page),
+          reached: refusing.held.length,
+          message: (await page.locator('.dsh-deepcraft-settings-wallpaper-error').allTextContents()).join(' ').trim(),
+        }
+        await refusing.stop()
+
+        // ---- a file the host stores but no browser can decode
+        await pickFile(page, { name: 'broken.png', mimeType: 'image/png', buffer: BROKEN_PNG })
+        await waitBare(page)
+        await page.waitForTimeout(600)
+        read.broken = await readPage(page)
+        await pickFile(page, { name: 'recovered.png', mimeType: 'image/png', buffer: GOOD_PNG })
+        await waitShown(page)
+        read.recovered = await readPage(page)
+
+        // ---- a video held before its first frame
+        read.asset = await bundledVideo(page)
+        const bytes = await holdRoute(page, '**/dsh-deepcraft/wallpaper/file*', { method: 'GET' })
+        await pickBundledVideo(page, read.asset)
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper-media') === 'video', undefined, { timeout: 20000 })
+        await until(() => bytes.held.length > 0, 'the video bytes to reach the route')
+        await page.waitForTimeout(400)
+        read.videoWaiting = await readPage(page)
+        for (let at = 0; at < bytes.held.length; at++) await bytes.open(at)
+        await waitShown(page)
+        await page.waitForTimeout(400)
+        read.videoReady = await readPage(page)
+        await bytes.stop()
+
+        // ---- a still taking the video's place, held while it decodes
+        const stills = await holdRoute(page, '**/dsh-deepcraft/wallpaper/file*', { method: 'GET' })
+        await pickFile(page, { name: 'still.png', mimeType: 'image/png', buffer: GOOD_PNG })
+        await until(() => stills.held.length > 0, 'the still to reach the route')
+        await page.waitForTimeout(400)
+        read.stillWaiting = await readPage(page)
+        for (let at = 0; at < stills.held.length; at++) await stills.open(at)
+        await waitShown(page)
+        await page.waitForTimeout(400)
+        read.stillReady = await readPage(page)
+        await stills.stop()
+
+        // ---- the palette preview over a shown video, and the events it left behind
+        await pickBundledVideo(page, read.asset)
+        await waitShown(page)
+        const slider = rowTitled(page, SKIN.opacity).locator('input[type="range"]')
         await slider.focus()
         for (let step = 0; step < 10; step++) await page.keyboard.press('ArrowLeft')
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-background-opacity') === '50', undefined, { timeout: 15000 }).catch(() => {})
-        const paletteRow = rowTitled(page, /^(配色|Colours)$/)
-        await paletteRow.locator('.dsh-deepcraft-palette-card[data-palette="host"]').click()
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'host', undefined, { timeout: 15000 }).catch(() => {})
-        await page.waitForTimeout(600)
-        read.followHost = await page.evaluate(() => {
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-background-opacity') === '50', undefined, { timeout: 20000 })
+        // Every write the keys queued has to land before the preview: a
+        // preference adopted under the pointer mirrors the stored palette back
+        // over it, and the preview would end before it was read.
+        await page.waitForFunction(() => !document.body.hasAttribute('data-dsh-deepcraft-saving'), undefined, { timeout: 20000 })
+        await page.waitForTimeout(400)
+        read.beforePreview = await readPage(page)
+        await page.evaluate(() => { window.__leftVideo = document.querySelector('[data-dsh-deepcraft-wallpaper-layer] video') })
+        const hostCard = rowTitled(page, SKIN.colours).locator(SKIN.host)
+        await hostCard.scrollIntoViewIfNeeded()
+        await hostCard.hover()
+        await page.waitForTimeout(200)
+        read.preview = await readPage(page)
+        // The element the layer took down is still decoding, and its own events
+        // arrive now: neither the first frame nor the failure may mark anything.
+        read.previewLate = await page.evaluate(() => {
+          const element = window.__leftVideo
+          const detached = element !== null && element !== undefined && !document.contains(element)
+          if (detached) {
+            element.dispatchEvent(new Event('loadeddata'))
+            element.dispatchEvent(new Event('error'))
+          }
           const column = document.querySelector('[data-dsh-deepcraft-part~="sidebar-column"]')
           return {
+            detached,
+            media: document.body.getAttribute('data-dsh-deepcraft-wallpaper-media'),
             shown: document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'),
-            mediaAttr: document.body.getAttribute('data-dsh-deepcraft-wallpaper-media'),
             layer: document.querySelector('[data-dsh-deepcraft-wallpaper-layer]') !== null,
-            opacityFactor: getComputedStyle(document.body).getPropertyValue('--dsh-deepcraft-background-opacity').trim(),
-            columnFill: column === null ? null : getComputedStyle(column).backgroundColor,
+            fill: column === null ? null : getComputedStyle(column).backgroundColor,
           }
         })
-        await page.keyboard.press('Escape')
-        await page.waitForTimeout(300)
-        // Back on the skin palette, with the source off and the opacity put
-        // away, so the rest of the walk answers a factory-shaped page.
-        await pickSource(page, SKIN.off)
-        await wallpaperRow(page)
-        const undoRow = rowTitled(page, /^(表面不透明度|Surface opacity)$/).locator('input[type="range"]')
-        await undoRow.focus()
-        for (let step = 0; step < 10; step++) await page.keyboard.press('ArrowRight')
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-background-opacity') === null, undefined, { timeout: 15000 }).catch(() => {})
-        const undoPalette = rowTitled(page, /^(配色|Colours)$/)
-        await undoPalette.locator('.dsh-deepcraft-palette-card[data-palette="evergarden"]').click()
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'evergarden', undefined, { timeout: 15000 }).catch(() => {})
+        await page.mouse.move(4, 4)
+        await waitShown(page)
+        await page.waitForTimeout(500)
+        read.restored = await readPage(page)
+
+        // ---- the video removed, and a video file nothing can decode
+        await pressSource(page, SKIN.off)
+        await waitBare(page)
+        await page.waitForTimeout(400)
+        read.videoRemoved = await readPage(page)
+        await pickFile(page, { name: 'broken.mp4', mimeType: 'video/mp4', buffer: BROKEN_MP4 })
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper-media') === 'video', undefined, { timeout: 20000 })
+        await waitBare(page)
+        await page.waitForTimeout(600)
+        read.videoBroken = await readPage(page)
+
+        // ---- the dynamic source picked over a removal still in flight
+        await pickFile(page, { name: 'held.png', mimeType: 'image/png', buffer: GOOD_PNG })
+        await waitShown(page)
+        const dynamic = await holdRoute(page, '**/dsh-deepcraft/wallpaper/file*', { method: 'DELETE' })
+        await pressRemove(page)
+        await until(() => dynamic.held.length === 1, 'the third DELETE to reach the file route')
+        await pressSource(page, SKIN.dynamic)
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'dynamic', undefined, { timeout: 20000 })
+        await dynamic.open(0)
+        await until(async () => (await statusOf(page)).wallpaper === null, 'the third held DELETE to settle')
+        await page.waitForTimeout(600)
+        read.dynamicDuring = { page: await readPage(page), file: await statusOf(page) }
+        await dynamic.stop()
+
+        // ---- a paint still decoding when the reader's next file arrives
+        const paints = await holdRoute(page, '**/dsh-deepcraft/wallpaper/file*', { method: 'GET' })
+        await pickFile(page, { name: 'first.png', mimeType: 'image/png', buffer: GOOD_PNG })
+        await until(() => paints.held.length === 1, 'the first paint to reach the route')
+        await pickFile(page, { name: 'second.png', mimeType: 'image/png', buffer: OTHER_PNG })
+        await until(() => paints.held.length === 2, 'the second paint to reach the route')
+        read.movedSource = { held: paints.held.length, version: (await statusOf(page)).wallpaper?.version ?? null }
+        await paints.open(1)
+        await waitShown(page)
+        await page.waitForTimeout(400)
+        read.movedSource.before = await readPage(page)
+        await paints.fail(0)
+        await page.waitForTimeout(1000)
+        read.movedSource.after = await readPage(page)
+        await paints.stop()
         await page.keyboard.press('Escape')
         await page.waitForTimeout(300)
       } finally {
@@ -250,6 +405,13 @@ function wallpaperScenario({ check }) {
     },
     async assert({ session }) {
       const problems = session.problems.filter((line) => !/Failed to load resource/.test(line))
+      const transparent = (fill) => fill === 'rgba(0, 0, 0, 0)' || fill === 'transparent' || fill === null
+      const alphaOf = (fill) => {
+        const srgb = /^color\(srgb\s+[\d.]+\s+[\d.]+\s+[\d.]+\s*\/\s*([\d.]+)\)$/.exec(fill ?? '')
+        if (srgb !== null) return Number(srgb[1])
+        const rgba = /^rgba\([^)]*,\s*([\d.]+)\)$/.exec(fill ?? '')
+        return rgba === null ? 1 : Number(rgba[1])
+      }
       return [
         check('文件按自己的类型存进宿主半边，状态里带类型与版本',
           read.upload.status === 200 && read.status?.wallpaper?.type === 'image/png' && typeof read.status?.wallpaper?.version === 'string',
@@ -257,36 +419,84 @@ function wallpaperScenario({ check }) {
         check('来源开到自定义后，画布底层画的是这份文件',
           read.on?.attribute === 'custom' && read.on?.mount === 'image' && (read.on?.image ?? '').includes(ROUTES.file) && (read.on?.painted ?? 'none') !== 'none',
           JSON.stringify(read.on)),
-        check('壁纸在时侧栏列、页面根、会话面板与停靠面板都让出填充，画布面纱盖在图上',
-          read.on?.columnFill === 'rgba(0, 0, 0, 0)' && (read.on?.rootFill === 'rgba(0, 0, 0, 0)' || read.on?.rootFill === 'transparent') && (read.on?.paneFill === 'rgba(0, 0, 0, 0)' || read.on?.paneFill === 'transparent' || read.on?.paneFill === null) && (read.on?.sideRootFill === 'rgba(0, 0, 0, 0)' || read.on?.sideRootFill === 'transparent' || read.on?.sideRootFill === null) && (read.on?.dockedFill === 'rgba(0, 0, 0, 0)' || read.on?.dockedFill === 'transparent' || read.on?.dockedFill === null) && (read.on?.painted ?? '').includes('linear-gradient') && read.on?.veil !== '' && read.on?.veil !== 'transparent',
-          JSON.stringify({ columnFill: read.on?.columnFill, rootFill: read.on?.rootFill, paneFill: read.on?.paneFill, sideRootFill: read.on?.sideRootFill, dockedFill: read.on?.dockedFill, painted: read.on?.painted, veil: read.on?.veil })),
-        check('内置视频仍走页面自己的视频层，画布不挂图像',
-          read.video?.attribute === 'builtin' && read.video?.mediaAttr === 'video' && read.video?.mount === null && read.video?.layer === true && read.video?.tag === 'video',
-          JSON.stringify(read.video)),
-        check('视频层在叠层上下文里，侧栏让出填充，面纱盖在视频上',
-          read.video?.isolation === 'isolate' && (read.video?.columnFill === 'rgba(0, 0, 0, 0)' || read.video?.columnFill === 'transparent') && read.video?.veil !== null,
-          JSON.stringify({ isolation: read.video?.isolation, columnFill: read.video?.columnFill, veil: read.video?.veil })),
-        check('跟随宿主时壁纸不再渲染：渲染标记、媒体标记与视频层都收起',
-          read.followHost?.shown === false && read.followHost?.mediaAttr === null && read.followHost?.layer === false,
-          JSON.stringify({ shown: read.followHost?.shown, media: read.followHost?.mediaAttr, layer: read.followHost?.layer })),
-        check('跟随宿主时侧栏玻璃仍按表面不透明度缩放',
-          (() => {
-            const fill = read.followHost?.columnFill || ''
-            const alpha = /\/\s*([\d.]+)\s*\)/.exec(fill)?.[1] ?? /rgba\([^)]*,\s*([\d.]+)\s*\)/.exec(fill)?.[1]
-            return read.followHost?.opacityFactor === '0.5' && alpha !== undefined && Math.abs(Number(alpha) - 0.31) < 0.05
-          })(),
-          JSON.stringify({ factor: read.followHost?.opacityFactor, fill: read.followHost?.columnFill })),
-        check('来源关掉后画布回到纯色', read.off?.attribute === 'off' && read.off?.mount === null && read.off?.shown === false, JSON.stringify(read.off)),
-        check('移除按钮把来源一并关掉，画布不再按有壁纸处理', read.afterRemove?.attribute === 'off' && read.afterRemove?.mount === null, JSON.stringify(read.afterRemove)),
-        check('移除按钮的动作一落定，宿主半边的文件就已经删除', read.goneAfterRemove?.ok === true && read.goneAfterRemove?.wallpaper === null, JSON.stringify(read.goneAfterRemove)),
-        check('删除在来源关闭之前落定：DELETE 确曾发出，且其落定不晚于来源属性的关闭',
-          (() => {
-            const deletes = (read.removeOrdering?.deletes ?? []).filter((entry) => !entry.refused && entry.settled !== null)
-            return deletes.length > 0 && read.removeOrdering?.offAt !== null && deletes.every((entry) => entry.settled <= read.removeOrdering.offAt)
-          })(),
-          JSON.stringify(read.removeOrdering)),
-        check('删除被拒绝时文件与来源都留在原处，且拒绝的 DELETE 确曾发出',
-          read.failedRemove?.source === 'custom' && read.failedRemove?.file !== null && read.failedRemove?.file !== undefined && (read.failedRemove?.refusedDeletes ?? 0) > 0, JSON.stringify(read.failedRemove)),
+        check('壁纸在时侧栏列与页面根都让出填充，画布面纱盖在图上',
+          transparent(read.on?.columnFill) && transparent(read.on?.rootFill) && (read.on?.painted ?? '').includes('linear-gradient') && read.on?.veil !== '' && read.on?.veil !== 'transparent',
+          JSON.stringify({ columnFill: read.on?.columnFill, rootFill: read.on?.rootFill, painted: read.on?.painted, veil: read.on?.veil })),
+        check('来源关掉后画布回到纯色',
+          read.off?.attribute === 'off' && read.off?.mount === null && read.off?.shown === false, JSON.stringify(read.off)),
+        check('内置壁纸走同一条画布底层，图来自随包附带的资产',
+          read.builtin?.attribute === 'builtin' && read.builtin?.mount === 'image' && read.builtin?.shown === true &&
+            /\/dsh-deepcraft\/assets\//.test(read.builtin?.image ?? ''),
+          JSON.stringify(read.builtin)),
+        // The DELETE is in flight here: the source and the file are both still there.
+        check('移除的 DELETE 还在路上时，来源仍是自定义，文件也还在',
+          read.held?.page?.attribute === 'custom' && read.held?.file?.wallpaper !== null && read.held.file.wallpaper !== undefined,
+          JSON.stringify(read.held)),
+        check('等待期间选择内置壁纸，删除落定后来源停在新选择上，文件已删除',
+          read.pickedDuring?.page?.attribute === 'builtin' && read.pickedDuring?.page?.mount === 'image' &&
+            read.pickedDuring?.page?.shown === true && read.pickedDuring?.file?.wallpaper === null,
+          JSON.stringify(read.pickedDuring)),
+        check('等待期间重新打开外观页并上传替换文件：删除落定后来源仍是自定义，文件是替换后的那一份',
+          read.replacedDuring?.after?.attribute === 'custom' && read.replacedDuring?.after?.shown === true &&
+            read.replacedDuring?.after?.mount === 'image' && (read.replacedDuring?.after?.image ?? '').includes(ROUTES.file) &&
+            read.replacedDuring?.file?.wallpaper !== null,
+          JSON.stringify({ after: read.replacedDuring?.after, file: read.replacedDuring?.file })),
+        check('宿主的拒绝沿真实请求抵达：请求发出、拒绝回答、文件与来源都留在原处',
+          read.refused?.reached === 1 && read.refused?.page?.attribute === 'custom' && read.refused?.page?.shown === true &&
+            read.refused?.file?.wallpaper !== null && /refused by the lane/.test(read.refused?.message ?? ''),
+          JSON.stringify(read.refused)),
+        check('无法解码的文件不会让页面声称有壁纸：挂载、显示标记与色调都不立起',
+          read.broken?.mount === null && read.broken?.shown === false && read.broken?.tone === false &&
+            read.broken?.layer === false && read.broken?.media === null,
+          JSON.stringify(read.broken)),
+        check('换成可解码的文件后画面恢复',
+          read.recovered?.mount === 'image' && read.recovered?.shown === true && read.recovered?.tone === true,
+          JSON.stringify(read.recovered)),
+        check('视频首帧之前不立显示标记与遮罩，画布仍是普通底色',
+          read.videoWaiting?.media === 'video' && read.videoWaiting?.tag === 'video' &&
+            read.videoWaiting?.shown === false && read.videoWaiting?.mask === null &&
+            read.videoWaiting?.isolation === 'isolate' && read.videoWaiting?.mount === null,
+          JSON.stringify(read.videoWaiting)),
+        check('视频首帧到达后显示标记与遮罩一起立起',
+          read.videoReady?.shown === true && read.videoReady?.mask !== null && read.videoReady?.media === 'video',
+          JSON.stringify(read.videoReady)),
+        check('已显示的视频换成仍在解码的静态图时，画布回到普通外观',
+          read.stillWaiting?.attribute === 'custom' && read.stillWaiting?.media === null && read.stillWaiting?.shown === false &&
+            read.stillWaiting?.mount === null && read.stillWaiting?.layer === false && read.stillWaiting?.tone === false,
+          JSON.stringify(read.stillWaiting)),
+        check('静态图解码完成后挂载、显示标记与色调都由它立起',
+          read.stillReady?.mount === 'image' && read.stillReady?.shown === true && read.stillReady?.layer === false &&
+            read.stillReady?.media === null && read.stillReady?.tone === true,
+          JSON.stringify(read.stillReady)),
+        check('跟随宿主的悬停预览：壁纸收起，侧栏玻璃立即按表面不透明度缩放',
+          read.preview?.attribute === 'custom' && read.preview?.media === null && read.preview?.shown === false &&
+            read.preview?.layer === false && read.preview?.factor === '0.5' && Math.abs(alphaOf(read.preview?.columnFill) - 0.31) < 0.005,
+          JSON.stringify({ preview: read.preview, alpha: alphaOf(read.preview?.columnFill) })),
+        check('已摘除视频的迟到首帧与错误事件不标记任何东西',
+          read.previewLate?.detached === true && read.previewLate?.media === null &&
+            read.previewLate?.shown === false && read.previewLate?.layer === false &&
+            Math.abs(alphaOf(read.previewLate?.fill) - 0.31) < 0.005,
+          JSON.stringify(read.previewLate)),
+        check('指针离开后视频回到页面，侧栏玻璃恢复壁纸态的让位',
+          read.restored?.media === 'video' && read.restored?.shown === true && read.restored?.layer === true &&
+            transparent(read.restored?.columnFill),
+          JSON.stringify(read.restored)),
+        check('视频被移除后显示标记、遮罩与色调一并收起，画布回到普通外观',
+          read.videoRemoved?.attribute === 'off' && read.videoRemoved?.media === null && read.videoRemoved?.shown === false &&
+            read.videoRemoved?.layer === false && read.videoRemoved?.tone === false && read.videoRemoved?.mask === null,
+          JSON.stringify(read.videoRemoved)),
+        check('无法解码的视频不会留下遮罩与层：媒体标记、显示标记与色调都收起',
+          read.videoBroken?.media === null && read.videoBroken?.shown === false && read.videoBroken?.layer === false &&
+            read.videoBroken?.tone === false && read.videoBroken?.mask === null,
+          JSON.stringify(read.videoBroken)),
+        check('等待期间选择动态壁纸，删除落定后来源停在动态上，动态层仍在页面上',
+          read.dynamicDuring?.page?.attribute === 'dynamic' && read.dynamicDuring?.page?.dynamic === true &&
+            read.dynamicDuring?.file?.wallpaper === null,
+          JSON.stringify(read.dynamicDuring)),
+        check('前一次绘制仍在解码时读者的下一份文件到达：迟到的解码失败不清除新画面的挂载、标记与色调',
+          read.movedSource?.held === 2 && read.movedSource?.after?.mount === 'image' && read.movedSource?.after?.shown === true &&
+            read.movedSource?.after?.tone === true && (read.movedSource?.after?.image ?? '').includes(ROUTES.file),
+          JSON.stringify(read.movedSource)),
         check('移除之后状态里没有壁纸', read.removed?.ok === true && read.removed?.wallpaper === null, JSON.stringify(read.removed)),
         check('控制台没有异常', problems.length === 0, problems.slice(0, 3).join(' | ')),
       ]

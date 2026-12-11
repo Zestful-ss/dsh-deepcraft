@@ -543,6 +543,10 @@ function importanceScenario(lane) {
       // wallpaper standing, so the walk waits for the marker that defines it.
       await page.waitForFunction(() => document.documentElement.getAttribute('data-dsh-deepcraft-wallpaper-mount') === 'image', undefined, { timeout: 15000 })
       await page.waitForFunction(() => document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'), undefined, { timeout: 15000 })
+      // Every preference write the block queued has to land before the audit:
+      // a source adoption settling mid-sweep unmounts the feature and takes
+      // the layer down under the reading.
+      await page.waitForFunction(() => !document.body.hasAttribute('data-dsh-deepcraft-saving'), undefined, { timeout: 15000 })
       await page.waitForTimeout(400)
       await audit.state('own wallpaper layer')
       // The host's plugin manager page under the layer: its sticky head bar
