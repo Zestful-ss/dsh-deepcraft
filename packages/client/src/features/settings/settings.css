@@ -205,7 +205,10 @@ body[data-dsh-deepcraft] [data-dsh-deepcraft-settings-scroller] {
   scrollbar-gutter: stable;
 }
 
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-row-sub[data-disabled] {
+/* A disabled row's text stays readable — the description names what the
+   control above it would open, so it answers at full strength — and the
+   dimming is the control's own cue that it refuses input. */
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-row-sub[data-disabled] > :not(.dsh-deepcraft-settings-row-text) {
   opacity: .5;
 }
 
