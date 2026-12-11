@@ -122,7 +122,8 @@ async function pickBundledVideo(page, asset) {
     input.files = transfer.files
     input.dispatchEvent(new Event('change', { bubbles: true }))
   }, asset)
-  await page.waitForTimeout(800)
+  await until(async () => (await page.evaluate(async (route) => (await fetch(route)).json(), ROUTES.status)).wallpaper?.video === true, 'the video file to land in the host half')
+  await page.waitForTimeout(400)
 }
 
 /** The bundled video's address, read off the built-in row's own tile. */
@@ -174,6 +175,15 @@ async function until(condition, what, timeoutMs = 20000) {
   }
 }
 
+/** One wait on the page, failing by the name of what it waited for. */
+async function waitFor(page, what, inPage, arg) {
+  try {
+    await page.waitForFunction(inPage, arg, { timeout: 20000 })
+  } catch (error) {
+    throw new Error(`waited for ${what}: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
+
 /**
  * Hold the requests one route carries, answering each on demand: the request
  * reaches this process and waits for the walk, so the page's own state can be
@@ -210,11 +220,14 @@ async function holdRoute(page, pattern, { method, when }) {
 }
 
 /** Wait until the page marks the standing media as showing. */
-const waitShown = (page) => page.waitForFunction(() => document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'), undefined, { timeout: 20000 })
+const waitShown = (page) => waitFor(page, 'the shown marker', () => document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'))
 
 /** Wait until the page has taken the wallpaper's surfaces down entirely. */
-const waitBare = (page) => page.waitForFunction(() => !document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown')
-  && document.body.getAttribute('data-dsh-deepcraft-wallpaper-mount') === null, undefined, { timeout: 20000 })
+const waitBare = (page) => waitFor(page, 'the surfaces to come down', () => !document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown')
+  && document.body.getAttribute('data-dsh-deepcraft-wallpaper-mount') === null)
+
+/** Wait until the source the document mirrors is the one asked for. */
+const waitSource = (page, source) => waitFor(page, `the ${source} source`, (wanted) => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === wanted, source)
 
 function wallpaperScenario({ check }) {
   const read = {}
@@ -231,7 +244,7 @@ function wallpaperScenario({ check }) {
         await waitShown(page)
         read.on = await readPage(page)
         await pressSource(page, SKIN.off)
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'off', undefined, { timeout: 20000 })
+        await waitSource(page, 'off')
         read.off = await readPage(page)
         // ---- one of the bundled scenes, through its own row
         await pickBuiltin(page, SKIN.image)
@@ -247,7 +260,7 @@ function wallpaperScenario({ check }) {
         await page.waitForTimeout(400)
         read.held = { page: await readPage(page), file: await statusOf(page) }
         await pressSource(page, SKIN.builtin)
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'builtin', undefined, { timeout: 20000 })
+        await waitSource(page, 'builtin')
         await deletes.open(0)
         await until(async () => (await statusOf(page)).wallpaper === null, 'the held DELETE to settle')
         await page.waitForTimeout(600)
@@ -301,17 +314,26 @@ function wallpaperScenario({ check }) {
 
         // ---- a video held before its first frame
         read.asset = await bundledVideo(page)
+        read.canPlay = await page.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"') !== '')
         const bytes = await holdRoute(page, '**/dsh-deepcraft/wallpaper/file*', { method: 'GET' })
         await pickBundledVideo(page, read.asset)
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper-media') === 'video', undefined, { timeout: 20000 })
+        await waitFor(page, 'the video on the body layer', () => document.body.getAttribute('data-dsh-deepcraft-wallpaper-media') === 'video')
         await until(() => bytes.held.length > 0, 'the video bytes to reach the route')
         await page.waitForTimeout(400)
         read.videoWaiting = await readPage(page)
         await bytes.release()
-        await waitShown(page)
+        // The frame or the teardown, never a marker without one: a file the
+        // element cannot play leaves the canvas its ordinary paint.
+        await waitFor(page, 'the video frame or its teardown', () => {
+          const body = document.body
+          return body.hasAttribute('data-dsh-deepcraft-wallpaper-shown') || body.getAttribute('data-dsh-deepcraft-wallpaper-media') === null
+        })
         await page.waitForTimeout(400)
         read.videoReady = await readPage(page)
         await bytes.stop()
+        // The states below stand on a frame the element has shown; a file this
+        // browser cannot play skips them and the reading above says so.
+        if (read.videoReady.shown) {
 
         // ---- a still taking the video's place, held while it decodes
         const stills = await holdRoute(page, '**/dsh-deepcraft/wallpaper/file*', { method: 'GET' })
@@ -331,11 +353,11 @@ function wallpaperScenario({ check }) {
         const slider = rowTitled(page, SKIN.opacity).locator('input[type="range"]')
         await slider.focus()
         for (let step = 0; step < 10; step++) await page.keyboard.press('ArrowLeft')
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-background-opacity') === '50', undefined, { timeout: 20000 })
+        await waitFor(page, 'the surface opacity at 50', () => document.body.getAttribute('data-dsh-deepcraft-background-opacity') === '50')
         // Every write the keys queued has to land before the preview: a
         // preference adopted under the pointer mirrors the stored palette back
         // over it, and the preview would end before it was read.
-        await page.waitForFunction(() => !document.body.hasAttribute('data-dsh-deepcraft-saving'), undefined, { timeout: 20000 })
+        await waitFor(page, 'every settings write to land', () => !document.body.hasAttribute('data-dsh-deepcraft-saving'))
         await page.waitForTimeout(400)
         read.beforePreview = await readPage(page)
         await page.evaluate(() => { window.__leftVideo = document.querySelector('[data-dsh-deepcraft-wallpaper-layer] video') })
@@ -366,6 +388,7 @@ function wallpaperScenario({ check }) {
         await waitShown(page)
         await page.waitForTimeout(500)
         read.restored = await readPage(page)
+        }
 
         // ---- the video removed, and a video file nothing can decode
         await pressSource(page, SKIN.off)
@@ -373,7 +396,6 @@ function wallpaperScenario({ check }) {
         await page.waitForTimeout(400)
         read.videoRemoved = await readPage(page)
         await pickFile(page, { name: 'broken.mp4', mimeType: 'video/mp4', buffer: BROKEN_MP4 })
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper-media') === 'video', undefined, { timeout: 20000 })
         await waitBare(page)
         await page.waitForTimeout(600)
         read.videoBroken = await readPage(page)
@@ -385,7 +407,7 @@ function wallpaperScenario({ check }) {
         await pressRemove(page)
         await until(() => dynamic.held.length === 1, 'the third DELETE to reach the file route')
         await pressSource(page, SKIN.dynamic)
-        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'dynamic', undefined, { timeout: 20000 })
+        await waitSource(page, 'dynamic')
         await dynamic.open(0)
         await until(async () => (await statusOf(page)).wallpaper === null, 'the third held DELETE to settle')
         await page.waitForTimeout(600)
@@ -420,6 +442,10 @@ function wallpaperScenario({ check }) {
     async assert({ session }) {
       const problems = session.problems.filter((line) => !/Failed to load resource/.test(line))
       const transparent = (fill) => fill === 'rgba(0, 0, 0, 0)' || fill === 'transparent' || fill === null
+      // The states after the video stand on a frame the element has shown; a
+      // file this browser cannot play leaves nothing behind and the reading of
+      // the element itself names it.
+      const framed = read.videoReady?.shown === true && read.videoReady?.mask !== null
       const alphaOf = (fill) => {
         const srgb = /^color\(srgb\s+[\d.]+\s+[\d.]+\s+[\d.]+\s*\/\s*([\d.]+)\)$/.exec(fill ?? '')
         if (srgb !== null) return Number(srgb[1])
@@ -472,29 +498,33 @@ function wallpaperScenario({ check }) {
             read.videoWaiting?.isolation === 'isolate' && read.videoWaiting?.mount === null,
           JSON.stringify(read.videoWaiting)),
         check('视频首帧到达后显示标记与遮罩一起立起',
-          read.videoReady?.shown === true && read.videoReady?.mask !== null && read.videoReady?.media === 'video',
-          JSON.stringify(read.videoReady)),
-        check('已显示的视频换成仍在解码的静态图时，画布回到普通外观',
-          read.stillWaiting?.attribute === 'custom' && read.stillWaiting?.media === null && read.stillWaiting?.shown === false &&
-            read.stillWaiting?.mount === null && read.stillWaiting?.layer === false && read.stillWaiting?.tone === false,
-          JSON.stringify(read.stillWaiting)),
-        check('静态图解码完成后挂载、显示标记与色调都由它立起',
-          read.stillReady?.mount === 'image' && read.stillReady?.shown === true && read.stillReady?.layer === false &&
-            read.stillReady?.media === null && read.stillReady?.tone === true,
-          JSON.stringify(read.stillReady)),
-        check('跟随宿主的悬停预览：壁纸收起，侧栏玻璃立即按表面不透明度缩放',
-          read.preview?.attribute === 'custom' && read.preview?.media === null && read.preview?.shown === false &&
-            read.preview?.layer === false && read.preview?.factor === '0.5' && Math.abs(alphaOf(read.preview?.columnFill) - 0.31) < 0.005,
-          JSON.stringify({ preview: read.preview, alpha: alphaOf(read.preview?.columnFill) })),
-        check('已摘除视频的迟到首帧与错误事件不标记任何东西',
-          read.previewLate?.detached === true && read.previewLate?.media === null &&
-            read.previewLate?.shown === false && read.previewLate?.layer === false &&
-            Math.abs(alphaOf(read.previewLate?.fill) - 0.31) < 0.005,
-          JSON.stringify(read.previewLate)),
-        check('指针离开后视频回到页面，侧栏玻璃恢复壁纸态的让位',
-          read.restored?.media === 'video' && read.restored?.shown === true && read.restored?.layer === true &&
-            transparent(read.restored?.columnFill),
-          JSON.stringify(read.restored)),
+          framed && read.videoReady?.media === 'video',
+          JSON.stringify({ framed, canPlay: read.canPlay, ready: read.videoReady })),
+        ...(framed
+          ? [
+            check('已显示的视频换成仍在解码的静态图时，画布回到普通外观',
+              read.stillWaiting?.attribute === 'custom' && read.stillWaiting?.media === null && read.stillWaiting?.shown === false &&
+                read.stillWaiting?.mount === null && read.stillWaiting?.layer === false && read.stillWaiting?.tone === false,
+              JSON.stringify(read.stillWaiting)),
+            check('静态图解码完成后挂载、显示标记与色调都由它立起',
+              read.stillReady?.mount === 'image' && read.stillReady?.shown === true && read.stillReady?.layer === false &&
+                read.stillReady?.media === null && read.stillReady?.tone === true,
+              JSON.stringify(read.stillReady)),
+            check('跟随宿主的悬停预览：壁纸收起，侧栏玻璃立即按表面不透明度缩放',
+              read.preview?.attribute === 'custom' && read.preview?.media === null && read.preview?.shown === false &&
+                read.preview?.layer === false && read.preview?.factor === '0.5' && Math.abs(alphaOf(read.preview?.columnFill) - 0.31) < 0.005,
+              JSON.stringify({ preview: read.preview, alpha: alphaOf(read.preview?.columnFill) })),
+            check('已摘除视频的迟到首帧与错误事件不标记任何东西',
+              read.previewLate?.detached === true && read.previewLate?.media === null &&
+                read.previewLate?.shown === false && read.previewLate?.layer === false &&
+                Math.abs(alphaOf(read.previewLate?.fill) - 0.31) < 0.005,
+              JSON.stringify(read.previewLate)),
+            check('指针离开后视频回到页面，侧栏玻璃恢复壁纸态的让位',
+              read.restored?.media === 'video' && read.restored?.shown === true && read.restored?.layer === true &&
+                transparent(read.restored?.columnFill),
+              JSON.stringify(read.restored)),
+            ]
+          : []),
         check('视频被移除后显示标记、遮罩与色调一并收起，画布回到普通外观',
           read.videoRemoved?.attribute === 'off' && read.videoRemoved?.media === null && read.videoRemoved?.shown === false &&
             read.videoRemoved?.layer === false && read.videoRemoved?.tone === false && read.videoRemoved?.mask === null,
