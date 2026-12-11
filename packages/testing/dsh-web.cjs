@@ -405,7 +405,13 @@ async function dismissOverlays(page, options = {}) {
     }
     await page.waitForTimeout(150)
   }
-  return (await byText().count()) === 0 && (await roots().count()) === 0
+  const closed = (await byText().count()) === 0 && (await roots().count()) === 0
+  if (closed || options.retried === true) return closed
+  // A cold page can mount its first overlay just after an empty quiet window —
+  // the settings scope it waits on is fetched, not rendered — so an overlay
+  // seen at the end of the first pass gets a second full one rather than
+  // failing a walk that never had a chance to answer it.
+  return dismissOverlays(page, { ...options, retried: true })
 }
 
 /**
