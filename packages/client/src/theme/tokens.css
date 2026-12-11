@@ -53,11 +53,15 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
 
 /* The host's conversation panel paints its own opaque base fill across the
    whole column, which no host token turns off — the column's canvas and grain
-   would sit behind it forever. Under a skin palette the column already carries
-   exactly that ground, so the panel stands down and lets it through; the gate
+   would sit behind it forever. Under a skin palette the panel already stands on
+   exactly that ground, so it gives the fill up and lets it through; the gate
    drops the same cases as the column's own rules, since under a wallpaper the
-   translucent glass restated on the body is what the panel is meant to paint. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-part~="center-column"] [data-phase] {
+   translucent glass restated on the body is what the panel is meant to paint.
+   The panel is named by the container mark the part walk already puts on it,
+   not by its phase attribute: the host writes `data-phase` on every surface
+   that has a phase, the composer's own editor among them, and a phase selector
+   here opened the editor's fill as well. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-holds~="conversation-scroll"] {
   background: transparent;
 }
 

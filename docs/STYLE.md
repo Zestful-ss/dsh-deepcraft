@@ -150,6 +150,15 @@ A custom accent colour sits over the skin's palettes and rebuilds the accent,
 the low-alpha beds and the prose link from the one colour; under the host's
 palette the row is disabled and the stored colour kept.
 
+**Surface opacity** (Appearance) scales the window's one ground: the body's
+canvas fill mixes toward transparent by the share, the paper grain rides one
+fixed layer over that fill at the same share, and the shell's root, the frame,
+the conversation column and the sidebar's own root stand clear, because a
+second scaled fill stacks its coverage over the grain and closes the share
+again (`theme/chrome.css`). The sidebar's glass tint scales by the same factor
+(`theme/material.css`), and under a wallpaper the dial scales the veil and the
+glass instead.
+
 ## Typography
 
 Only families are stated (D81): every host element keeps the size, weight,

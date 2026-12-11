@@ -20211,7 +20211,7 @@
         "overflow-y": "visible"
       },
       "center-column": {
-        "background-color": "color(srgb 0.231373 0.290196 0.329412 / 0.55)",
+        "background-color": "rgba(0, 0, 0, 0)",
         "background-image": "none",
         "color": "rgba(225, 234, 240, 0.92)",
         "border-top-color": "rgba(225, 234, 240, 0.92)",
@@ -62973,7 +62973,7 @@
         "overflow-y": "visible"
       },
       "center-column": {
-        "background-color": "color(srgb 0.972549 0.956863 0.929412 / 0.55)",
+        "background-color": "rgba(0, 0, 0, 0)",
         "background-image": "none",
         "color": "rgba(59, 61, 63, 0.92)",
         "border-top-color": "rgba(59, 61, 63, 0.92)",
@@ -63063,7 +63063,7 @@
         "overflow-y": "visible"
       },
       "layout-frame": {
-        "background-color": "color(srgb 0.972549 0.956863 0.929412 / 0.55)",
+        "background-color": "rgba(0, 0, 0, 0)",
         "background-image": "none",
         "color": "rgba(59, 61, 63, 0.92)",
         "border-top-color": "rgba(59, 61, 63, 0.92)",
@@ -63333,7 +63333,7 @@
         "overflow-y": "hidden"
       },
       "sidebar-root": {
-        "background-color": "color(srgb 0.956863 0.941176 0.917647 / 0.55)",
+        "background-color": "rgba(0, 0, 0, 0)",
         "background-image": "none",
         "color": "rgba(59, 61, 63, 0.92)",
         "border-top-color": "rgba(59, 61, 63, 0.92)",
