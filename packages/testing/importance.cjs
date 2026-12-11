@@ -537,8 +537,12 @@ function importanceScenario(lane) {
       await page.keyboard.press('Escape')
       // The bake paints the canvas after the source write; the state below is
       // only meaningful with the picture mounted, so a missing mount is this
-      // walk's failure rather than a state to record without it.
+      // walk's failure rather than a state to record without it. The shown
+      // marker is what the shell's fills answer, and it now lands after the
+      // file's decode rather than with the mount — the state means the
+      // wallpaper standing, so the walk waits for the marker that defines it.
       await page.waitForFunction(() => document.documentElement.getAttribute('data-dsh-deepcraft-wallpaper-mount') === 'image', undefined, { timeout: 15000 })
+      await page.waitForFunction(() => document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'), undefined, { timeout: 15000 })
       await page.waitForTimeout(400)
       await audit.state('own wallpaper layer')
       // The host's plugin manager page under the layer: its sticky head bar

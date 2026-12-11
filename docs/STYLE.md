@@ -30,7 +30,7 @@ back to another palette's; `—` is a token that palette leaves unset.
 <!-- generated:tokens (packages/client/src/theme/tokens.json) -->
 | Token | Evergarden light | Evergarden dark | Host alias | Use |
 |---|---|---|---|---|
-| `--dsh-deepcraft-canvas-texture` | `var(--dsh-deepcraft-image-paper-texture)` | `none` | `none` | the paper grain the light canvas wears, composed under the ambient light's washes (material.css); dark ground and the host carry none |
+| `--dsh-deepcraft-canvas-texture` | `var(--dsh-deepcraft-image-paper-texture)` | `none` | `none` | the paper grain the light canvas wears: worn directly at full surface opacity, moved to one fixed root layer scaled with the surface share below it (chrome.css); dark ground and the host carry none |
 | `--dsw-alias-bg-base` | `#F8F4ED` | `#3B4A54` | host's own |  |
 | `--dsw-alias-bg-layer-1` | `#FCFAF5` | `#445560` | host's own |  |
 | `--dsw-alias-bg-layer-2` | `#F4F0EA` | `#37454F` | host's own |  |

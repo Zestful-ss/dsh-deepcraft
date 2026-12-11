@@ -489,10 +489,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "conversation": {
@@ -983,10 +981,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "conversation draft": {
@@ -1477,10 +1473,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "custom brand accent": {
@@ -1971,10 +1965,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "custom brand mark": {
@@ -2465,10 +2457,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "custom brand tint": {
@@ -2959,10 +2949,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "custom brand word": {
@@ -3453,10 +3441,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "custom brand word image": {
@@ -3947,10 +3933,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "dark": {
@@ -4441,10 +4425,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "evergarden dark": {
@@ -4935,10 +4917,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "evergarden dark accent": {
@@ -5429,10 +5409,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "evergarden light": {
@@ -5923,10 +5901,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font code anthropic-mono": {
@@ -6417,10 +6393,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font code commit-mono": {
@@ -6911,10 +6885,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font code custom": {
@@ -7405,10 +7377,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font code fira-code": {
@@ -7899,10 +7869,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font code geist-mono": {
@@ -8393,10 +8361,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font code jetbrains": {
@@ -8887,10 +8853,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font prose anthropic-serif": {
@@ -9381,10 +9345,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font prose custom": {
@@ -9875,10 +9837,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font prose follow": {
@@ -10369,10 +10329,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font prose literata": {
@@ -10863,10 +10821,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font prose noto-serif": {
@@ -11357,10 +11313,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font prose source-serif": {
@@ -11851,10 +11805,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font ui anthropic": {
@@ -12345,10 +12297,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font ui atkinson": {
@@ -12839,10 +12789,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font ui custom": {
@@ -13333,10 +13281,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font ui fixel": {
@@ -13827,10 +13773,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font ui geist": {
@@ -14321,10 +14265,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "font ui inter": {
@@ -14815,10 +14757,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "hero": {
@@ -15291,10 +15231,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "hero after preferences": {
@@ -15785,10 +15723,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "hero draft": {
@@ -16261,10 +16197,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "host material": {
@@ -16755,10 +16689,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "host palette": {
@@ -17249,10 +17181,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "island drag": {
@@ -17743,10 +17673,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "island idle": {
@@ -18237,10 +18165,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "material ambient": {
@@ -18731,10 +18657,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "material ambient dark": {
@@ -19225,10 +19149,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "material glass": {
@@ -19719,10 +19641,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "material motion": {
@@ -20213,10 +20133,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "material opacity glass dark": {
@@ -20304,7 +20222,7 @@
         "opacity": "1",
         "display": "flex",
         "visibility": "visible",
-        "position": "relative",
+        "position": "static",
         "z-index": "auto",
         "font-weight": "400",
         "overflow-x": "hidden",
@@ -20707,10 +20625,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "0.55"
+        "canvas-image": "none",
+        "canvas-opacity": "0.55"
       }
     },
     "material radius": {
@@ -21201,10 +21117,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "material shadow": {
@@ -21695,10 +21609,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "material shadow flat": {
@@ -22189,10 +22101,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "motion full": {
@@ -22683,10 +22593,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "motion reduced": {
@@ -23177,10 +23085,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "own wallpaper": {
@@ -23671,10 +23577,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "own wallpaper layer": {
@@ -24165,10 +24069,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "own wallpaper lite": {
@@ -24659,10 +24561,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "plugin manager wallpaper": {
@@ -25099,10 +24999,8 @@
         "overflow-y": "visible"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "recent delete card": {
@@ -25593,10 +25491,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "recent row menu": {
@@ -26087,10 +25983,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings": {
@@ -26635,10 +26529,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.1": {
@@ -27183,10 +27075,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.10": {
@@ -27731,10 +27621,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.11": {
@@ -28279,10 +28167,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.12": {
@@ -28827,10 +28713,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.13": {
@@ -29375,10 +29259,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.14": {
@@ -29923,10 +29805,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.15": {
@@ -30471,10 +30351,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.16": {
@@ -31019,10 +30897,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.17": {
@@ -31567,10 +31443,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.18": {
@@ -32115,10 +31989,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.19": {
@@ -32663,10 +32535,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.2": {
@@ -33211,10 +33081,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.20": {
@@ -33759,10 +33627,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.21": {
@@ -34307,10 +34173,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.22": {
@@ -34855,10 +34719,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.23": {
@@ -35403,10 +35265,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.24": {
@@ -35951,10 +35811,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.25": {
@@ -36499,10 +36357,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.26": {
@@ -37047,10 +36903,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.27": {
@@ -37595,10 +37449,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.28": {
@@ -38143,10 +37995,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.29": {
@@ -38691,10 +38541,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.3": {
@@ -39239,10 +39087,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.30": {
@@ -39787,10 +39633,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.31": {
@@ -40335,10 +40179,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.32": {
@@ -40883,10 +40725,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.33": {
@@ -41431,10 +41271,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.34": {
@@ -41979,10 +41817,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.35": {
@@ -42527,10 +42363,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.36": {
@@ -43075,10 +42909,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.37": {
@@ -43623,10 +43455,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.38": {
@@ -44171,10 +44001,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.39": {
@@ -44719,10 +44547,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.4": {
@@ -45267,10 +45093,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.40": {
@@ -45815,10 +45639,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.41": {
@@ -46363,10 +46185,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.42": {
@@ -46911,10 +46731,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.43": {
@@ -47459,10 +47277,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.44": {
@@ -48007,10 +47823,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.45": {
@@ -48555,10 +48369,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.46": {
@@ -49103,10 +48915,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.47": {
@@ -49651,10 +49461,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.48": {
@@ -50199,10 +50007,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.49": {
@@ -50747,10 +50553,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.5": {
@@ -51295,10 +51099,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.50": {
@@ -51843,10 +51645,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.51": {
@@ -52391,10 +52191,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.52": {
@@ -52939,10 +52737,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.53": {
@@ -53487,10 +53283,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.54": {
@@ -54035,10 +53829,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.55": {
@@ -54583,10 +54375,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.56": {
@@ -55131,10 +54921,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.57": {
@@ -55679,10 +55467,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.58": {
@@ -56227,10 +56013,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.59": {
@@ -56775,10 +56559,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.6": {
@@ -57323,10 +57105,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.60": {
@@ -57871,10 +57651,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.61": {
@@ -58419,10 +58197,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.7": {
@@ -58967,10 +58743,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.8": {
@@ -59515,10 +59289,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings control 2.9": {
@@ -60063,10 +59835,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings custom font": {
@@ -60611,10 +60381,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "settings tab 2": {
@@ -61159,10 +60927,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "streaming": {
@@ -61653,10 +61419,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "subagent card": {
@@ -62147,10 +61911,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "subagent chosen": {
@@ -62641,10 +62403,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "subagent effort": {
@@ -63135,10 +62895,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "surface opacity": {
@@ -63226,7 +62984,7 @@
         "opacity": "1",
         "display": "flex",
         "visibility": "visible",
-        "position": "relative",
+        "position": "static",
         "z-index": "auto",
         "font-weight": "400",
         "overflow-x": "hidden",
@@ -63305,7 +63063,7 @@
         "overflow-y": "visible"
       },
       "layout-frame": {
-        "background-color": "rgb(248, 244, 237)",
+        "background-color": "color(srgb 0.972549 0.956863 0.929412 / 0.55)",
         "background-image": "none",
         "color": "rgba(59, 61, 63, 0.92)",
         "border-top-color": "rgba(59, 61, 63, 0.92)",
@@ -63557,7 +63315,7 @@
         "overflow-y": "visible"
       },
       "sidebar-column": {
-        "background-color": "rgb(244, 240, 234)",
+        "background-color": "color(srgb 0.956863 0.941176 0.917647 / 0.55)",
         "background-image": "none",
         "color": "rgba(59, 61, 63, 0.92)",
         "border-top-color": "rgba(59, 61, 63, 0.92)",
@@ -63575,7 +63333,7 @@
         "overflow-y": "hidden"
       },
       "sidebar-root": {
-        "background-color": "rgb(244, 240, 234)",
+        "background-color": "color(srgb 0.956863 0.941176 0.917647 / 0.55)",
         "background-image": "none",
         "color": "rgba(59, 61, 63, 0.92)",
         "border-top-color": "rgba(59, 61, 63, 0.92)",
@@ -63629,10 +63387,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "url(\"/dsh-deepcraft/assets/3aa411635243.png\")",
-        "column-opacity": "0.55"
+        "canvas-image": "url(\"/dsh-deepcraft/assets/3aa411635243.png\")",
+        "canvas-opacity": "0.55"
       }
     },
     "the wallpaper plugin": {
@@ -64123,10 +63879,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     },
     "theme fonts": {
@@ -64617,10 +64371,8 @@
         "overflow-y": "hidden"
       },
       "paper-grain": {
-        "root-image": "none",
-        "root-opacity": "1",
-        "column-image": "none",
-        "column-opacity": "1"
+        "canvas-image": "none",
+        "canvas-opacity": "1"
       }
     }
   }

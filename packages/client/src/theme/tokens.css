@@ -12,13 +12,12 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
 
 /* The evergarden light canvas wears the paper grain its warm-paper ground is
    drawn with (docs/STYLE.md): a translucent tile over the canvas fill. The
-   grain is one private canvas-texture token (tokens.json), which the ambient
-   light composes into its own washes (material.css); the wallpaper sheet
+   grain is one private canvas-texture token (tokens.json); the wallpaper sheet
    clears the token so the whole ground yields to the picture. The body
    itself wears none: the shell's root covers it edge to edge. At full
    opacity the root and the conversation column wear the tile directly;
-   below it the column's pseudo-element carries it scaled with the fill
-   (chrome.css). */
+   below it the tile leaves the ground elements for one fixed layer of its
+   own, scaled with the surface share (chrome.css). */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) #root {
   background-image: var(--dsh-deepcraft-canvas-texture);
 }
@@ -50,6 +49,16 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    on the same column a few rules up. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-part~="center-column"] {
   background-color: var(--dsh-deepcraft-canvas);
+}
+
+/* The host's conversation panel paints its own opaque base fill across the
+   whole column, which no host token turns off — the column's canvas and grain
+   would sit behind it forever. Under a skin palette the column already carries
+   exactly that ground, so the panel stands down and lets it through; the gate
+   drops the same cases as the column's own rules, since under a wallpaper the
+   translucent glass restated on the body is what the panel is meant to paint. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-part~="center-column"] [data-phase] {
+  background: transparent;
 }
 
 /* The composer send button reads `--dsw-alias-label-on-color` for its glyph

@@ -30,15 +30,39 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
   background-color: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent);
 }
 
-/* Below full surface opacity the conversation column carries the paper grain
-   on a pseudo-element whose opacity is the surface share itself: the grain is
-   part of the surface, so its visibility scales linearly with the dial (D87).
-   A background layer cannot do this — the first layer in the list paints on
-   top and a colour layer of the same share stacks coverage rather than
-   scaling the grain — so the tile leaves the element's own background, which
-   the longhands below clear for exactly that move. The pseudo needs the
-   column as its containing block and a stacking context: without one a
-   negative z-index drops below the body's canvas on some compositors. */
+/* Below full surface opacity the paper grain leaves the ground elements —
+   where a background layer cannot scale with the fill — and becomes one fixed
+   layer of its own: the body's first pseudo-element at a negative z-index.
+   The body is made a stacking context for the same reason the video layer
+   needed it (theme/wallpaper.css): without one a negative z-index drops below
+   the document canvas on the desktop compositor, and inside the context the
+   pseudo paints above the body's own fill — colour and ambient washes alike —
+   and behind every child of it. The share the fills yield is the share the
+   grain takes, so the window reads as one surface opening toward the acrylic
+   backdrop rather than a grain printed at full strength under weakening
+   colour. The token is `none` in dark and under every wallpaper state, so the
+   layer is empty exactly where the ground carries no grain, and the states
+   themselves are gated out so an edge case in the token never prints grain
+   over a picture. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] {
+  isolation: isolate;
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--dsh-deepcraft-canvas-texture, none);
+  opacity: var(--dsh-deepcraft-background-opacity, 1);
+}
+
+/* The fills scale by the surface share while the grain leaves the ground
+   elements entirely: a background-image cannot scale with the colour under it
+   — the first layer in the list paints on top and a colour layer of the same
+   share stacks coverage rather than scaling the tile — so below full opacity
+   the tile lives on the body's fixed pseudo-element above instead. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] :is(#root, [data-dsh-deepcraft-part~="center-column"]) {
   background-color: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent);
   background-image: none;
@@ -51,19 +75,21 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
   background-image: none;
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] [data-dsh-deepcraft-part~="center-column"] {
-  position: relative;
-  isolation: isolate;
+/* The sidebar's own chain joins the same answer while the glass is off: the
+   frame, the sidebar's root and its column each paint an opaque fill across
+   the window's whole flank, and a dial that opened the middle while the flank
+   stayed solid would read as a wall the reader never asked for. Each element
+   keeps the fill it paints at full opacity, scaled by the same share — the
+   frame's ground is the canvas, while the sidebar's root and column answer
+   in the sidebar's own hue — and the glass-on shape already answers through
+   theme/material.css (its scaled tint), so the combination is the wallpaper
+   sheet's own veil scaling's neighbour rather than its rival. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]):not([data-dsh-deepcraft-material-glass="1"])[data-dsh-deepcraft-background-opacity] [data-dsh-deepcraft-part~="layout-frame"] {
+  background-color: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] [data-dsh-deepcraft-part~="center-column"]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: var(--dsh-deepcraft-canvas-texture, none);
-  opacity: var(--dsh-deepcraft-background-opacity, 1);
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]):not([data-dsh-deepcraft-material-glass="1"])[data-dsh-deepcraft-background-opacity] :is([data-dsh-deepcraft-part~="sidebar-root"], [data-dsh-deepcraft-part~="sidebar-column"]) {
+  background-color: color-mix(in srgb, var(--dsw-specific-sidebar-fill) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent);
 }
 
 /* ---------- the animation choice: reduced motion ---------- */

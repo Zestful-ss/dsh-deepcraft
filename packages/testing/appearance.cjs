@@ -73,13 +73,12 @@ function readInPage({ parts, props }) {
     }
     reading[name] = values
   }
-  // The paper grain may ride a pseudo element rather than the ground itself
-  // (chrome.css scales it there below full surface opacity), so the ledger
-  // reads both grounds' ::before as its own part: the image and the opacity
-  // number together are the grain's actual strength.
+  // The paper grain may ride a pseudo element rather than the ground itself:
+  // below full surface opacity it becomes one fixed layer of its own on the
+  // body (chrome.css), so the ledger reads that layer as its own part — the
+  // image and the opacity number together are the grain's actual strength.
   const grain = {}
-  for (const [label, selector] of [['root', '#root'], ['column', '[data-dsh-deepcraft-part~="center-column"]']]) {
-    const node = document.querySelector(selector)
+  for (const [label, node] of [['canvas', document.body]]) {
     if (node === null) continue
     const before = getComputedStyle(node, '::before')
     let image = before.backgroundImage
