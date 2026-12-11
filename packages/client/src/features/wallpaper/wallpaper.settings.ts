@@ -9,6 +9,7 @@ import {
   WALLPAPER_BUILTIN,
   WALLPAPER_CUSTOM,
   WALLPAPER_DYNAMIC,
+  WALLPAPER_OFF,
   WALLPAPER_GRAIN_MAX,
   WALLPAPER_GRAIN_MIN,
   WALLPAPER_GRAIN_STEP,
@@ -126,7 +127,13 @@ function WallpaperSourceControl(props: SettingsRowView) {
           type: 'button',
           className: 'dsh-deepcraft-settings-wallpaper-button',
           disabled: busy || props.disabled,
-          onClick: () => run(removeWallpaper()),
+          // Removing the file ends the custom source with it: a source left
+          // pointing at nothing still makes the wallpaper sheet treat the
+          // page as papered, so the palette's own ground never comes back.
+          onClick: () => {
+            if (props.prefs.wallpaperSource === WALLPAPER_CUSTOM) props.write({ wallpaperSource: WALLPAPER_OFF })
+            run(removeWallpaper())
+          },
         }, copy('wallpaperRemove')),
       ),
     ),

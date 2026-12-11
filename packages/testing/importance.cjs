@@ -241,6 +241,17 @@ function importanceScenario(lane) {
     for (let at = 1; at < many; at++) {
       await tabs.nth(at).click()
       await page.waitForTimeout(500)
+      // The wallpaper children answer only once a source is on, and the
+      // factory source is off (D87): pressing the built-in choice first keeps
+      // the walk of them on the same shape the record names.
+      if (at === 1) {
+        const source = page.locator('.dsh-deepcraft-settings-wallpaper button').filter({ hasText: /^(内置|Built-in)$/ }).first()
+        if (await source.count() > 0 && !await source.isDisabled()) {
+          await source.click()
+          await page.waitForFunction((key) => document.body.getAttribute(key) === 'builtin', 'data-dsh-deepcraft-wallpaper', { timeout: 5000 }).catch(() => {})
+          await page.waitForTimeout(400)
+        }
+      }
       await audit.state(`settings tab ${at + 1}`)
       await withControls(page, audit, at + 1)
     }

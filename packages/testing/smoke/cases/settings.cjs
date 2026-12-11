@@ -19,8 +19,9 @@ module.exports = {
       general: { rows: ['recentSessions', 'subagentModelPicker', 'subagentModelChoice', 'restartNow'], disabled: [] },
       appearance: {
         rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'mascot', 'chatPet', 'mascotScope', 'materialRadius', 'materialShadow', 'materialMotion', 'materialGlass', 'materialAmbient', 'brandName', 'brandMark', 'brandWordmark', 'brandInk', 'backgroundOpacity', 'wallpaperSource', 'wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'wallpaperFilter', 'wallpaperVignette', 'wallpaperGrain', 'wallpaperDynamicId', 'prismRim', 'smoothCaret'],
-        // The shipped source is the bundled set, so every wallpaper child acts.
-        disabled: [],
+        // The shipped source is off (D87: the factory ground carries the
+        // paper grain), so every wallpaper child waits for a source.
+        disabled: ['wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'wallpaperFilter', 'wallpaperVignette', 'wallpaperGrain', 'wallpaperDynamicId'],
       },
     }
     check("the restart button registers with the sidebar footer action row", r.restartFooterSlot === true, JSON.stringify(r.restartFooterSlot))

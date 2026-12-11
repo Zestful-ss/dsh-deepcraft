@@ -102,6 +102,17 @@ function wallpaperScenario({ check }) {
         await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'off', undefined, { timeout: 15000 }).catch(() => {})
         await page.waitForTimeout(300)
         read.off = await readPage(page)
+        // The remove button's own path: back to custom, then one press on
+        // 移除 must put the source off with the file, or the wallpaper sheet
+        // keeps treating the bare page as papered.
+        await pickSource(page, SKIN.custom)
+        const removing = await wallpaperRow(page)
+        await removing.getByRole('button', { name: /^(移除|Remove)$/ }).click()
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'off', undefined, { timeout: 15000 }).catch(() => {})
+        await page.waitForTimeout(300)
+        read.afterRemove = await readPage(page)
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(300)
         // A built-in video keeps the body's own layer: the html canvas stays
         // unmounted, and the body becomes the stacking context a negative-z
         // layer needs on the desktop compositor.
@@ -151,6 +162,7 @@ function wallpaperScenario({ check }) {
           read.video?.isolation === 'isolate' && (read.video?.columnFill === 'rgba(0, 0, 0, 0)' || read.video?.columnFill === 'transparent') && read.video?.veil !== null,
           JSON.stringify({ isolation: read.video?.isolation, columnFill: read.video?.columnFill, veil: read.video?.veil })),
         check('来源关掉后画布回到纯色', read.off?.attribute === 'off' && read.off?.mount === null, JSON.stringify(read.off)),
+        check('移除按钮把来源一并关掉，画布不再按有壁纸处理', read.afterRemove?.attribute === 'off' && read.afterRemove?.mount === null, JSON.stringify(read.afterRemove)),
         check('移除之后状态里没有壁纸', read.removed?.ok === true && read.removed?.wallpaper === null, JSON.stringify(read.removed)),
         check('控制台没有异常', problems.length === 0, problems.slice(0, 3).join(' | ')),
       ]

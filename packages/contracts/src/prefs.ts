@@ -229,10 +229,11 @@ export const PREFS = {
   /**
    * The reader's own wallpaper: `custom` mounts the layer the host half's
    * wallpaper file serves under; `builtin` mounts one of the bundled set;
-   * `off` takes it off again (live, D72). A fresh install wears Cindy's own
-   * `cindy-whisper` over the palette.
+   * `off` takes it off again (live, D72). A fresh install shows the palette's
+   * own ground: under evergarden that ground carries the paper grain (D87),
+   * which a factory wallpaper would cover.
    */
-  wallpaperSource: { type: 'choice', values: WALLPAPER_SOURCES, default: WALLPAPER_BUILTIN },
+  wallpaperSource: { type: 'choice', values: WALLPAPER_SOURCES, default: WALLPAPER_OFF },
   /** The bundled wallpaper's id while the source is `builtin`; a text field so the build can hold the set to the files it ships. */
   wallpaperBuiltinId: { type: 'text', default: 'cindy-whisper', max: 40 },
   /** The canvas theme the `dynamic` source paints. */
