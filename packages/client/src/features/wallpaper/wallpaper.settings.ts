@@ -127,13 +127,13 @@ function WallpaperSourceControl(props: SettingsRowView) {
           type: 'button',
           className: 'dsh-deepcraft-settings-wallpaper-button',
           disabled: busy || props.disabled,
-          // Removing the file ends the custom source with it: a source left
-          // pointing at nothing still makes the wallpaper sheet treat the
-          // page as papered, so the palette's own ground never comes back.
-          onClick: () => {
+          // The source turns off only after the file is gone: turning it off
+          // first would close the choice while a failed DELETE leaves the
+          // file in place, and the wallpaper would sit in the host half with
+          // the page already saying it is off.
+          onClick: () => run(removeWallpaper().then(() => {
             if (props.prefs.wallpaperSource === WALLPAPER_CUSTOM) props.write({ wallpaperSource: WALLPAPER_OFF })
-            run(removeWallpaper())
-          },
+          })),
         }, copy('wallpaperRemove')),
       ),
     ),
