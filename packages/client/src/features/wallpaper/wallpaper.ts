@@ -1,4 +1,4 @@
-import { QUIET_ATTR, WALLPAPER_BUILTIN, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO, WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_MEDIA_ATTR, WALLPAPER_MOUNT_ATTR, WALLPAPER_MOTION_DYNAMIC } from '../../constants'
+import { QUIET_ATTR, WALLPAPER_BUILTIN, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO, WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_MEDIA_ATTR, WALLPAPER_MOUNT_ATTR, WALLPAPER_MOTION_DYNAMIC, WALLPAPER_SHOWN_ATTR } from '../../constants'
 import { PALETTE_HOST } from '@dsh-deepcraft/contracts/prefs'
 import { WALLPAPERS } from 'virtual:dsh-deepcraft/generated'
 import { motionReduced, readPrefs, subscribePrefs } from '../../core/prefs'
@@ -223,6 +223,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     document.documentElement.style.removeProperty(IMAGE_PROPERTY)
     document.documentElement.style.removeProperty(VEIL_PROPERTY)
     document.body.removeAttribute(WALLPAPER_MEDIA_ATTR)
+    document.body.removeAttribute(WALLPAPER_SHOWN_ATTR)
     if (paintedUrl !== null) {
       if (paintedUrl.startsWith('blob:')) URL.revokeObjectURL(paintedUrl)
       paintedUrl = null
@@ -273,6 +274,11 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
         paintedUrl = url
         document.documentElement.style.setProperty(IMAGE_PROPERTY, `url("${url.replace(/["\\]/g, '\\$&')}")`)
         document.documentElement.setAttribute(WALLPAPER_MOUNT_ATTR, 'image')
+        // The shell's gates read what the page actually shows (D84): the
+        // preference's source alone lies whenever a file is missing, a bake
+        // fails, or the palette follows the host, and the canvas rules would
+        // stand down over a bare picture that never came.
+        document.body.setAttribute(WALLPAPER_SHOWN_ATTR, '')
         tone.extractFromImage(file.url)
         if (outgoing !== null && outgoing !== url) fadeOut(outgoing)
       }, () => {
@@ -282,6 +288,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
           paintedKey = null
           document.documentElement.style.removeProperty(IMAGE_PROPERTY)
           document.documentElement.removeAttribute(WALLPAPER_MOUNT_ATTR)
+          document.body.removeAttribute(WALLPAPER_SHOWN_ATTR)
           tone.clear()
         }
       })
@@ -338,6 +345,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
         // again keeps it after the video it covers.
         tone.sync(prefs)
       }
+      document.body.setAttribute(WALLPAPER_SHOWN_ATTR, '')
       // The ghost lands after the video in the layer, so it dissolves over it.
       if (outgoing !== null) fadeOut(outgoing)
       if (plays()) {

@@ -116,6 +116,7 @@ export const WALLPAPER_LITE_ATTR = 'data-dsh-deepcraft-wallpaper-lite'
  */
 export const WALLPAPER_MOUNT_ATTR = 'data-dsh-deepcraft-wallpaper-mount'
 export const WALLPAPER_MEDIA_ATTR = 'data-dsh-deepcraft-wallpaper-media'
+export const WALLPAPER_SHOWN_ATTR = 'data-dsh-deepcraft-wallpaper-shown'
 /** The mascot "follow the theme" resolves to: the reader's one Petdex package, shared by both places. */
 export const MASCOT_PETDEX = 'petdex'
 /**

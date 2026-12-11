@@ -61,7 +61,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette][data-dsh-deepcraft-material
    states are excluded: theme/wallpaper.css already puts the column's fill
    away entirely, and this rule's extra attribute would otherwise win the
    cascade and lay a second slate pane over the picture. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcraft-background-opacity]:not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"]) [data-dsh-deepcraft-part~="sidebar-column"] {
+body[data-dsh-deepcraft][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcraft-background-opacity]:not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-part~="sidebar-column"] {
   background-color: color-mix(in srgb, var(--dsw-specific-sidebar-fill) calc(62% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
 }
 

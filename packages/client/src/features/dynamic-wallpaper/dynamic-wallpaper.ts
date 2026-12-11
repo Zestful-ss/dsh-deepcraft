@@ -1,5 +1,5 @@
 import { readPrefs, subscribePrefs } from '../../core/prefs'
-import { WALLPAPER_DYNAMIC } from '../../constants'
+import { PALETTE_HOST, WALLPAPER_DYNAMIC } from '../../constants'
 import { placeLastOnBody } from '../../shared/body-mount'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
@@ -41,11 +41,16 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     return node
   }
 
-  /** Follow the switch: the layer stands only while the dynamic source is on. */
+  /**
+   * Follow the switch: the layer stands only while the dynamic source is on
+   * and the palette shows it — under "follow the host" the shell keeps the
+   * host's own paint and the layer has nowhere to show through (D80), the
+   * same answer the reader's own wallpaper gives in features/wallpaper.
+   */
   function sync() {
     if (!alive) return
     const prefs = readPrefs()
-    const wanted = prefs.wallpaperSource === WALLPAPER_DYNAMIC
+    const wanted = prefs.wallpaperSource === WALLPAPER_DYNAMIC && prefs.palette !== PALETTE_HOST
     if (!wanted) {
       remove()
       return
