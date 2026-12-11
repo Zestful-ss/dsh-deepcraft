@@ -26,21 +26,44 @@ body[data-dsh-deepcraft] [data-dsh-deepcraft-part~="rightbar-column"] [data-dsh-
    applies. The fills carry the wallpaper states' own gates: under a wallpaper
    the columns already stand down (theme/wallpaper.css) and the dial scales
    the veil and the glass there instead. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"])[data-dsh-deepcraft-background-opacity] {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] {
   background-color: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent);
 }
 
-/* Both textured grounds — the shell's root and the conversation column —
-   share the one write: two longhands because the shorthand's implicit
-   `background-image: none` would strip the paper grain (tokens.css), and the
-   grain's own layer behind a canvas-coloured wash whose opacity is the
-   surface share itself. Composite maths aside, that makes the grain's own
-   visibility scale exactly with the fill's — the texture fades with the
-   canvas (D87) — while the wash and the fill add to the same canvas coverage
-   the dial asked for. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"])[data-dsh-deepcraft-background-opacity] :is(#root, [data-dsh-deepcraft-part~="center-column"], [data-dsh-deepcraft-holds~="conversation-scroll"]) {
+/* Below full surface opacity the conversation column carries the paper grain
+   on a pseudo-element whose opacity is the surface share itself: the grain is
+   part of the surface, so its visibility scales linearly with the dial (D87).
+   A background layer cannot do this — the first layer in the list paints on
+   top and a colour layer of the same share stacks coverage rather than
+   scaling the grain — so the tile leaves the element's own background, which
+   the longhands below clear for exactly that move. The pseudo needs the
+   column as its containing block and a stacking context: without one a
+   negative z-index drops below the body's canvas on some compositors. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] :is(#root, [data-dsh-deepcraft-part~="center-column"]) {
   background-color: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent);
-  background-image: var(--dsh-deepcraft-canvas-texture, none), linear-gradient(color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(var(--dsh-deepcraft-background-opacity) * 100%), transparent) 0 0);
+  background-image: none;
+}
+
+/* The scroll holder sits inside the column and would otherwise lay a second
+   fill over the column's grain; it stays clear and the column under it shows. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] [data-dsh-deepcraft-holds~="conversation-scroll"] {
+  background-color: transparent;
+  background-image: none;
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] [data-dsh-deepcraft-part~="center-column"] {
+  position: relative;
+  isolation: isolate;
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] [data-dsh-deepcraft-part~="center-column"]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--dsh-deepcraft-canvas-texture, none);
+  opacity: var(--dsh-deepcraft-background-opacity, 1);
 }
 
 /* ---------- the animation choice: reduced motion ---------- */

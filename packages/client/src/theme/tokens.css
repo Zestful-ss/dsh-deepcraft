@@ -5,7 +5,7 @@
    plugin shows one the canvases are left unpainted so the plugin's layers stay
    visible (theme/wallpaper.css). */
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"]) {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) {
   color: var(--dsw-alias-label-primary);
   background-color: var(--dsh-deepcraft-canvas);
 }
@@ -13,19 +13,17 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
 /* The evergarden light canvas wears the paper grain its warm-paper ground is
    drawn with (docs/STYLE.md): a translucent tile over the canvas fill. The
    grain is one private canvas-texture token (tokens.json), which the ambient
-   light composes into its own washes (material.css): while that layer is on
-   its composite carries the grain, so this direct write steps aside, and the
-   wallpaper sheet clears the token so the whole ground yields to the
-   picture. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"]):not([data-dsh-deepcraft-material-ambient="1"]) {
+   light composes into its own washes (material.css); the wallpaper sheet
+   clears the token so the whole ground yields to the picture. The body
+   itself wears none: the shell's root covers it edge to edge. At full
+   opacity the root and the conversation column wear the tile directly;
+   below it the column's pseudo-element carries it scaled with the fill
+   (chrome.css). */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) #root {
   background-image: var(--dsh-deepcraft-canvas-texture);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"]) #root {
-  background-image: var(--dsh-deepcraft-canvas-texture);
-}
-
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"]) [data-dsh-deepcraft-part~="center-column"] {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-part~="center-column"] {
   background-image: var(--dsh-deepcraft-canvas-texture);
 }
 
@@ -43,12 +41,15 @@ html:has(body[data-dsh-deepcraft][data-dsh-deepcraft-palette][data-dsh-deepcraft
 
 /* The shell's own root paints the host's base fill over the body, so the skin's
    canvas is restated on it. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"]) #root {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) #root {
   background-color: var(--dsh-deepcraft-canvas);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper="custom"]):not([data-dsh-deepcraft-wallpaper="builtin"]):not([data-dsh-deepcraft-wallpaper="dynamic"]) [data-dsh-deepcraft-part~="center-column"] {
-  background: var(--dsh-deepcraft-canvas);
+/* A longhand, never the `background` shorthand: the shorthand's implicit
+   `background-image: none` would strip the paper grain this sheet restates
+   on the same column a few rules up. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-part~="center-column"] {
+  background-color: var(--dsh-deepcraft-canvas);
 }
 
 /* The composer send button reads `--dsw-alias-label-on-color` for its glyph
