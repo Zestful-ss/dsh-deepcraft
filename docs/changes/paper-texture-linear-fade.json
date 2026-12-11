@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-11",
-  "group": "fixes",
-  "order": 1,
-  "external": false,
-  "zh": "修复浅色对话主栏在出厂设置下没有纸纹、以及调低表面不透明度时纸纹不随画布线性淡出的问题。",
-  "en": "Fix the light conversation column carrying no paper grain in the factory appearance, and the grain refusing to fade linearly with the canvas as the surface opacity is lowered."
-}

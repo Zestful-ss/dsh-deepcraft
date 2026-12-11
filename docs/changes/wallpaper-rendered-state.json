@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-11",
-  "group": "fixes",
-  "order": 2,
-  "external": false,
-  "zh": "修复跟随宿主时壁纸仍渲染并使侧栏玻璃失去不透明度缩放、以及已无文件的旧自定义壁纸仍让画布让位的问题。",
-  "en": "Fix wallpapers still rendering under Follow the host and costing the sidebar glass its opacity scaling, and a legacy custom wallpaper choice whose file is gone still making the canvas stand down."
-}

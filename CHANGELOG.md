@@ -4,16 +4,18 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.49.2] - 2026-12-11
 
-<h3 id="cn-unreleased">问题修复</h3>
+[中文](#cn-0.49.2) | [English](#en-0.49.2)
+
+<h3 id="cn-0.49.2">问题修复</h3>
 
 - 修复浅色对话主栏在出厂设置下没有纸纹、以及调低表面不透明度时纸纹不随画布线性淡出的问题。
 - 修复跟随宿主时壁纸仍渲染并使侧栏玻璃失去不透明度缩放、以及已无文件的旧自定义壁纸仍让画布让位的问题。
 - 修复移除壁纸的删除请求失败时来源已被提前关掉、文件却仍留在宿主半边的问题：来源只在文件确实删除之后关闭。
 - 修复设置页禁用子项的说明文字随整行变暗、在浅色纸张上对比度远低于标准的问题：变暗只作用于控件本身，文字保持完整对比度。
 
-<h3 id="en-unreleased">Bug Fixes</h3>
+<h3 id="en-0.49.2">Bug Fixes</h3>
 
 - Fix the light conversation column carrying no paper grain in the factory appearance, and the grain refusing to fade linearly with the canvas as the surface opacity is lowered.
 - Fix wallpapers still rendering under Follow the host and costing the sidebar glass its opacity scaling, and a legacy custom wallpaper choice whose file is gone still making the canvas stand down.
