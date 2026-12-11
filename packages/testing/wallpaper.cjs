@@ -50,6 +50,10 @@ async function pickSource(page, choice) {
   await page.waitForTimeout(600)
 }
 
+/** The settings row under one title, by the label the interface language gives it. */
+const rowTitled = (page, title) => page.locator('.dsh-deepcraft-settings-row')
+  .filter({ has: page.locator('.dsh-deepcraft-settings-row-title').filter({ hasText: title }) }).first()
+
 /** Switch the source to the built-in set and press one tile by its name. */
 async function pickBuiltin(page, name) {
   const row = await wallpaperRow(page)
@@ -72,6 +76,7 @@ const readPage = (page) => page.evaluate(() => {
   const docked = document.querySelector('[data-dsh-deepcraft-part~="rightbar-column"] [data-dsh-deepcraft-part~="panel-guide"]')
   return {
     attribute: document.body.getAttribute('data-dsh-deepcraft-wallpaper'),
+    shown: document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'),
     mount: html.getAttribute('data-dsh-deepcraft-wallpaper-mount'),
     image: style.getPropertyValue('--dsh-deepcraft-wallpaper-image').trim(),
     // The veil rides the image as the html canvas's gradient layer.
@@ -103,14 +108,45 @@ function wallpaperScenario({ check }) {
         await page.waitForTimeout(300)
         read.off = await readPage(page)
         // The remove button's own path: back to custom, then one press on
-        // 移除 must put the source off with the file, or the wallpaper sheet
-        // keeps treating the bare page as papered.
+        // 移除 must delete the file first and turn the source off only after
+        // the host half answers, or the page would say the wallpaper is off
+        // while the file still sits in place.
         await pickSource(page, SKIN.custom)
         const removing = await wallpaperRow(page)
         await removing.getByRole('button', { name: /^(移除|Remove)$/ }).click()
         await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === 'off', undefined, { timeout: 15000 }).catch(() => {})
+        read.goneAfterRemove = await page.evaluate(async (route) => (await fetch(route)).json(), ROUTES.status)
         await page.waitForTimeout(300)
         read.afterRemove = await readPage(page)
+        // The failure half of the same ordering: a DELETE the route refuses
+        // must leave the file and the source where they were. The refusal is
+        // the page's own fetch patched for the one request — the host half's
+        // route has no failure mode of its own to ask for — and the write is
+        // handed back before the picker sees it again.
+        await uploadPng(page, ROUTES.file)
+        await pickSource(page, SKIN.custom)
+        await page.waitForTimeout(400)
+        await page.evaluate(() => {
+          const original = window.fetch.bind(window)
+          window.__deepcraftOriginalFetch = original
+          window.fetch = (input, init) => {
+            if (init !== undefined && init.method === 'DELETE' && String(input).includes('/dsh-deepcraft/wallpaper/file')) {
+              return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'read-only test refusal' }), { status: 403, headers: { 'content-type': 'application/json' } }))
+            }
+            return original(input, init)
+          }
+        })
+        const refusing = await wallpaperRow(page)
+        await refusing.getByRole('button', { name: /^(移除|Remove)$/ }).click()
+        await page.waitForTimeout(1200)
+        read.failedRemove = await page.evaluate(async (route) => ({
+          source: document.body.getAttribute('data-dsh-deepcraft-wallpaper'),
+          file: (await (await fetch(route)).json()).wallpaper,
+        }), ROUTES.status)
+        await page.evaluate(() => {
+          if (window.__deepcraftOriginalFetch !== undefined) window.fetch = window.__deepcraftOriginalFetch
+          delete window.__deepcraftOriginalFetch
+        })
         await page.keyboard.press('Escape')
         await page.waitForTimeout(300)
         // A built-in video keeps the body's own layer: the html canvas stays
@@ -134,7 +170,44 @@ function wallpaperScenario({ check }) {
             veil: veil.content === 'none' || veil.backgroundColor === 'rgba(0, 0, 0, 0)' ? null : veil.backgroundColor,
           }
         })
+        // Follow the host with the video still mounted and the surface
+        // opacity lowered: no wallpaper renders, so the shell answers as a
+        // bare window — the rendered attribute is gone, the column stops
+        // standing down, and the glass scaling reads the factor the same as
+        // it does without any wallpaper choice at all.
+        await wallpaperRow(page)
+        const slider = rowTitled(page, /^(表面不透明度|Surface opacity)$/).locator('input[type="range"]')
+        await slider.focus()
+        for (let step = 0; step < 10; step++) await page.keyboard.press('ArrowLeft')
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-background-opacity') === '50', undefined, { timeout: 15000 }).catch(() => {})
+        const paletteRow = rowTitled(page, /^(配色|Colours)$/)
+        await paletteRow.locator('.dsh-deepcraft-palette-card[data-palette="host"]').click()
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'host', undefined, { timeout: 15000 }).catch(() => {})
+        await page.waitForTimeout(600)
+        read.followHost = await page.evaluate(() => {
+          const column = document.querySelector('[data-dsh-deepcraft-part~="sidebar-column"]')
+          return {
+            shown: document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'),
+            mediaAttr: document.body.getAttribute('data-dsh-deepcraft-wallpaper-media'),
+            layer: document.querySelector('[data-dsh-deepcraft-wallpaper-layer]') !== null,
+            opacityFactor: getComputedStyle(document.body).getPropertyValue('--dsh-deepcraft-background-opacity').trim(),
+            columnFill: column === null ? null : getComputedStyle(column).backgroundColor,
+          }
+        })
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(300)
+        // Back on the skin palette, with the source off and the opacity put
+        // away, so the rest of the walk answers a factory-shaped page.
         await pickSource(page, SKIN.off)
+        await wallpaperRow(page)
+        const undoRow = rowTitled(page, /^(表面不透明度|Surface opacity)$/).locator('input[type="range"]')
+        await undoRow.focus()
+        for (let step = 0; step < 10; step++) await page.keyboard.press('ArrowRight')
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-background-opacity') === null, undefined, { timeout: 15000 }).catch(() => {})
+        const undoPalette = rowTitled(page, /^(配色|Colours)$/)
+        await undoPalette.locator('.dsh-deepcraft-palette-card[data-palette="evergarden"]').click()
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'evergarden', undefined, { timeout: 15000 }).catch(() => {})
+        await page.keyboard.press('Escape')
         await page.waitForTimeout(300)
       } finally {
         read.removed = await page.evaluate(async (route) => {
@@ -161,8 +234,20 @@ function wallpaperScenario({ check }) {
         check('视频层在叠层上下文里，侧栏让出填充，面纱盖在视频上',
           read.video?.isolation === 'isolate' && (read.video?.columnFill === 'rgba(0, 0, 0, 0)' || read.video?.columnFill === 'transparent') && read.video?.veil !== null,
           JSON.stringify({ isolation: read.video?.isolation, columnFill: read.video?.columnFill, veil: read.video?.veil })),
-        check('来源关掉后画布回到纯色', read.off?.attribute === 'off' && read.off?.mount === null, JSON.stringify(read.off)),
+        check('跟随宿主时壁纸不再渲染：渲染标记、媒体标记与视频层都收起',
+          read.followHost?.shown === false && read.followHost?.mediaAttr === null && read.followHost?.layer === false,
+          JSON.stringify({ shown: read.followHost?.shown, media: read.followHost?.mediaAttr, layer: read.followHost?.layer })),
+        check('跟随宿主时侧栏玻璃仍按表面不透明度缩放',
+          (() => {
+            const fill = read.followHost?.columnFill || ''
+            const alpha = /\/\s*([\d.]+)\s*\)/.exec(fill)?.[1] ?? /rgba\([^)]*,\s*([\d.]+)\s*\)/.exec(fill)?.[1]
+            return read.followHost?.opacityFactor === '0.5' && alpha !== undefined && Math.abs(Number(alpha) - 0.31) < 0.05
+          })(),
+          JSON.stringify({ factor: read.followHost?.opacityFactor, fill: read.followHost?.columnFill })),
+        check('来源关掉后画布回到纯色', read.off?.attribute === 'off' && read.off?.mount === null && read.off?.shown === false, JSON.stringify(read.off)),
         check('移除按钮把来源一并关掉，画布不再按有壁纸处理', read.afterRemove?.attribute === 'off' && read.afterRemove?.mount === null, JSON.stringify(read.afterRemove)),
+        check('移除按钮的动作一落定，宿主半边的文件就已经删除', read.goneAfterRemove?.ok === true && read.goneAfterRemove?.wallpaper === null, JSON.stringify(read.goneAfterRemove)),
+        check('删除被拒绝时文件与来源都留在原处', read.failedRemove?.source === 'custom' && read.failedRemove?.file !== null && read.failedRemove?.file !== undefined, JSON.stringify(read.failedRemove)),
         check('移除之后状态里没有壁纸', read.removed?.ok === true && read.removed?.wallpaper === null, JSON.stringify(read.removed)),
         check('控制台没有异常', problems.length === 0, problems.slice(0, 3).join(' | ')),
       ]

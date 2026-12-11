@@ -48,8 +48,18 @@ const readPage = (page) => page.evaluate(() => {
     const computed = getComputedStyle(node, pseudo)
     return { image: computed.backgroundImage, mask: computed.maskImage, content: computed.content }
   }
+  // A disabled sub-row's description as the eye reads it: every ancestor's
+  // opacity multiplies down onto the text, and a row that dims as a whole
+  // takes the words with it.
+  const desc = document.querySelector('.dsh-deepcraft-settings-row-sub[data-disabled] .dsh-deepcraft-settings-row-desc')
+  let descOpacity = null
+  if (desc !== null) {
+    descOpacity = 1
+    for (let node = desc; node !== null; node = node.parentElement) descOpacity *= Number(getComputedStyle(node).opacity)
+  }
   return {
     palette: document.body.getAttribute('data-dsh-deepcraft-palette'),
+    disabledDesc: desc === null ? null : { color: getComputedStyle(desc).color, opacity: descOpacity },
     canvas,
     ink: style.color,
     diving: style.getPropertyValue('--dsw-alias-label-deep-diving').trim(),
@@ -101,6 +111,22 @@ function contrast(a, b) {
   const one = luminance(a)
   const two = luminance(b)
   return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)
+}
+
+/** A computed colour as 0–255 channels; `color(srgb …)` writes them 0–1. */
+function colourChannels(css) {
+  const srgb = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(String(css).trim())
+  if (srgb !== null) return [Number(srgb[1]), Number(srgb[2]), Number(srgb[3])].map((value) => value * 255)
+  const hex = /^#([0-9a-f]{6})$/i.exec(String(css).trim())
+  if (hex !== null) return [0, 2, 4].map((at) => parseInt(hex[1].slice(at, at + 2), 16))
+  return String(css).match(/[\d.]+/g).slice(0, 3).map(Number)
+}
+
+/** A colour read at an opacity step over its surface: the row's text as the eye sees it. */
+function blended(text, surface, opacity) {
+  const over = colourChannels(text)
+  const under = colourChannels(surface)
+  return `rgb(${over.map((value, at) => Math.round(value * opacity + under[at] * (1 - opacity))).join(', ')})`
 }
 
 function paletteScenario({ check }) {
@@ -221,6 +247,21 @@ function paletteScenario({ check }) {
           JSON.stringify({
             lightDesc: contrast(light.tertiary, light.settingsSurface).toFixed(2),
             darkDesc: contrast(dark.tertiary, dark.settingsSurface).toFixed(2),
+          })))
+        // The row's own opacity, not only the colour token: a disabled row
+        // that dims as a whole multiplies the description's colour away.
+        const disabledDescContrast = (page) => page?.disabledDesc === null || page?.disabledDesc === undefined
+          ? null
+          : contrast(blended(page.disabledDesc.color, page.settingsSurface, page.disabledDesc.opacity), page.settingsSurface)
+        const lightDisabled = disabledDescContrast(palettes.evergarden?.light)
+        const darkDisabled = disabledDescContrast(palettes.evergarden?.dark)
+        checks.push(check(`${id}：禁用子行的说明文字按整行不透明度合成后仍不低于 4.5:1`,
+          lightDisabled !== null && darkDisabled !== null && lightDisabled >= 4.5 && darkDisabled >= 4.5,
+          JSON.stringify({
+            lightDisabled: lightDisabled?.toFixed(2),
+            darkDisabled: darkDisabled?.toFixed(2),
+            lightOpacity: palettes.evergarden?.light?.disabledDesc?.opacity,
+            darkOpacity: palettes.evergarden?.dark?.disabledDesc?.opacity,
           })))
       }
       const tinted = read.tinted || {}

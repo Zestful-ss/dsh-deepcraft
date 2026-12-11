@@ -38,6 +38,7 @@ const PARTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'appearance-parts.
 const HOST_DEPENDENT_STATES = /^(hero )?host surface |^account card$/
 const PROPS = [
   'background-color',
+  'background-image',
   'color',
   'border-top-color',
   'border-top-width',
@@ -62,9 +63,31 @@ function readInPage({ parts, props }) {
     if (element === null) continue
     const style = getComputedStyle(element)
     const values = {}
-    for (const prop of props) values[prop] = style.getPropertyValue(prop)
+    for (const prop of props) {
+      let value = style.getPropertyValue(prop)
+      // A computed url() carries the run's own origin — the lane boots the
+      // host on a port the machine hands out — so the snapshot would never
+      // compare across two runs without this strip.
+      if (typeof value === 'string' && value.includes('url(')) value = value.replace(/url\((['"]?)https?:\/\/[^/"]+/g, 'url($1')
+      values[prop] = value
+    }
     reading[name] = values
   }
+  // The paper grain may ride a pseudo element rather than the ground itself
+  // (chrome.css scales it there below full surface opacity), so the ledger
+  // reads both grounds' ::before as its own part: the image and the opacity
+  // number together are the grain's actual strength.
+  const grain = {}
+  for (const [label, selector] of [['root', '#root'], ['column', '[data-dsh-deepcraft-part~="center-column"]']]) {
+    const node = document.querySelector(selector)
+    if (node === null) continue
+    const before = getComputedStyle(node, '::before')
+    let image = before.backgroundImage
+    if (image.includes('url(')) image = image.replace(/url\((['"]?)https?:\/\/[^/"]+/g, 'url($1')
+    grain[`${label}-image`] = image
+    grain[`${label}-opacity`] = before.opacity
+  }
+  if (Object.keys(grain).length > 0) reading['paper-grain'] = grain
   return reading
 }
 

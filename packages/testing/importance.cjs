@@ -82,7 +82,7 @@ const MARKS = [
   ['material motion', 'data-dsh-deepcraft-material-motion', 'reference'],
   ['material glass', 'data-dsh-deepcraft-material-glass', '1'],
   ['material ambient', 'data-dsh-deepcraft-material-ambient', '1'],
-  ['surface opacity', 'data-dsh-deepcraft-background-opacity', '0.55'],
+  ['surface opacity', 'data-dsh-deepcraft-background-opacity', '55'],
   ['the wallpaper plugin', 'data-we-wallpaper', ''],
   ['own wallpaper', 'data-dsh-deepcraft-wallpaper', 'custom'],
   ['own wallpaper lite', 'data-dsh-deepcraft-wallpaper-lite', '1'],
@@ -427,23 +427,34 @@ function importanceScenario(lane) {
           await attribute(page, key, null)
         }
       }
-      // The preferences the skin marks the page with, one state each.
+      // The preferences the skin marks the page with, one state each. The
+      // opacity attribute never stands on the real page without the factor
+      // custom property the mirror writes with it, so the mark carries both:
+      // without it every calc() falls back to one and the state answers the
+      // unscaled paint it was set up to leave behind.
       for (const [name, key, value] of MARKS) {
         await attribute(page, key, value)
+        if (key === 'data-dsh-deepcraft-background-opacity') await page.evaluate((factor) => document.body.style.setProperty('--dsh-deepcraft-background-opacity', factor), '0.55')
         await audit.state(name)
         await attribute(page, key, null)
+        if (key === 'data-dsh-deepcraft-background-opacity') await page.evaluate((property) => document.body.style.removeProperty(property), '--dsh-deepcraft-background-opacity')
       }
       // A lowered surface opacity in glass dark: the sidebar rules read all
       // three attributes together, so the combination is one audited state of
       // its own rather than one of the marks. Glass is applied here by hand:
       // the marks loop above cleared it after its own state, and the mirror
-      // only writes it when the preferences are adopted again.
+      // only writes it when the preferences are adopted again. The factor
+      // custom property goes with the attribute the way the mirror writes
+      // both: the calc() expressions read it, and the attribute alone would
+      // leave every share at the fallback of one.
       await attribute(page, 'data-dsh-deepcraft-material-glass', '1')
-      await attribute(page, 'data-dsh-deepcraft-background-opacity', '0.55')
+      await attribute(page, 'data-dsh-deepcraft-background-opacity', '55')
+      await page.evaluate((value) => document.body.style.setProperty('--dsh-deepcraft-background-opacity', value), '0.55')
       await attribute(page, 'data-ds-dark-theme', '')
       await audit.state('material opacity glass dark')
       await attribute(page, 'data-ds-dark-theme', null)
       await attribute(page, 'data-dsh-deepcraft-background-opacity', null)
+      await page.evaluate((name) => document.body.style.removeProperty(name), '--dsh-deepcraft-background-opacity')
       // A custom family list draws the input row's own field, so the settings
       // page is audited once with it on show.
       await withSettings(page, audit)
@@ -513,6 +524,10 @@ function importanceScenario(lane) {
       await appearanceTab(page)
       await rowTitled(page, /^(配色|Colours)$/).locator('.dsh-deepcraft-palette-card[data-palette="evergarden"]').click()
       await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'evergarden', undefined, { timeout: 5000 })
+      // The card previews on the way in; the write behind the click still has
+      // to land before the next preference write, or a queued adoption can
+      // paint the page in the palette the controls loop left behind.
+      await page.waitForFunction(() => !document.body.hasAttribute('data-dsh-deepcraft-saving'), undefined, { timeout: 15000 })
       const wallpaperRow = rowTitled(page, /^(壁纸|Wallpaper)$/)
       const customButton = wallpaperRow.getByRole('button', { name: /^(自定义|Custom)$/ })
       if (await customButton.getAttribute('aria-pressed') === 'true') {
@@ -520,7 +535,10 @@ function importanceScenario(lane) {
       }
       await customButton.click()
       await page.keyboard.press('Escape')
-      await page.waitForFunction(() => document.documentElement.getAttribute('data-dsh-deepcraft-wallpaper-mount') === 'image', undefined, { timeout: 5000 }).catch(() => {})
+      // The bake paints the canvas after the source write; the state below is
+      // only meaningful with the picture mounted, so a missing mount is this
+      // walk's failure rather than a state to record without it.
+      await page.waitForFunction(() => document.documentElement.getAttribute('data-dsh-deepcraft-wallpaper-mount') === 'image', undefined, { timeout: 15000 })
       await page.waitForTimeout(400)
       await audit.state('own wallpaper layer')
       // The host's plugin manager page under the layer: its sticky head bar
@@ -548,6 +566,10 @@ function importanceScenario(lane) {
       await page.locator('.dsh-deepcraft-settings-row .dsh-deepcraft-settings-pet-select').first().selectOption('cindy')
       await page.waitForTimeout(300)
       await page.keyboard.press('Escape')
+      // Every preference the settings visit wrote has to settle before the
+      // page is read again: an adoption landing late would paint the island
+      // in whatever state the write carried.
+      await page.waitForFunction(() => !document.body.hasAttribute('data-dsh-deepcraft-saving'), undefined, { timeout: 15000 }).catch(() => {})
       await page.evaluate(async () => { await fetch('/dsh-deepcraft/wallpaper/file', { method: 'DELETE' }) })
       await page.waitForTimeout(400)
       // Switch to an island pet and audit its stack mount plus a held drag
