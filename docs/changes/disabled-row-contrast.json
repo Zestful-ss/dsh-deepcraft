@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-11",
+  "group": "fixes",
+  "order": 4,
+  "external": false,
+  "zh": "修复设置页禁用子项的说明文字随整行变暗、在浅色纸张上对比度远低于标准的问题：变暗只作用于控件本身，文字保持完整对比度。",
+  "en": "Fix a disabled sub-row's description dimming with the whole row far below the contrast standard on light paper: the dimming now reaches the control alone and the text keeps its full strength."
+}

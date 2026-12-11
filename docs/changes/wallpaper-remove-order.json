@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-11",
+  "group": "fixes",
+  "order": 3,
+  "external": false,
+  "zh": "修复移除壁纸的删除请求失败时来源已被提前关掉、文件却仍留在宿主半边的问题：来源只在文件确实删除之后关闭。",
+  "en": "Fix the wallpaper removal closing the source before the delete even succeeded, leaving the file in the host half while the page said it was off: the source now turns off only after the file is really gone."
+}
