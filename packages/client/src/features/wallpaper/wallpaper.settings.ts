@@ -23,8 +23,17 @@ import {
 import { BACKGROUND_OPACITY_ATTR, BACKGROUND_OPACITY_VAR } from '../../constants'
 import { WALLPAPER_MAX_BYTES, WALLPAPER_TYPES } from '@dsh-deepcraft/contracts/wallpaper'
 import { WALLPAPERS } from 'virtual:dsh-deepcraft/generated'
-import { loadWallpaper, readWallpaper, removeWallpaper, subscribeWallpaper, uploadWallpaper } from '../../shared/custom-wallpaper'
-import { readPrefs, subscribePrefs } from '../../core/prefs'
+import {
+  loadWallpaper,
+  noteWallpaperAnswer,
+  readWallpaper,
+  readWallpaperAnswerCount,
+  readWallpaperAnswerSource,
+  removeWallpaper,
+  subscribeWallpaper,
+  uploadWallpaper,
+} from '../../shared/custom-wallpaper'
+import { readPrefs } from '../../core/prefs'
 import { featureCopy } from '../../core/i18n'
 import COPY from './wallpaper.copy.json'
 import type { SettingsRowView } from '../../core/feature'
@@ -83,6 +92,10 @@ function WallpaperSourceControl(props: SettingsRowView) {
       setError(copy('wallpaperSize'))
       return
     }
+    // The pick is the reader's answer from this moment on, not from the
+    // moment its settings write lands: a removal still in flight must not
+    // close the source over a file the reader is already replacing.
+    noteWallpaperAnswer(WALLPAPER_CUSTOM)
     if (props.prefs.wallpaperSource !== WALLPAPER_CUSTOM) props.write({ wallpaperSource: WALLPAPER_CUSTOM })
     run(uploadWallpaper(picked))
   }
@@ -131,21 +144,18 @@ function WallpaperSourceControl(props: SettingsRowView) {
           // The source turns off only after the file is gone: turning it off
           // first would close the choice while a failed DELETE leaves the
           // file in place, and the wallpaper would sit in the host half with
-          // the page already saying it is off. Whether the source is still
-          // the custom one is read when the write lands, never from this
-          // render's props: a switch to the bundled or dynamic pick made
-          // while the delete was in flight is the newer answer, and the
-          // success of an older removal does not close over it.
+          // the page already saying it is off. Only the removal that is still
+          // the reader's newest answer closes the source: a pick or an upload
+          // made while the DELETE travels wins even where its own settings
+          // write is still queued, and neither answer is lost with the page —
+          // the ledger lives in shared/custom-wallpaper.ts, not in this render.
           onClick: () => {
-            let strayed = false
-            const off = subscribePrefs(prefs => {
-              if (prefs.wallpaperSource !== WALLPAPER_CUSTOM) strayed = true
-            })
-            run(removeWallpaper()
-              .then(() => {
-                if (!strayed && readPrefs().wallpaperSource === WALLPAPER_CUSTOM) props.write({ wallpaperSource: WALLPAPER_OFF })
-              })
-              .finally(() => off()))
+            const at = readWallpaperAnswerCount()
+            run(removeWallpaper().then(() => {
+              if (readWallpaperAnswerCount() !== at) return
+              if ((readWallpaperAnswerSource() ?? readPrefs().wallpaperSource) !== WALLPAPER_CUSTOM) return
+              props.write({ wallpaperSource: WALLPAPER_OFF })
+            }))
           },
         }, copy('wallpaperRemove')),
       ),
@@ -162,7 +172,11 @@ function WallpaperSourceControl(props: SettingsRowView) {
           disabled: props.disabled,
           'data-active': custom || builtin || dynamic ? undefined : '',
           'aria-pressed': custom || builtin || dynamic ? 'false' : 'true',
-          onClick: () => { if (custom || builtin || dynamic) props.write({ wallpaperSource: 'off' }) },
+          onClick: () => {
+            if (!(custom || builtin || dynamic)) return
+            noteWallpaperAnswer(WALLPAPER_OFF)
+            props.write({ wallpaperSource: WALLPAPER_OFF })
+          },
         }, copy('wallpaperOff')),
         React.createElement('button', {
           type: 'button',
@@ -170,7 +184,11 @@ function WallpaperSourceControl(props: SettingsRowView) {
           disabled: props.disabled,
           'data-active': custom ? '' : undefined,
           'aria-pressed': custom ? 'true' : 'false',
-          onClick: () => { if (!custom) props.write({ wallpaperSource: WALLPAPER_CUSTOM }) },
+          onClick: () => {
+            if (custom) return
+            noteWallpaperAnswer(WALLPAPER_CUSTOM)
+            props.write({ wallpaperSource: WALLPAPER_CUSTOM })
+          },
         }, copy('wallpaperCustom')),
         React.createElement('button', {
           type: 'button',
@@ -178,7 +196,11 @@ function WallpaperSourceControl(props: SettingsRowView) {
           disabled: props.disabled,
           'data-active': builtin ? '' : undefined,
           'aria-pressed': builtin ? 'true' : 'false',
-          onClick: () => { if (!builtin) props.write({ wallpaperSource: WALLPAPER_BUILTIN }) },
+          onClick: () => {
+            if (builtin) return
+            noteWallpaperAnswer(WALLPAPER_BUILTIN)
+            props.write({ wallpaperSource: WALLPAPER_BUILTIN })
+          },
         }, copy('wallpaperBuiltin')),
         React.createElement('button', {
           type: 'button',
@@ -186,7 +208,11 @@ function WallpaperSourceControl(props: SettingsRowView) {
           disabled: props.disabled,
           'data-active': dynamic ? '' : undefined,
           'aria-pressed': dynamic ? 'true' : 'false',
-          onClick: () => { if (!dynamic) props.write({ wallpaperSource: WALLPAPER_DYNAMIC }) },
+          onClick: () => {
+            if (dynamic) return
+            noteWallpaperAnswer(WALLPAPER_DYNAMIC)
+            props.write({ wallpaperSource: WALLPAPER_DYNAMIC })
+          },
         }, copy('wallpaperDynamic')),
       ),
       custom || builtin || dynamic ? null : React.createElement('span', { className: 'dsh-deepcraft-settings-wallpaper-off' }, copy('wallpaperFileDesc')),
@@ -294,7 +320,10 @@ function WallpaperBuiltinControl(props: SettingsRowView) {
           'data-active': id === active ? '' : undefined,
           'aria-pressed': id === active ? 'true' : 'false',
           'aria-label': copy(`wallpaperBuiltin_${id}` as keyof typeof COPY),
-          onClick: () => props.write({ wallpaperSource: WALLPAPER_BUILTIN, wallpaperBuiltinId: id }),
+          onClick: () => {
+            noteWallpaperAnswer(WALLPAPER_BUILTIN)
+            props.write({ wallpaperSource: WALLPAPER_BUILTIN, wallpaperBuiltinId: id })
+          },
         },
         wallpaper.video
           ? React.createElement('video', { src: wallpaper.url, muted: true, playsInline: true, preload: 'metadata' })

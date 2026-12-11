@@ -25,6 +25,12 @@ interface AccentColor {
 /** The public handle of one wallpaper tone layer. */
 export interface WallpaperTone {
   sync(prefs: Prefs): void
+  /**
+   * Drop the colour sampled from a picture the page is leaving — a replaced
+   * video, a source about to decode — while the vignette and grain stay: the
+   * layer belongs to the wallpaper state, the accent to one frame of it.
+   */
+  forget(): void
   extractFromImage(url: string): void
   extractFromVideo(video: HTMLVideoElement): void
   clear(): void
@@ -172,6 +178,7 @@ export function createWallpaperTone(): WallpaperTone {
 
   return {
     sync,
+    forget: clearAccent,
     extractFromImage,
     extractFromVideo,
     clear,

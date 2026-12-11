@@ -7,7 +7,9 @@ import { notifyAll } from '@dsh-deepcraft/engine/notify'
  * The reader's own wallpaper as the page paints it: which file the host half
  * holds, each with an address that changes with its bytes. The wallpaper
  * feature's layer paints it (features/wallpaper/wallpaper.ts) and the settings
- * page replaces and removes it; both follow this one state.
+ * page replaces and removes it; both follow this one state. The answers the
+ * reader gives here outlive the page that gave them, which is what a removal
+ * settling after a newer pick needs.
  */
 
 /** What the feature and the settings page read: the stored file, and its address. */
@@ -21,6 +23,34 @@ let requested = false
 /** Bumped by every read, so an answer that arrives after a newer one is dropped. */
 let generation = 0
 const listeners: ((file: WallpaperFile | null) => void)[] = []
+
+/**
+ * The wallpaper answers the reader has given, in the order they were made: a
+ * source pick, a bundled pick and an upload each note one the moment its
+ * control is pressed, before the settings write leaves for the host. A removal
+ * that settles late compares the count it stood at and the source last asked
+ * for, so a newer answer wins even while its own write is still queued — and a
+ * settings page closed and opened again carries neither the count nor the
+ * answer away with it.
+ */
+let answers = 0
+let answerSource: string | null = null
+
+/** Note the source the reader just asked for; a removal is not one of these, it reads them. */
+export function noteWallpaperAnswer(source: string) {
+  answers += 1
+  answerSource = source
+}
+
+/** How many answers the reader has given so far. */
+export function readWallpaperAnswerCount() {
+  return answers
+}
+
+/** The source the reader last asked for, or null while none was picked on this page. */
+export function readWallpaperAnswerSource() {
+  return answerSource
+}
 
 /** The file's address, versioned so a replaced file is never served from cache. */
 function urlOf(state: WallpaperState) {

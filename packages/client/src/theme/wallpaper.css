@@ -203,10 +203,13 @@ html[data-dsh-deepcraft-wallpaper-mount="image"]:has(body[data-dsh-deepcraft][da
 
 /* A video cannot be a canvas background: it keeps the body's own layer at
    z-index -1, and the veil over it is the body's last pseudo-element, which
-   gates to it alone so an image is never dimmed twice. The body becomes a
-   stacking context while a video mounts: without one the desktop compositor
-   drops a negative-z child below the document's own canvas background, where
-   an opaque fill hides the video entirely. */
+   gates to it alone so an image is never dimmed twice. The veil rides the
+   shown marker with the picture: the feature writes both from the first
+   decoded frame, so a file still loading, or one the element cannot decode,
+   leaves the canvas its ordinary paint rather than a mask over nothing. The
+   body becomes a stacking context while a video mounts: without one the desktop
+   compositor drops a negative-z child below the document's own canvas
+   background, where an opaque fill hides the video entirely. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-wallpaper-media="video"] {
   isolation: isolate;
 }
@@ -235,7 +238,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-wallpaper-lite="1"] [data-dsh-deepcr
   transform: none;
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"])[data-dsh-deepcraft-wallpaper-media="video"]::after {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"])[data-dsh-deepcraft-wallpaper-media="video"][data-dsh-deepcraft-wallpaper-shown]::after {
   content: "";
   position: fixed;
   inset: 0;
@@ -246,6 +249,6 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
 
 /* The low-power choice stills the video in the feature and caps how much of
    the wallpaper shows through. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"])[data-dsh-deepcraft-wallpaper-media="video"][data-dsh-deepcraft-wallpaper-lite="1"]::after {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"])[data-dsh-deepcraft-wallpaper-media="video"][data-dsh-deepcraft-wallpaper-shown][data-dsh-deepcraft-wallpaper-lite="1"]::after {
   background: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc((1 - min(var(--dsh-deepcraft-wallpaper-visibility, 0.4), 0.6)) * var(--dsh-deepcraft-background-opacity, 1) * 100%), transparent);
 }
