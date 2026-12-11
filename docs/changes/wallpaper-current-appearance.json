@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-12",
-  "group": "fixes",
-  "order": 20,
-  "external": false,
-  "zh": "修复读取自定义壁纸状态时显示旧画面，以及图片解码完成后恢复旧的暗角、颗粒和强调色设置。",
-  "en": "Fix stale wallpaper appearing while custom file status is loading, and a finished image decode restoring old vignette, grain and accent settings."
-}

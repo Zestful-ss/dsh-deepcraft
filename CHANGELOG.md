@@ -4,9 +4,11 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.49.5] - 2026-12-12
 
-<h3 id="cn-unreleased">问题修复</h3>
+[中文](#cn-0.49.5) | [English](#en-0.49.5)
+
+<h3 id="cn-0.49.5">问题修复</h3>
 
 - 修复移除自定义壁纸时使用已被拒绝或已被更新的来源选择，删除成功后按当前来源更新界面。
 - 修复读取自定义壁纸状态时显示旧画面，以及图片解码完成后恢复旧的暗角、颗粒和强调色设置。
@@ -15,7 +17,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 - 修复 Windows 上旧视频仍在读取时无法上传同格式壁纸的问题。
 - 修复纸纹和环境光使画布比设定更不透明的问题，让桌面背景按表面不透明度设置透出。
 
-<h3 id="en-unreleased">Bug Fixes</h3>
+<h3 id="en-0.49.5">Bug Fixes</h3>
 
 - Fix wallpaper removal using a rejected or superseded source choice, so a successful deletion respects the current source.
 - Fix stale wallpaper appearing while custom file status is loading, and a finished image decode restoring old vignette, grain and accent settings.

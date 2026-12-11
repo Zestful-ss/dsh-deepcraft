@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-12",
-  "group": "fixes",
-  "order": 25,
-  "external": false,
-  "zh": "修复读取自定义壁纸状态失败时清空上次确认的文件信息的问题。",
-  "en": "Preserve the last confirmed custom wallpaper file information when the status request fails."
-}
