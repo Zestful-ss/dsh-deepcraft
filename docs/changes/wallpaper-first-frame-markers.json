@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-12",
-  "group": "fixes",
-  "order": 2,
-  "external": false,
-  "zh": "修复视频壁纸在首帧到达前就立起显示标记与遮罩，以及把已显示的视频换成仍在解码的图片时画面没有回到普通底色的问题。",
-  "en": "Fix a video wallpaper carrying its shown marker and veil before its first frame arrived, and a shown video leaving the page without plain ground while the image replacing it still decoded."
-}

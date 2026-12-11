@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-12",
-  "group": "fixes",
-  "order": 5,
-  "external": false,
-  "zh": "修复表面不透明度调低时三层底色叠在纸纹之上、纸纹只剩约二十分之一强度且桌面背景几乎不透出的问题。",
-  "en": "Fix three scaled fills stacked over the paper grain below full surface opacity, which left the grain at a twentieth of its strength and the desktop backdrop barely showing."
-}

@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-12",
-  "group": "fixes",
-  "order": 1,
-  "external": false,
-  "zh": "修复移除自定义壁纸的等待期间换用内置或动态壁纸、或重新打开外观页上传替换文件时，删除落定后仍把来源关到关闭的问题。",
-  "en": "Fix a removal settling after the reader picked another wallpaper source, or reopened the appearance page and sent a replacement file, still closing the source to off."
-}
