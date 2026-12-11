@@ -207,12 +207,16 @@ body[data-dsh-deepcraft] [data-dsh-deepcraft-settings-scroller] {
 
 /* A disabled row's text stays readable — the description names what the
    control above it would open, so it answers at full strength — and the
-   dimming is the control's own cue that it refuses input. */
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-row-sub[data-disabled] > :not(.dsh-deepcraft-settings-row-text) {
+   dimming is the control's own cue that it refuses input. The cue lands on
+   the interactive elements themselves rather than the control container as a
+   whole: the amount slider's readout sits inside the container with no
+   interactivity of its own, and a value dimmed with the control it reports
+   sinks under the page's own contrast contract. */
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-row-sub[data-disabled] > :not(.dsh-deepcraft-settings-row-text) :is(button, input, select, textarea) {
   opacity: .5;
 }
 
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-row-sub[data-disabled] :is(button, input) {
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-row-sub[data-disabled] :is(button, input, select) {
   cursor: not-allowed;
 }
 

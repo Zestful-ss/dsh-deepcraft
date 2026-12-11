@@ -48,18 +48,56 @@ const readPage = (page) => page.evaluate(() => {
     const computed = getComputedStyle(node, pseudo)
     return { image: computed.backgroundImage, mask: computed.maskImage, content: computed.content }
   }
+  // A colour as the eye compositing it: alpha channels and the `color(srgb …)`
+  // shape Chromium writes for a `color-mix` ground. What a token lookup cannot
+  // answer is which surface actually stands under the text — the settings
+  // sheet's cards are translucent answers of their own — so the ground is
+  // walked off the live page, never assumed.
+  const channels = (css) => {
+    const srgb = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(String(css).trim())
+    if (srgb !== null) return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255]
+    const parts = String(css).match(/[\d.]+/g) ?? []
+    return [Number(parts[0] ?? 0), Number(parts[1] ?? 0), Number(parts[2] ?? 0)]
+  }
+  const alphaOf = (css) => {
+    if (/^color\(srgb\s/.test(String(css).trim())) {
+      const slash = /\)\s*\/\s*([\d.]+)/.exec(String(css)) ?? /\s\/\s*([\d.]+)\)$/.exec(String(css))
+      return slash === null ? 1 : Number(slash[1])
+    }
+    const parts = String(css).match(/[\d.]+/g) ?? []
+    return parts.length > 3 ? Number(parts[3]) : 1
+  }
+  const composite = (text, under, cover) => {
+    const over = channels(text)
+    const base = channels(under)
+    return `rgb(${over.map((value, at) => Math.round(value * cover + base[at] * (1 - cover))).join(', ')})`
+  }
+  const groundUnder = (node) => {
+    let base = canvas
+    for (let ancestor = node.parentElement; ancestor !== null && ancestor !== document.documentElement; ancestor = ancestor.parentElement) {
+      const fill = getComputedStyle(ancestor).backgroundColor
+      const cover = alphaOf(fill)
+      if (cover > 0) base = composite(fill, base, cover)
+    }
+    return base
+  }
+  const reading = (node) => {
+    if (node === null) return null
+    let opacity = 1
+    for (let ancestor = node; ancestor !== null; ancestor = ancestor.parentElement) opacity *= Number(getComputedStyle(ancestor).opacity)
+    return { color: getComputedStyle(node).color, opacity, ground: groundUnder(node) }
+  }
   // A disabled sub-row's description as the eye reads it: every ancestor's
   // opacity multiplies down onto the text, and a row that dims as a whole
   // takes the words with it.
   const desc = document.querySelector('.dsh-deepcraft-settings-row-sub[data-disabled] .dsh-deepcraft-settings-row-desc')
-  let descOpacity = null
-  if (desc !== null) {
-    descOpacity = 1
-    for (let node = desc; node !== null; node = node.parentElement) descOpacity *= Number(getComputedStyle(node).opacity)
-  }
+  const enabledDesc = document.querySelector('.dsh-deepcraft-settings-row:not(.dsh-deepcraft-settings-row-sub) .dsh-deepcraft-settings-row-desc')
+  const sliderValue = document.querySelector('.dsh-deepcraft-settings-row-sub[data-disabled] .dsh-deepcraft-settings-wallpaper-value')
   return {
     palette: document.body.getAttribute('data-dsh-deepcraft-palette'),
-    disabledDesc: desc === null ? null : { color: getComputedStyle(desc).color, opacity: descOpacity },
+    disabledDesc: reading(desc),
+    enabledDesc: reading(enabledDesc),
+    sliderValue: reading(sliderValue),
     canvas,
     ink: style.color,
     diving: style.getPropertyValue('--dsw-alias-label-deep-diving').trim(),
@@ -242,17 +280,25 @@ function paletteScenario({ check }) {
             darkButton: contrast(dark.accentInk, dark.accent).toFixed(2),
             link: contrast(light.prose, light.canvas).toFixed(2),
           })))
-        checks.push(check(`${id}：设置说明文字在其卡片上的对比度不低于 4.5:1`,
-          contrast(light.tertiary, light.settingsSurface) >= 4.5 && contrast(dark.tertiary, dark.settingsSurface) >= 4.5,
+        // The description's ground is the surface the page actually paints
+        // under it, walked off the element's ancestors: the settings sheet's
+        // card answers are translucent over the canvas, so a contrast decided
+        // against the card's token alone passes text the reader cannot make
+        // out on the lit ground beneath it.
+        const descContrast = (page) => page?.enabledDesc === null || page?.enabledDesc === undefined
+          ? null
+          : contrast(page.enabledDesc.color, page.enabledDesc.ground)
+        checks.push(check(`${id}：设置说明文字在其真实地面上的对比度不低于 4.5:1`,
+          (descContrast(light) ?? 0) >= 4.5 && (descContrast(dark) ?? 0) >= 4.5,
           JSON.stringify({
-            lightDesc: contrast(light.tertiary, light.settingsSurface).toFixed(2),
-            darkDesc: contrast(dark.tertiary, dark.settingsSurface).toFixed(2),
+            lightDesc: descContrast(light)?.toFixed(2),
+            darkDesc: descContrast(dark)?.toFixed(2),
           })))
         // The row's own opacity, not only the colour token: a disabled row
         // that dims as a whole multiplies the description's colour away.
         const disabledDescContrast = (page) => page?.disabledDesc === null || page?.disabledDesc === undefined
           ? null
-          : contrast(blended(page.disabledDesc.color, page.settingsSurface, page.disabledDesc.opacity), page.settingsSurface)
+          : contrast(blended(page.disabledDesc.color, page.disabledDesc.ground, page.disabledDesc.opacity), page.disabledDesc.ground)
         const lightDisabled = disabledDescContrast(palettes.evergarden?.light)
         const darkDisabled = disabledDescContrast(palettes.evergarden?.dark)
         checks.push(check(`${id}：禁用子行的说明文字按整行不透明度合成后仍不低于 4.5:1`,
@@ -262,6 +308,22 @@ function paletteScenario({ check }) {
             darkDisabled: darkDisabled?.toFixed(2),
             lightOpacity: palettes.evergarden?.light?.disabledDesc?.opacity,
             darkOpacity: palettes.evergarden?.dark?.disabledDesc?.opacity,
+          })))
+        // A disabled control's dimming belongs to what refuses input; the
+        // slider's readout is information the row still owes the reader, so
+        // it answers at full strength over the same real ground.
+        const sliderValueContrast = (page) => page?.sliderValue === null || page?.sliderValue === undefined
+          ? null
+          : contrast(blended(page.sliderValue.color, page.sliderValue.ground, page.sliderValue.opacity), page.sliderValue.ground)
+        const lightSliderValue = sliderValueContrast(palettes.evergarden?.light)
+        const darkSliderValue = sliderValueContrast(palettes.evergarden?.dark)
+        checks.push(check(`${id}：禁用滑块的数值读数不被控件的变暗拖下去，对比度不低于 4.5:1`,
+          lightSliderValue !== null && darkSliderValue !== null && lightSliderValue >= 4.5 && darkSliderValue >= 4.5,
+          JSON.stringify({
+            lightSliderValue: lightSliderValue?.toFixed(2),
+            darkSliderValue: darkSliderValue?.toFixed(2),
+            lightOpacity: palettes.evergarden?.light?.sliderValue?.opacity,
+            darkOpacity: palettes.evergarden?.dark?.sliderValue?.opacity,
           })))
       }
       const tinted = read.tinted || {}

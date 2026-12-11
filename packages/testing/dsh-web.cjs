@@ -379,11 +379,17 @@ async function dismissOverlays(page, options = {}) {
   const settleMs = options.settleMs ?? 8000
   const byText = () => page.locator(`[role="dialog"]${NOT_FIRST_RUN}:visible`)
   const roots = () => page.locator(`[role="presentation"]${NOT_FIRST_RUN}:visible`)
-  /** How many buttons of each dialog were already pressed, keyed by its text. */
-  const pressed = new Map()
+  /**
+   * How many buttons of each dialog were already pressed, keyed by its text.
+   * A retried pass keeps this map and the original deadline rather than
+   * starting over: a dialog that exhausted its buttons in the first pass is
+   * the same dialog in the second, and pressing its first button again is
+   * exactly the loop the count exists to refuse.
+   */
+  const pressed = options.pressed ?? new Map()
   const overlayOpen = () => page.evaluate((selector) => Array.from(document.querySelectorAll(selector))
     .some((element) => element.checkVisibility() && element.getBoundingClientRect().width > 0), `[role="dialog"]${NOT_FIRST_RUN}, [role="presentation"]${NOT_FIRST_RUN}`)
-  const started = Date.now()
+  const started = options.started ?? Date.now()
   let quietSince = null
   let answered = 0
   while (Date.now() - started < settleMs) {
@@ -410,8 +416,10 @@ async function dismissOverlays(page, options = {}) {
   // A cold page can mount its first overlay just after an empty quiet window —
   // the settings scope it waits on is fetched, not rendered — so an overlay
   // seen at the end of the first pass gets a second full one rather than
-  // failing a walk that never had a chance to answer it.
-  return dismissOverlays(page, { ...options, retried: true })
+  // failing a walk that never had a chance to answer it. The retry spends the
+  // first pass's remaining time and keeps its pressed-button count: both are
+  // the one wait's budget, not a fresh one per pass.
+  return dismissOverlays(page, { ...options, pressed, started, retried: true })
 }
 
 /**
