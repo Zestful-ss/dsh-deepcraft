@@ -66,6 +66,8 @@ const FONT_FILES = {
   'SourceSerif4Variable-Italic.woff2': 'font/woff2',
   'LiterataVariable.woff2': 'font/woff2',
   'LiterataVariable-Italic.woff2': 'font/woff2',
+  'EBGaramondVariable.woff2': 'font/woff2',
+  'EBGaramondVariable-Italic.woff2': 'font/woff2',
   'GeistMonoVariable.woff2': 'font/woff2',
   'GeistMonoVariable-Italic.woff2': 'font/woff2',
   'FiraCodeVariable.woff2': 'font/woff2',

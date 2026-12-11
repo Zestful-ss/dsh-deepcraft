@@ -11,6 +11,7 @@ const { Readable } = require('stream')
 const { pathToFileURL } = require('url')
 const { brotliDecompressSync } = require('zlib')
 const { ROOT, HOST, same, check } = require('./shared.cjs')
+const { loadModule } = require('../../../scripts/shared/ts-module.cjs')
 const { subagentChoiceChecks } = require('./host-half-subagent.cjs')
 const { subagentStoreChecks } = require('./host-half-subagent-models.cjs')
 
@@ -426,7 +427,18 @@ async function hostHalf() {
   const fontHost = fakeHost(mod, { home: fontHome })
   const packaged = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).files
   const fontSource = path.join(ROOT, 'packages', 'assets', 'src', 'fonts')
-  for (const [name, type] of [['JetBrainsMonoVariable.ttf', 'font/ttf'], ['InterVariable.woff2', 'font/woff2'], ['NotoSerifVariable.woff2', 'font/woff2']]) {
+  // Every face the catalogue registers is served byte for byte: the route's
+  // whitelist is a hand-written copy of this table, so the check reads the
+  // catalogue itself rather than repeating a few names. The Anthropic faces
+  // are the reader's own drop point and the HarmonyOS slices live below their
+  // directory, so neither belongs to this enumeration.
+  const { FONT_FACES } = loadModule('packages/assets/fonts-catalogue.ts')
+  const packagedFaces = [...new Set(FONT_FACES.map(face => face.file))]
+    .filter(name => !name.startsWith('Anthropic') && !name.startsWith('harmonyos/') && fs.existsSync(path.join(fontSource, name)))
+  check('the catalogue registers faces whose files the package actually ships',
+    packagedFaces.length >= 20, `${packagedFaces.length} faces`)
+  for (const name of packagedFaces) {
+    const type = name.endsWith('.woff2') ? 'font/woff2' : 'font/ttf'
     const face = await requestAsset(fontHost, `/dsh-deepcraft/fonts/${name}`)
     check(`the packaged face ${name} ships in the package and is served as ${type}`,
       packaged.includes('lib') && face.status === 200 && face.headers['content-type'] === type &&
