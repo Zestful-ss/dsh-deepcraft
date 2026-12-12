@@ -9,33 +9,65 @@
  * route, and name the selected route.
  */
 'use strict'
-const fs = require('node:fs')
-const path = require('node:path')
 const { sendPrompt, waitForTurn } = require('./prompt.cjs')
-const { DEFAULT_LOG } = require('./mock-llm.cjs')
+const { MESSAGES_PATH } = require('./mock-llm.cjs')
 const { openSkinSettings, setAccentColor } = require('./settings-route.cjs')
 
 /**
- * Every request the scripted model received since `since`, as raw bodies.
- *
- * The rule's effect is what the MODEL was told, and the page shows nothing of a
- * call refused before it ran: the requests are where a refusal is observable. A
- * body is the raw JSON text the host sent, so the search is a substring test.
+ * The model requests the mock received from `from` on, parsed. The caller
+ * takes `requests.length` before it acts, so concurrent scenarios and a shared
+ * log directory cannot mix their traffic in (D66). Only `/v1/messages` is
+ * parsed: the auxiliary title calls are not conversation requests.
  */
-function requestsSince(since) {
-  const bodies = []
-  for (const name of fs.readdirSync(DEFAULT_LOG).sort()) {
-    const file = path.join(DEFAULT_LOG, name)
-    let logged
-    try {
-      logged = JSON.parse(fs.readFileSync(file, 'utf8'))
-    } catch {
-      continue
-    }
-    if (typeof logged.at !== 'string' || Date.parse(logged.at) < since) continue
-    bodies.push(typeof logged.body === 'string' ? logged.body : JSON.stringify(logged.body ?? ''))
+const messagesSince = (requests, from) => requests.slice(from)
+  .filter((request) => typeof request.url === 'string' && request.url.startsWith(MESSAGES_PATH))
+  .map((request) => JSON.parse(request.body))
+
+/** Whether one model request is a child session's own first call carrying `prompt`. */
+const isChildFor = (request, prompt) => Array.isArray(request.messages) &&
+  request.messages.length === 1 && JSON.stringify(request.messages).includes(prompt)
+
+/** Every child request among the bodies, duplicates included. */
+const childRequests = (bodies, prompt) => bodies.filter((request) => isChildFor(request, prompt))
+
+/** A message's text, whether the host wrote one string or text parts. */
+const textOf = (message) => typeof message?.content === 'string'
+  ? message.content
+  : (Array.isArray(message?.content) ? message.content.map((part) => part.text ?? '').join('') : '')
+
+/** The rule text a parent request carries as its trailing system message. */
+function systemText(request) {
+  const message = (request?.messages ?? []).findLast((entry) => entry.role === 'system')
+  return message === undefined ? '' : textOf(message)
+}
+
+/** The parent request for this round's own user prompt, with the rule message. */
+const parentFor = (bodies, prompt) => bodies.find((request) => Array.isArray(request.messages) &&
+  request.messages.some((entry) => entry.role === 'user' && textOf(entry).includes(prompt)) &&
+  request.messages.some((entry) => entry.role === 'system'))
+
+/** Every tool_result the parent sent back to the model, as text. */
+function toolResultText(bodies) {
+  return bodies.flatMap((request) => (request.messages ?? [])
+    .flatMap((message) => Array.isArray(message.content) ? message.content : []))
+    .filter((part) => part.type === 'tool_result')
+    .map((part) => textOf(part))
+    .join('\n')
+}
+
+/**
+ * Wait for the child request carrying `prompt` to land on its own clock; the
+ * page's child-finished text arrives before the child's model call does.
+ */
+async function waitForChild(requests, from, prompt, timeout = 15000) {
+  const deadline = Date.now() + timeout
+  for (;;) {
+    const bodies = messagesSince(requests, from)
+    const child = bodies.find((request) => isChildFor(request, prompt))
+    if (child !== undefined) return { child, bodies }
+    if (Date.now() >= deadline) return { child: null, bodies }
+    await new Promise((resolve) => setTimeout(resolve, 400))
   }
-  return bodies
 }
 
 /** Two available routes and a long route name absent from the catalog. */
@@ -63,22 +95,36 @@ const PATCH = [
   ...ROUTES.flatMap((route) => [`      - provider: ${route.provider}`, `        model: ${route.model}`]),
 ]
 
-/** The scripted answers: one greeting, then the three `subagent` calls and the child's own reply. */
+/** Each call's own prompt, so a child request names the call that started it. */
+const CHILD = {
+  noRoute: 'child no route',
+  otherRoute: 'child other route',
+  high: 'child picked high',
+  backgroundOff: 'child off background',
+  askedOff: 'child off asked',
+}
+
+/**
+ * The scripted answers: three refusals the script makes in order — no pair, an
+ * unlisted route and an off-effort call while the pick stands at high — then
+ * the one allowed high call. The order is fixed, so every refusal is answered
+ * before the allowed call and no call depends on the reader changing the pick
+ * mid-turn.
+ */
 const SCRIPT = {
   conversation: [
     { text: ['Ready when you are.'] },
-    { thinking: ['Delegate without naming a route.'], tool: { name: 'subagent', input: { description: 'no route', prompt: 'say something' } } },
-    { thinking: ['Delegate on the other allowed route.'], tool: { name: 'subagent', input: { description: 'other route', prompt: 'say something', provider: ROUTES[1].provider, model: ROUTES[1].model } } },
-    { thinking: ['Delegate on the route the reader picked.'], tool: { name: 'subagent', input: { description: 'picked route', prompt: 'say something', provider: ROUTES[0].provider, model: ROUTES[0].model, reasoning_effort: 'high' } } },
+    { thinking: ['Delegate without naming a route.'], tool: { name: 'subagent', input: { description: 'no route', prompt: CHILD.noRoute } } },
+    { thinking: ['Delegate on the other allowed route.'], tool: { name: 'subagent', input: { description: 'other route', prompt: CHILD.otherRoute, provider: ROUTES[1].provider, model: ROUTES[1].model } } },
+    { thinking: ['Delegate off while high.'], tool: { name: 'subagent', input: { description: 'picked route off', prompt: CHILD.backgroundOff, provider: ROUTES[0].provider, model: ROUTES[0].model, reasoning_effort: 'off' } } },
+    { thinking: ['Delegate on the route the reader picked.'], tool: { name: 'subagent', input: { description: 'picked route', prompt: CHILD.high, provider: ROUTES[0].provider, model: ROUTES[0].model, reasoning_effort: 'high' } } },
     { text: ['child finished'] },
     { text: ['all done'] },
-    // The background subagent's finishing notice is one more turn of its own,
-    // which draws the scripted thinking and the off-effort call before the
-    // reader has lowered the pick; the denial it earns is part of the flow.
-    { thinking: ['Delegate off.'], tool: { name: 'subagent', input: { description: 'picked route off', prompt: 'say something', provider: ROUTES[0].provider, model: ROUTES[0].model, reasoning_effort: 'off' } } },
+    // The background subagent's finishing notice is one more turn of its own;
+    // its ordinary reply carries no tool call.
     { text: ['child finished'] },
     // The reader's own second prompt, after the pick reads "off".
-    { thinking: ['Delegate off again.'], tool: { name: 'subagent', input: { description: 'picked route off', prompt: 'say something', provider: ROUTES[0].provider, model: ROUTES[0].model, reasoning_effort: 'off' } } },
+    { thinking: ['Delegate off again.'], tool: { name: 'subagent', input: { description: 'picked route off', prompt: CHILD.askedOff, provider: ROUTES[0].provider, model: ROUTES[0].model, reasoning_effort: 'off' } } },
     { text: ['child finished'] },
     { text: ['done again'] },
     // The second session's own first turn, after the rule has answered.
@@ -281,6 +327,8 @@ const PROVIDER_NAME = 'DeepSeek API'
  */
 const DENIED_NO_PAIR = 'Pass provider and model together from that list'
 const DENIED_NOT_PICKED = 'is not one of them'
+/** The async fourth call carries "off" while the picked route stands at "high". */
+const DENIED_EFFORT = 'Pass reasoning_effort "high", not "off"'
 /** What the prompt says while exactly one route is picked. */
 const ONLY_ROUTE = 'That is the only route this session delegates on'
 
@@ -295,7 +343,7 @@ function subagentModelScenario({ check }) {
     script: SCRIPT,
     prompt: 'hello there',
     patch: PATCH,
-    async assert({ page }) {
+    async assert({ page, requests }) {
       const checks = []
       await page.waitForSelector(TRIGGER, { timeout: 20000 }).catch(() => {})
       const first = await readEntry(page)
@@ -357,47 +405,49 @@ function subagentModelScenario({ check }) {
       await waitForLabel(page, PICKED)
       // Set the picked route's effort to "high" through its own sub-list: the
       // last option of the declared ladder.
-      const effortSet = await pickEffort(page, 'high')
+      const highSet = await pickEffort(page, 'high')
       await waitForEffort(page, 'high')
-      const sentAt = Date.now()
+      const sentAt = requests.length
       await sendPrompt(page, 'delegate now')
-      // The first turn already left its tail row, so waiting on a tail again
-      // would answer at once: this waits on what the second turn brings — three
-      // tool calls, nothing streaming, and the child's own answer in the flow.
-      await page.waitForFunction(() => document.querySelectorAll('[data-chat-flow-kind="tool-call"]').length >= 3 &&
+      // The turn makes four calls: three refusals, then the allowed high one.
+      // Wait on the rows and the child's answer, then read startup from the
+      // model requests themselves (D79).
+      await page.waitForFunction(() => document.querySelectorAll('[data-chat-flow-kind="tool-call"]').length >= 4 &&
         document.querySelectorAll('[data-streaming]').length === 0, undefined, { timeout: 90000 }).catch(() => {})
       await page.waitForFunction(() => (document.querySelector('[data-chat-flow]')?.textContent ?? '').includes('child finished'),
         undefined, { timeout: 90000 }).catch(() => {})
       const flow = await page.evaluate(() => {
         const rows = [...document.querySelectorAll('[data-chat-flow-kind="tool-call"]')]
-        // Each call's own node, whether the host draws it as a row or as a card
-        // inside one: the refusal is the call's result text.
         const calls = [...document.querySelectorAll('[data-chat-call-id]')].map((node) => (node.textContent ?? '').replace(/\s+/g, ' ').trim())
         return {
           toolRows: rows.length,
           calls,
-          text: rows.map((row) => (row.textContent ?? '').replace(/\s+/g, ' ').trim()),
           whole: (document.querySelector('[data-chat-flow]')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
         }
       })
-      const requests = requestsSince(sentAt)
-      const asked = requests.join('\n')
-      checks.push(check('会话模型的提示词里写明了这条会话只走选中的那条路由',
-        asked.includes(ONLY_ROUTE), JSON.stringify({ requests: requests.length })))
-      checks.push(check('选中路由的思考强度被记下，提示词要求调用带上同一个 reasoning_effort',
-        effortSet === true && /reasoning_effort.{0,4}high/.test(asked), JSON.stringify({ effortSet, found: /reasoning_effort/.test(asked) })))
-      checks.push(check('带上正确 reasoning_effort 的委派被放行，发往模型服务的请求在 output_config 里带上该强度',
-        asked.includes('"output_config"') && /"output_config"\s*:\s*\{[^}]*"effort"\s*:\s*"high"/.test(asked),
-        asked.match(/"output_config"[^}]*\}/)?.[0] ?? 'no output_config in requests'))
-      checks.push(check('没有写 model 的调用被拒绝，并说出该从哪里取',
-        asked.includes(DENIED_NO_PAIR), asked.includes(DENIED_NO_PAIR) ? '' : asked.slice(0, 200)))
-      checks.push(check('写了允许列表里没有选中的那条也被拒绝',
-        asked.includes(DENIED_NOT_PICKED), asked.includes(DENIED_NOT_PICKED) ? '' : asked.slice(0, 200)))
-      // The refusals are this skin's own sentences, so they read the same on
-      // every page language; a started call is what carries neither of them.
-      checks.push(check('被拒绝的两次调用都没有启动子智能体',
-        flow.calls.filter((text) => !text.includes(DENIED_NO_PAIR) && !text.includes(DENIED_NOT_PICKED)).length === 1,
-        JSON.stringify(flow.calls)))
+      const { child: pickedChild, bodies } = await waitForChild(requests, sentAt, CHILD.high)
+      const highChildren = childRequests(bodies, CHILD.high)
+      const deniedChildren = [CHILD.noRoute, CHILD.otherRoute, CHILD.backgroundOff].flatMap((prompt) => childRequests(bodies, prompt))
+      const highEffort = pickedChild?.output_config?.effort
+      const highParent = parentFor(bodies, 'delegate now')
+      const highInstruction = systemText(highParent)
+      const results = toolResultText(bodies)
+      checks.push(check('high 档按下成功，本轮首个父请求的系统指令要求 only-route 与 reasoning_effort high',
+        highSet === true && highParent !== undefined && highInstruction.includes(ONLY_ROUTE) &&
+          highInstruction.includes('reasoning_effort "high"'),
+        JSON.stringify({ picked: highSet, parent: highParent !== undefined, onlyRoute: highInstruction.includes(ONLY_ROUTE), effort: highInstruction.includes('reasoning_effort "high"') })))
+      // The three refusals: the page keeps their sentences, and the parent's
+      // own tool_result echoes carry the same evidence back to the model.
+      const refusals = [DENIED_NO_PAIR, DENIED_NOT_PICKED, DENIED_EFFORT]
+      checks.push(check('三条被拒绝的调用各自给出拒绝理由：缺参数、不在选择里、强度不符',
+        refusals.every((sentence) => flow.whole.includes(sentence)) &&
+          refusals.every((sentence) => results.includes(sentence)),
+        JSON.stringify({ toolRows: flow.toolRows, calls: flow.calls.length,
+          page: refusals.filter((sentence) => flow.whole.includes(sentence)).length,
+          toolResults: refusals.filter((sentence) => results.includes(sentence)).length })))
+      checks.push(check('三条被拒绝的调用都没有启动子智能体，唯一真实子请求来自被选中的 high',
+        highChildren.length === 1 && deniedChildren.length === 0 && highEffort === 'high',
+        JSON.stringify({ high: highChildren.length, denied: deniedChildren.length, effort: highEffort ?? null })))
       checks.push(check('选中的那条放行，子代理的答复回到父会话里',
         flow.whole.includes('child finished'), flow.whole.slice(-240)))
 
@@ -422,40 +472,24 @@ function subagentModelScenario({ check }) {
       // The write can wait on the route resolving the model's ladder while a
       // turn is still in flight, so the record is the gate before the prompt.
       await waitForEffort(page, 'off')
-      const offSentAt = Date.now()
+      const offSentAt = requests.length
       await sendPrompt(page, 'delegate again')
       await page.waitForFunction((marker) => document.body.innerText.includes(marker), 'Delegate off again.', { timeout: 20000 }).catch(() => {})
       await waitForTurn(page)
-      // The allowed call activates a background subagent; its own model call
-      // lands on its own clock, so the check waits on the log itself. The
-      // child's call is the request that starts the delegated task: one
-      // message, the prompt itself. The parent repeats the same words deep
-      // inside its own history, and the child session inherits the rule's
-      // `reasoning_effort` sentence, so neither marks it by text alone.
-      const childOf = (bodies) => bodies.find((body) => {
-        try {
-          const request = JSON.parse(body)
-          const msgs = request?.messages
-          return Array.isArray(msgs) && msgs.length === 1 && JSON.stringify(msgs[0]).includes('say something')
-        } catch {
-          return false
-        }
-      }) ?? ''
-      const childAt = Date.now() + 15000
-      let childCall = ''
-      let offRequests = []
-      while (Date.now() < childAt && childCall === '') {
-        offRequests = requestsSince(offSentAt)
-        childCall = childOf(offRequests)
-        if (childCall === '') await new Promise((resolve) => setTimeout(resolve, 400))
-      }
-      const offAsked = offRequests.join('\n')
-      checks.push(check('改选 off 后提示词改要同一个档位',
-        offSet === true && /reasoning_effort.{0,4}off/.test(offAsked),
-        JSON.stringify({ offSet, found: /reasoning_effort/.test(offAsked) })))
-      checks.push(check('委派后子代理自己的请求把思考关掉而不是再带 effort',
-        childCall !== '' && /"thinking"\s*:\s*\{[^}]*"type"\s*:\s*"disabled"/.test(childCall) && !childCall.includes('"output_config"'),
-        JSON.stringify({ child: childCall.match(/"thinking"[^}]*\}/)?.[0] ?? 'none', output: childCall.match(/"output_config"[^}]*\}/)?.[0] ?? 'none' })))
+      // The allowed off call starts a child of its own; wait on that request,
+      // then read the provider's own fields: thinking disabled, no effort.
+      const { child: offChild, bodies: offBodies } = await waitForChild(requests, offSentAt, CHILD.askedOff)
+      const offInstruction = systemText(parentFor(offBodies, 'delegate again'))
+      const offChildren = childRequests(offBodies, CHILD.askedOff)
+      const strayOff = childRequests(offBodies, CHILD.backgroundOff)
+      checks.push(check('off 档按下成功，本轮首个父请求的系统指令要求 only-route 与 reasoning_effort off',
+        offSet === true && offInstruction.includes(ONLY_ROUTE) && offInstruction.includes('reasoning_effort "off"'),
+        JSON.stringify({ picked: offSet, onlyRoute: offInstruction.includes(ONLY_ROUTE), effort: offInstruction.includes('reasoning_effort "off"') })))
+      checks.push(check('改选 off 后唯一的子请求把思考关掉，且不再带 effort',
+        offChildren.length === 1 && strayOff.length === 0 &&
+          offChild?.thinking?.type === 'disabled' && offChild?.output_config === undefined,
+        JSON.stringify({ children: offChildren.length, stray: strayOff.length,
+          thinking: offChild?.thinking?.type ?? null, outputConfig: offChild?.output_config === undefined ? 'none' : 'present' })))
 
       // A second session of its own: several routes here, and the first
       // session's single pick is still its own.

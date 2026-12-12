@@ -273,7 +273,10 @@ async function runScenario(name, options) {
         const left = await firstRunOverlayText(page)
         throw new Error(`the shell left a first-run overlay open${left === '' ? '' : `: ${left}`}`)
       }
-      const context = { page, session, url: host.url, home, trace: [], notes: {}, out: options.out }
+      // The mock's own live request array, for a scenario that has to tell a
+      // call refused before it ran from one that reached the model (D79). It
+      // stays on the context only: never in notes or the run's output.
+      const context = { page, session, url: host.url, home, trace: [], notes: {}, out: options.out, requests: mock.requests }
       if (scenario.beforeSend !== undefined) await scenario.beforeSend(context)
       step('sending the prompt')
       await startTrace(page)
