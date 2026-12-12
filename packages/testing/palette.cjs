@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 /**
  * palette.cjs — the skin palette, the reader's own identity and the old
- * configuration, on the real host (D66, D80).
+ * configuration, on the real host (D66, D80, D88).
  *
  * Registered in the lane's scenario table (packages/testing/scenarios.cjs).
  *   palette              the palette's computed colours in light and dark,
  *                        the reader's own name, images, accent and pet kept
  *                        across a palette switch, the accent override and its
- *                        reset, and the host palette taking none of them.
+ *                        reset, the host palette keeping the host's own button
+ *                        text and fill, and the skin's own functional tokens
+ *                        following their host aliases under the host palette,
+ *                        never moved by the accent override (D88).
  *   paletteLegacyClaude  an older profile's brand `claude` migrates to the one
  *                        skin palette and its per-theme pet to the one chat
  *                        choice.
@@ -21,6 +24,9 @@
  */
 'use strict'
 const { openSkinSettings, setAccentColor } = require('./settings-route.cjs')
+const { contrast, compositeOver, FUNCTIONAL_HOSTS, readTokens, readHostTokens } = require('./contrast.cjs')
+const { readPaints } = require('./paint.cjs')
+const { EVERGARDEN } = require('./palette-pins.cjs')
 const { waitForSkin, dismissOverlays } = require('./dsh-web.cjs')
 const { packageZip, upload, waitForGuest } = require('./petdex.cjs')
 
@@ -30,6 +36,16 @@ const SKIN = {
   brandName: '.dsh-deepcraft-settings-input',
   accent: '.dsh-deepcraft-settings-color',
   accentReset: '.dsh-deepcraft-brand-accent .dsh-deepcraft-settings-button',
+}
+
+/** The functional tokens' names, from the one table that also names their hosts (contrast.cjs, D88). */
+const FUNCTIONAL_NAMES = Object.keys(FUNCTIONAL_HOSTS)
+
+/** The three settings lines judged over the paint they actually sit on (paint.cjs). */
+const PAINT_SELECTORS = {
+  disabledDesc: '.dsh-deepcraft-settings-row-sub[data-disabled] .dsh-deepcraft-settings-row-desc',
+  enabledDesc: '.dsh-deepcraft-settings-row:not(.dsh-deepcraft-settings-row-sub) .dsh-deepcraft-settings-row-desc',
+  sliderValue: '.dsh-deepcraft-settings-row-sub[data-disabled] .dsh-deepcraft-amount-value',
 }
 
 /** One palette's computed colours and the identity the page paints. */
@@ -48,71 +64,18 @@ const readPage = (page) => page.evaluate(() => {
     const computed = getComputedStyle(node, pseudo)
     return { image: computed.backgroundImage, mask: computed.maskImage, content: computed.content }
   }
-  // A colour as the eye compositing it: alpha channels and the `color(srgb …)`
-  // shape Chromium writes for a `color-mix` ground. What a token lookup cannot
-  // answer is which surface actually stands under the text — the settings
-  // sheet's cards are translucent answers of their own — so the ground is
-  // walked off the live page, never assumed.
-  const colourOf = (css) => {
-    const text = String(css).trim()
-    const srgb = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?/.exec(text)
-    if (srgb !== null) return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255, srgb[4] === undefined ? 1 : Number(srgb[4])]
-    const parts = (text.match(/[\d.]+/g) ?? []).map(Number)
-    return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts.length > 3 ? parts[3] : 1]
-  }
-  /** One paint over another, alpha and all: the order the surfaces are stacked in is the order this walks. */
-  const over = (paint, base) => {
-    const alpha = paint[3] + base[3] * (1 - paint[3])
-    if (alpha === 0) return [0, 0, 0, 0]
-    const channel = (at) => (paint[at] * paint[3] + base[at] * base[3] * (1 - paint[3])) / alpha
-    return [channel(0), channel(1), channel(2), alpha]
-  }
-  const painted = (colour) => `rgb(${colour.slice(0, 3).map((value) => Math.round(value)).join(', ')})`
-  const windowCanvas = colourOf(canvas)
-  /** Composite both readings from the text outward. Each ancestor's opacity
-   * applies to its own fill and everything rendered inside it as one group. */
-  const reading = (node) => {
-    if (node === null) return null
-    const colour = getComputedStyle(node).color
-    const ink = colourOf(colour)
-    let withInk = ink
-    let withoutInk = [0, 0, 0, 0]
-    let opacity = 1
-    for (let ancestor = node; ancestor !== null && ancestor !== document.documentElement; ancestor = ancestor.parentElement) {
-      const surface = getComputedStyle(ancestor)
-      const fill = colourOf(surface.backgroundColor)
-      const share = Number(surface.opacity)
-      withInk = over(withInk, fill)
-      withoutInk = over(withoutInk, fill)
-      withInk[3] *= share
-      withoutInk[3] *= share
-      opacity *= share
-    }
-    return {
-      text: painted(over(withInk, windowCanvas)),
-      ground: painted(over(withoutInk, windowCanvas)),
-      colour,
-      alpha: ink[3],
-      opacity,
-    }
-  }
-  // The sub-row of a disabled parent carries the description the control's
-  // refusal leaves standing, and its readout sits beside the dimmed control:
-  // both are read as the chain paints them.
-  const desc = document.querySelector('.dsh-deepcraft-settings-row-sub[data-disabled] .dsh-deepcraft-settings-row-desc')
-  const enabledDesc = document.querySelector('.dsh-deepcraft-settings-row:not(.dsh-deepcraft-settings-row-sub) .dsh-deepcraft-settings-row-desc')
-  const sliderValue = document.querySelector('.dsh-deepcraft-settings-row-sub[data-disabled] .dsh-deepcraft-settings-wallpaper-value')
+  // The settings lines the walk judges are read through paint.cjs, which
+  // composites each text and its ground outward through every ancestor fill
+  // and opacity over the canvas the palette paints.
   return {
     palette: document.body.getAttribute('data-dsh-deepcraft-palette'),
-    disabledDesc: reading(desc),
-    enabledDesc: reading(enabledDesc),
-    sliderValue: reading(sliderValue),
     canvas,
     ink: style.color,
     diving: style.getPropertyValue('--dsw-alias-label-deep-diving').trim(),
     accent: style.getPropertyValue('--dsw-alias-brand-primary').trim(),
     accentInk: style.getPropertyValue('--dsw-alias-brand-text').trim(),
     hover: style.getPropertyValue('--dsw-alias-button-primary-hover').trim(),
+    buttonFill: style.getPropertyValue('--dsw-alias-button-primary-fill').trim(),
     prose: style.getPropertyValue('--dsh-deepcraft-link').trim(),
     tertiary: style.getPropertyValue('--dsw-alias-label-tertiary').trim(),
     settingsSurface: style.getPropertyValue('--dsw-alias-settings-card-fill').trim(),
@@ -123,11 +86,19 @@ const readPage = (page) => page.evaluate(() => {
   }
 })
 
+/** The palette's own functional tokens beside the reading (contrast.cjs, D88). */
+const readPageAndTokens = async (page) => {
+  const reading = await readPage(page)
+  Object.assign(reading, await readPaints(page, PAINT_SELECTORS))
+  reading.tokens = await page.evaluate(readTokens, FUNCTIONAL_NAMES)
+  return reading
+}
+
 /** The dark reading of one palette, with the host's marker set for a moment. */
 async function readBoth(page) {
-  const light = await readPage(page)
+  const light = await readPageAndTokens(page)
   await page.evaluate(() => document.body.setAttribute('data-ds-dark-theme', ''))
-  const dark = await readPage(page)
+  const dark = await readPageAndTokens(page)
   await page.evaluate(() => document.body.removeAttribute('data-ds-dark-theme'))
   return { light, dark }
 }
@@ -145,19 +116,6 @@ async function pickPalette(page, id) {
   await page.waitForFunction((wanted) => document.body.getAttribute('data-dsh-deepcraft-palette') === wanted, id, { timeout: 15000 })
   await waitForSaved(page)
   await page.waitForTimeout(150)
-}
-
-/** A WCAG contrast ratio between two `rgb()`/`#rrggbb` readings. */
-function contrast(a, b) {
-  const luminance = (css) => {
-    const hex = /^#([0-9a-f]{6})$/i.exec(String(css).trim())
-    const raw = hex === null ? String(css).match(/[\d.]+/g).slice(0, 3) : [0, 2, 4].map((at) => String(parseInt(hex[1].slice(at, at + 2), 16)))
-    const channels = raw.map((value) => Number(value) / 255).map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
-    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
-  }
-  const one = luminance(a)
-  const two = luminance(b)
-  return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)
 }
 
 /** What the reader receives of one line, in the page's own compositing: the text over its ground. */
@@ -184,6 +142,10 @@ function paletteScenario({ check }) {
       await name.fill('Acme')
       await page.keyboard.press('Enter')
       await page.waitForTimeout(300)
+      // The reload must not race the name's write: the settings row's saving
+      // marker has to clear first, or the adopted page can lose the settled
+      // preference (and the host generation behind it) mid-walk.
+      await waitForSaved(page)
       // The reader's own images, through the host half's routes, then a reload
       // so the page adopts them.
       read.mark = await page.evaluate(async () => {
@@ -209,19 +171,24 @@ function paletteScenario({ check }) {
         await pickPalette(page, id)
         read.palettes[id] = await readBoth(page)
       }
+      // The host palette's own button text and fill, before any custom accent
+      // stands: the later host reading must answer these byte for byte.
+      await pickPalette(page, 'host')
+      read.hostBaseline = await readPage(page)
       // The reader's accent over the skin palette.
       await pickPalette(page, 'evergarden')
       await setAccentColor(page, '#1a7f5a')
       await page.waitForFunction(() => document.body.hasAttribute('data-dsh-deepcraft-accent'), null, { timeout: 15000 })
       await waitForSaved(page)
-      read.tinted = { evergarden: await readPage(page) }
+      read.tinted = { evergarden: await readPageAndTokens(page) }
       // The host palette takes none of the override; back on a skin palette the
       // stored colour returns, and the reset hands the palette's own back.
       await pickPalette(page, 'host')
-      read.tinted.host = await readPage(page)
+      read.tinted.host = await readPageAndTokens(page)
+      read.tinted.hostHosts = await readHostTokens(page)
       read.hostAccentDisabled = await page.locator(SKIN.accent).isDisabled()
       await pickPalette(page, 'evergarden')
-      read.tinted.back = await readPage(page)
+      read.tinted.back = await readPageAndTokens(page)
       await page.locator(SKIN.accentReset).click()
       await waitForSaved(page)
       read.reset = await readPage(page)
@@ -250,17 +217,23 @@ function paletteScenario({ check }) {
     async assert({ session }) {
       const palettes = read.palettes
       const expected = {
-        evergarden: { accent: '#456A80', darkAccent: '#C99AAF', prose: '#456A80', darkCanvas: 'rgb(59, 74, 84)' },
+        evergarden: { canvas: EVERGARDEN.canvas, accent: EVERGARDEN.accent, hover: EVERGARDEN.hover, prose: EVERGARDEN.prose },
       }
       const checks = []
       for (const [id, want] of Object.entries(expected)) {
         const pair = palettes[id] || {}
         const light = pair.light || {}
         const dark = pair.dark || {}
-        checks.push(check(`${id}：浅色与深色的画布、强调色、按钮悬停与正文链接来自本套配色`,
-          light.palette === id && light.accent === want.accent && light.prose === want.prose &&
-            dark.accent === (want.darkAccent ?? want.accent) && dark.canvas === want.darkCanvas,
-          JSON.stringify({ light, dark })))
+        checks.push(check(`${id}：明暗两态的画布、强调色、按钮悬停与正文链接都取自本套配色`,
+          light.palette === id &&
+            light.canvas === want.canvas.light && dark.canvas === want.canvas.dark &&
+            light.accent === want.accent.light && dark.accent === want.accent.dark &&
+            light.hover === want.hover.light && dark.hover === want.hover.dark &&
+            light.prose === want.prose.light && dark.prose === want.prose.dark,
+          JSON.stringify({
+            light: { canvas: light.canvas, accent: light.accent, hover: light.hover, prose: light.prose },
+            dark: { canvas: dark.canvas, accent: dark.accent, hover: dark.hover, prose: dark.prose },
+          })))
         checks.push(check(`${id}：深度求索状态行跟着本套配色的功能色，不留在宿主的蓝色`,
           light.diving === light.prose && dark.diving === dark.prose,
           JSON.stringify({ light: [light.diving, light.prose], dark: [dark.diving, dark.prose] })))
@@ -299,8 +272,6 @@ function paletteScenario({ check }) {
           JSON.stringify({
             lightDisabled: lightDisabled?.toFixed(2),
             darkDisabled: darkDisabled?.toFixed(2),
-            lightOpacity: palettes.evergarden?.light?.disabledDesc?.opacity,
-            darkOpacity: palettes.evergarden?.dark?.disabledDesc?.opacity,
           })))
         // A disabled control's dimming belongs to what refuses input; the
         // slider's readout is information the row still owes the reader, so
@@ -312,10 +283,70 @@ function paletteScenario({ check }) {
           JSON.stringify({
             lightSliderValue: lightSliderValue?.toFixed(2),
             darkSliderValue: darkSliderValue?.toFixed(2),
-            lightOpacity: palettes.evergarden?.light?.sliderValue?.opacity,
-            darkOpacity: palettes.evergarden?.dark?.sliderValue?.opacity,
+          })))
+        // The semantic tokens the skin owns (D88): every one resolves on both
+        // halves of the palette, the foregrounds read over the canvas at the
+        // contract's 4.5:1, and the two washes are real paints of their own —
+        // never the bare canvas, never transparent.
+        const washes = FUNCTIONAL_NAMES.filter((name) => name.endsWith('-bg'))
+        const foregrounds = Object.keys(light.tokens ?? {}).filter((name) => !name.endsWith('-bg'))
+        const resolved = (tokens) => tokens !== undefined && Object.keys(tokens).length === FUNCTIONAL_NAMES.length && Object.values(tokens).every((value) => value !== '')
+        // Each foreground is judged over the bed it actually sits on (D88):
+        // the quote ink over the quote wash, the tool ink over the tool wash,
+        // and the rest over the canvas.
+        // The washes are translucent, so their ground is the wash composited
+        // over the canvas — the paint the reader actually receives — never the
+        // raw alpha token.
+        const groundOf = (side, name) => {
+          const wash = name === 'quote' ? side.tokens?.['quote-bg'] : name === 'tool' ? side.tokens?.['tool-bg'] : undefined
+          return wash === undefined || wash === '' ? side.canvas : compositeOver(wash, side.canvas)
+        }
+        const lowContrast = Object.entries({ light, dark }).flatMap(([scheme, side]) =>
+          foregrounds.filter((name) => contrast(side.tokens?.[name] ?? 'rgb(0,0,0)', groundOf(side, name)) < 4.5)
+            .map((name) => `${scheme}.${name}=${contrast(side.tokens?.[name] ?? 'rgb(0,0,0)', groundOf(side, name)).toFixed(2)}`))
+        checks.push(check(`${id}：功能状态与对话层次的十三个令牌在明暗两态都解析为实色，前景在其真实底色上不低于 4.5:1`,
+          resolved(light.tokens) && resolved(dark.tokens) && lowContrast.length === 0,
+          JSON.stringify({ missing: Object.entries(light.tokens ?? {}).filter(([, value]) => value === '').map(([name]) => name), lowContrast })))
+        checks.push(check(`${id}：引文与工具两块淡底叠到画布上后确实改变画布`,
+          washes.every((name) => {
+            for (const side of [light, dark]) {
+              const value = side.tokens?.[name] ?? ''
+              if (value === '' || compositeOver(value, side.canvas) === side.canvas) return false
+            }
+            return true
+          }),
+          JSON.stringify({
+            light: washes.map((name) => compositeOver(light.tokens?.[name] ?? '', light.canvas)),
+            dark: washes.map((name) => compositeOver(dark.tokens?.[name] ?? '', dark.canvas)),
           })))
       }
+      // The accent override rebuilds the accent alone (D88): the functional
+      // tokens answer byte for byte what the unoverridden palette answered,
+      // and under the host palette each one follows its host variable instead.
+      const untintedTokens = palettes.evergarden?.light?.tokens ?? {}
+      const tintedTokens = read.tinted?.evergarden?.tokens ?? {}
+      const drifted = Object.keys(untintedTokens).filter((name) => tintedTokens[name] !== untintedTokens[name])
+      checks.push(check('自定义强调色不沾染任何一个功能令牌',
+        Object.keys(untintedTokens).length === FUNCTIONAL_NAMES.length && drifted.length === 0,
+        JSON.stringify({ drifted, untinted: untintedTokens, tinted: tintedTokens })))
+      const hostTokens = read.tinted?.hostHosts ?? {}
+      const hostDrifted = Object.entries(FUNCTIONAL_HOSTS).filter(([name, host]) => {
+        const entry = hostTokens[name]
+        if (entry === undefined) return true
+        return entry.value !== entry.host || (host !== 'none' && entry.host === '')
+      })
+      checks.push(check('跟随宿主时，每个功能令牌逐一等于对应宿主变量的值，无宿主的令牌读 none',
+        Object.keys(hostTokens).length === FUNCTIONAL_NAMES.length && hostDrifted.length === 0,
+        JSON.stringify({ drifted: hostDrifted.map(([name]) => name), hostTokens })))
+      const hostPaint = (value) => typeof value === 'string' && value !== '' && value !== 'none'
+      checks.push(check('切到跟随宿主时宿主按钮的文字与填充保持宿主自己的值，不被自定义强调色覆盖',
+        hostPaint(read.tinted?.host?.accentInk) && hostPaint(read.tinted?.host?.buttonFill) &&
+          read.tinted?.host?.accentInk === read.hostBaseline?.accentInk &&
+          read.tinted?.host?.buttonFill === read.hostBaseline?.buttonFill,
+        JSON.stringify({
+          host: { text: read.tinted?.host?.accentInk, fill: read.tinted?.host?.buttonFill },
+          baseline: { text: read.hostBaseline?.accentInk, fill: read.hostBaseline?.buttonFill },
+        })))
       const tinted = read.tinted || {}
       const kept = (page) => page !== undefined && page.accent === '#1a7f5a'
       checks.push(check('自定义强调色覆盖本套配色的强调',
@@ -323,7 +354,7 @@ function paletteScenario({ check }) {
       checks.push(check('切到跟随宿主时不覆盖宿主颜色，强调色控件禁用',
         tinted.host?.palette === 'host' && read.hostAccentDisabled === true, JSON.stringify({ host: tinted.host, disabled: read.hostAccentDisabled })))
       checks.push(check('切回内置配色后自定义强调色立即恢复，清除后回到本套配色的强调色',
-        kept(tinted.back) && read.reset?.accent === '#456A80', JSON.stringify({ back: tinted.back, reset: read.reset })))
+        kept(tinted.back) && read.reset?.accent === EVERGARDEN.accent.light, JSON.stringify({ back: tinted.back, reset: read.reset })))
       const identity = (page) => page !== undefined && /brand\/mark/.test(page.mark?.image || '') &&
         /brand\/wordmark/.test(page.word?.image || '')
       checks.push(check('名称、标志与字标画同一份读者上传的图',
@@ -332,7 +363,7 @@ function paletteScenario({ check }) {
       checks.push(check('聊天框宠物只保留 Petdex 宠物与关闭', read.mascotChoices.length === 2 &&
         read.mascotChoices.every((label) => /^(Petdex 宠物|Petdex pet|关闭|Off)$/.test(label.trim())), JSON.stringify(read.mascotChoices)))
       checks.push(check('首页与对话画的是同一套默认配色，页面不带旧品牌属性',
-        read.home?.light?.accent === '#456A80' && read.conversation?.light?.accent === '#456A80' && read.brandAttr === false,
+        read.home?.light?.accent === EVERGARDEN.accent.light && read.conversation?.light?.accent === EVERGARDEN.accent.light && read.brandAttr === false,
         JSON.stringify({ home: read.home?.light?.accent, conversation: read.conversation?.light?.accent, brandAttr: read.brandAttr })))
       checks.push(check('控制台没有异常', session.problems.length === 0, session.problems.slice(0, 3).join(' | ')))
       return checks

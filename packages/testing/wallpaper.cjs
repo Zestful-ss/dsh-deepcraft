@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * wallpaper.cjs — the reader's own wallpaper on the real host (D66, D84).
+ * wallpaper.cjs — the reader's own wallpaper on the real host (D66, D84, D88).
  *
  * Registered in the lane's scenario table (packages/testing/scenarios.cjs).
  *
@@ -32,8 +32,10 @@
  */
 'use strict'
 const { openSkinSettings, SETTINGS_PAGE } = require('./settings-route.cjs')
+const { setOpacity } = require('./surface-opacity.cjs')
+const { walkTint, tintChecks } = require('./wallpaper-tint.cjs')
 const { PNG_BASE64, uploadPng } = require('./media-fixture.cjs')
-const { builtinAssetPath, holdRoute, isSourceWrite, putFile, requestVersion, sendStaleWrite, until, versionIs, waitFor, waitResponse, withOpenWallpaperVideo, withWallpaperDeletionFault } = require('./wallpaper-routes.cjs')
+const { builtinAssetPath, holdRoute, isSourceWrite, putFile, requestVersion, sendStaleWrite, until, versionIs, waitFor, waitResponse, waitSaved, withOpenWallpaperVideo, withWallpaperDeletionFault } = require('./wallpaper-routes.cjs')
 
 /** The routes under test (packages/contracts/src/routes.ts). */
 const ROUTES = { status: '/dsh-deepcraft/wallpaper', file: '/dsh-deepcraft/wallpaper/file', mutate: '/api/settings/mutate' }
@@ -46,7 +48,7 @@ const SKIN = {
   image: /^(Dune Dawn)$/, video: /^(Cindy Window)$/,
   off: /^(关闭|Off)$/, remove: /^(移除|Remove)$/,
   vignette: /^(壁纸暗角|Wallpaper vignette)$/, grain: /^(壁纸颗粒|Wallpaper grain)$/,
-  accent: /^(壁纸取色|Wallpaper accent)$/, opacity: /^(表面不透明度|Surface opacity)$/,
+  accent: /^(壁纸取色|Wallpaper accent)$/,
   colours: /^(配色|Colours)$/, host: '.dsh-deepcraft-palette-card[data-palette="host"]',
 }
 
@@ -181,8 +183,6 @@ const waitBare = (page) => waitFor(page, 'the surfaces to come down', () => !doc
 
 /** Wait until the source the document mirrors is the one asked for. */
 const waitSource = (page, source) => waitFor(page, `the ${source} source`, (wanted) => document.body.getAttribute('data-dsh-deepcraft-wallpaper') === wanted, source)
-
-const waitSaved = (page) => waitFor(page, 'the settings writes to settle', () => !document.body.hasAttribute('data-dsh-deepcraft-saving'))
 
 const waitPicture = (page, version) => waitFor(page, `the stored image ${version} to paint`, (query) => {
   const ground = document.documentElement
@@ -451,7 +451,9 @@ function wallpaperScenario({ check }) {
         const grain = rowTitled(page, SKIN.grain).locator('input[type="range"]')
         const accent = rowTitled(page, SKIN.accent).getByRole('switch')
         await vignette.press('End')
+        await waitSaved(page)
         await grain.press('End')
+        await waitSaved(page)
         await accent.click()
         await waitSaved(page)
         read.stillPrefs = { vignette: await vignette.inputValue(), grain: await grain.inputValue(), accent: await accent.getAttribute('aria-checked') }
@@ -460,18 +462,12 @@ function wallpaperScenario({ check }) {
         await page.waitForTimeout(400)
         read.stillReady = await readPage(page)
         await stills.stop()
-
+        // ---- the wallpaper accent on the same still (D88), on and off again.
+        await walkTint({ page, readPage, read, accent, waitSaved, waitFor })
         // ---- the palette preview over a shown video, and the events it left behind
         await pickBundledVideo(page, read.asset)
         await waitShown(page)
-        const slider = rowTitled(page, SKIN.opacity).locator('input[type="range"]')
-        await slider.focus()
-        for (let step = 0; step < 10; step++) await page.keyboard.press('ArrowLeft')
-        await waitFor(page, 'the surface opacity at 50', () => document.body.getAttribute('data-dsh-deepcraft-background-opacity') === '50')
-        // Every write the keys queued has to land before the preview: a
-        // preference adopted under the pointer mirrors the stored palette back
-        // over it, and the preview would end before it was read.
-        await waitSaved(page)
+        await setOpacity(page, 50)
         await page.waitForTimeout(400)
         const playing = await page.locator('[data-dsh-deepcraft-wallpaper-layer] video').elementHandle()
         const hostCard = rowTitled(page, SKIN.colours).locator(SKIN.host)
@@ -700,6 +696,7 @@ function wallpaperScenario({ check }) {
               read.stillReady.vignette === read.stillPrefs.vignette && read.stillReady.grain === read.stillPrefs.grain &&
                 read.stillPrefs.accent === 'false' && read.stillReady.accent === '',
               JSON.stringify({ prefs: read.stillPrefs, page: read.stillReady })),
+            ...tintChecks(check, read),
             check('跟随宿主的悬停预览：壁纸收起，侧栏玻璃立即按表面不透明度缩放',
               read.preview?.attribute === 'custom' && read.preview?.factor === '0.5' && previewAlpha(read.preview),
               JSON.stringify({ preview: read.preview, alpha: alphaOf(read.preview?.columnFill) })),

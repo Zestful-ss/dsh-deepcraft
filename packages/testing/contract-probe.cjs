@@ -25,7 +25,7 @@ async function recordProbes(context, states, windowMs = 0) {
  * checks repeat until every entry has passed once or the window closes, and a
  * pass from an earlier tick is kept, because those states come and go.
  *
- * @returns one result per entry: `{ id, state, ok, observed }`.
+ * @returns One result per entry with `ok` set to null when its optional surface was absent.
  */
 async function probeContract(page, states, windowMs = 0) {
   const { HOST_DOM } = loadModule('packages/contracts/src/table.ts')
@@ -80,13 +80,19 @@ function runProbes({ table, entries, frames = 0 }) {
   const checkEntry = (entry) => {
     const probe = entry.probe
     const root = probe.within === undefined ? document : document.querySelector(byId.get(probe.within).value)
-    if (probe.kind === 'selector') {
-      const matches = root === null ? 0 : root.querySelectorAll(entry.value).length
-      return { ok: matches >= (probe.min ?? 1), observed: `${matches} match${matches === 1 ? '' : 'es'}` }
-    }
-    if (probe.kind === 'attribute') {
-      const matches = document.querySelectorAll(`[${entry.value}]`).length
-      return { ok: matches > 0, observed: `${matches} element${matches === 1 ? '' : 's'}` }
+    if (probe.kind === 'selector' || probe.kind === 'attribute') {
+      if (root === null) return { ok: false, observed: `missing scope ${probe.within}` }
+      const selector = probe.kind === 'selector' ? entry.value : `[${entry.value}]`
+      const subjects = probe.when === undefined ? [root] : [...root.querySelectorAll(probe.when)]
+      if (subjects.length === 0) return { ok: null, observed: `surface absent (${probe.when})` }
+      const matches = subjects.map((subject) => {
+        const includeSelf = probe.when !== undefined || probe.kind === 'attribute'
+        return subject.querySelectorAll(selector).length + Number(includeSelf && subject instanceof Element && subject.matches(selector))
+      })
+      return {
+        ok: matches.every((count) => count >= (probe.min ?? 1)),
+        observed: matches.map((count) => `${count} match${count === 1 ? '' : 'es'}`).join(', '),
+      }
     }
     if (probe.kind === 'property') {
       const resolved = getComputedStyle(document.documentElement).getPropertyValue(entry.value).trim()

@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /**
  * surface-opacity.cjs — the window's ground below full surface opacity, and the
- * factory conversation column, on the real host (D66, D87).
+ * factory conversation column, on the real host (D66, D87, D88).
  *
  * Registered in the lane's scenario table (packages/testing/scenarios.cjs).
  *
  * Below 100 the dial fades one fixed background containing the fill, paper
  * grain and ambient light. The walk reads the background and every covering
  * surface in the four light combinations of glass and ambient light, and in
- * the dark theme with both controls enabled.
+ * the dark theme with both controls enabled. D88 keeps the paper grain on the
+ * dark half as well — adapted down rather than dropped — so the tile reading
+ * is the same expectation in both themes.
  *
  * The factory state is read first, with no dial set: the light conversation
  * column wears the paper tile, the host's conversation panel gives its own base
@@ -18,6 +20,8 @@
  */
 'use strict'
 const { openSkinSettings } = require('./settings-route.cjs')
+const { waitSaved } = require('./wallpaper-routes.cjs')
+const { EVERGARDEN } = require('./palette-pins.cjs')
 
 /** The settings page's own labels, in either interface language. */
 const SKIN = {
@@ -31,13 +35,17 @@ const SKIN = {
 const rowTitled = (page, title) => page.locator('.dsh-deepcraft-settings-row')
   .filter({ has: page.locator('.dsh-deepcraft-settings-row-title').filter({ hasText: title }) }).first()
 
-/** The address of the paper tile, as the canvas token hands it to the page. */
+/** The selected paper tile in the active colour scheme. */
 function paperTexture(page) {
   return page.evaluate(() => {
     const probe = document.createElement('div')
-    probe.style.backgroundImage = 'var(--dsh-deepcraft-image-paper-texture)'
+    // The canvas token is what the page paints (body::before and #root); the
+    // light rice rule's asset variable is not what the dark palette swaps.
+    probe.style.backgroundImage = 'var(--dsh-deepcraft-canvas-texture)'
     document.body.appendChild(probe)
-    const url = (/url\("?([^")]+)/.exec(getComputedStyle(probe).backgroundImage) ?? [])[1] ?? ''
+    const value = getComputedStyle(probe).backgroundImage
+    // Keep the whole computed URL: a data tile carries ')' inside itself.
+    const url = (/^url\("(.*)"\)$/.exec(value) ?? /^url\((.*)\)$/.exec(value) ?? [])[1] ?? ''
     probe.remove()
     return url
   })
@@ -153,20 +161,51 @@ function waitMaterial(page, glass, ambient) {
   }, { glass, ambient }, { timeout: 15000 })
 }
 
-/** Turn the surface opacity dial to one percentage with the slider's own keys. */
-async function setOpacity(page, wanted) {
-  const slider = rowTitled(page, SKIN.opacity).locator('input[type="range"]')
+/**
+ * Turn one amount dial to a value. The control previews on every change and
+ * commits once, on the single keyup (shared/amount-control.ts), so an interior
+ * value is walked by holding the arrow key down — the browser takes a keydown
+ * per step while it stays down — and the one keyup that ends the gesture is the
+ * one host write. A press per step would queue a host write per step instead.
+ * The two ends take the control's own Home and End. The walk settles before
+ * anything reads the dial back.
+ *
+ * @returns the dial's own bounds, for the caller's own reading of the mirror.
+ */
+async function setAmount(page, title, wanted) {
+  const slider = rowTitled(page, title).locator('input[type="range"]')
+  const minimum = Number(await slider.getAttribute('min'))
   const maximum = Number(await slider.getAttribute('max'))
+  const step = Number(await slider.getAttribute('step'))
+  // A decimal step divides its bound only approximately in binary (0.7 is
+  // 13.999999999999998 fifths), so the step is judged by the value it lands on.
+  const steps = Math.round((wanted - minimum) / step)
+  if (wanted < minimum || wanted > maximum || Math.abs(minimum + steps * step - wanted) > 1e-9) {
+    throw new Error(`the dial cannot reach ${wanted}`)
+  }
   if (wanted === maximum) {
     await slider.press('End')
-  } else {
-    const minimum = Number(await slider.getAttribute('min'))
-    const step = Number(await slider.getAttribute('step'))
-    const moves = (wanted - minimum) / step
-    if (!Number.isInteger(moves) || moves < 0 || wanted > maximum) throw new Error(`the opacity slider cannot reach ${wanted}`)
+  } else if (wanted === minimum) {
     await slider.press('Home')
-    for (let move = 0; move < moves; move++) await slider.press('ArrowRight')
+  } else {
+    const moves = Math.round((wanted - Number(await slider.inputValue())) / step)
+    if (moves !== 0) {
+      const key = moves < 0 ? 'ArrowLeft' : 'ArrowRight'
+      await slider.focus()
+      await page.keyboard.down(key)
+      for (let held = 1; held < Math.abs(moves); held++) await page.keyboard.down(key)
+      await page.keyboard.up(key)
+    }
   }
+  await waitSaved(page)
+  const shown = Number(await slider.inputValue())
+  if (shown !== wanted) throw new Error(`the dial shows ${shown} instead of ${wanted}`)
+  return { minimum, maximum }
+}
+
+/** Turn the surface opacity dial to one percentage and wait for the mirror it writes. */
+async function setOpacity(page, wanted) {
+  const { maximum } = await setAmount(page, SKIN.opacity, wanted)
   await page.waitForFunction((opacity) => {
     const body = document.body
     return !body.hasAttribute('data-dsh-deepcraft-saving') && body.getAttribute('data-dsh-deepcraft-background-opacity') === opacity
@@ -199,7 +238,9 @@ function surfaceOpacityScenario({ check }) {
       }
       await page.emulateMedia({ colorScheme: 'dark' })
       await page.waitForFunction(() => document.body.hasAttribute('data-ds-dark-theme'))
-      read.stacks.push({ glass: true, ambient: true, dark: true, stack: await page.evaluate(readStackInPage, texture) })
+      const darkTexture = await paperTexture(page)
+      if (!darkTexture.startsWith('data:image/svg+xml,') || darkTexture === texture) throw new Error('dark rice paper has no distinct SVG tile')
+      read.stacks.push({ glass: true, ambient: true, dark: true, stack: await page.evaluate(readStackInPage, darkTexture) })
       await page.emulateMedia({ colorScheme: 'light' })
       await page.waitForFunction(() => !document.body.hasAttribute('data-ds-dark-theme'))
       // Restore the opacity and the two material settings for the next walk.
@@ -234,8 +275,8 @@ function surfaceOpacityScenario({ check }) {
         checks.push(check(`${label}的画布、纸纹和环境光同组缩放，桌面透出 45%`,
           stack.glass === glass && stack.ambient === ambient && stack.dark === dark &&
             stack.factor === 0.55 && canvas.opacity === stack.factor && canvas.fixed && canvas.content !== 'none' &&
-            canvas.fill === 1 && canvas.colour === (dark ? 'rgb(59, 74, 84)' : 'rgb(248, 244, 237)') &&
-            canvas.tile === !dark && canvas.washes === (ambient ? 3 : 0) && Math.abs(backdrop - 0.45) < 0.01,
+            canvas.fill === 1 && canvas.colour === (dark ? EVERGARDEN.canvas.dark : EVERGARDEN.canvas.light) &&
+            canvas.tile === true && canvas.washes === (ambient ? 3 : 0) && Math.abs(backdrop - 0.45) < 0.01,
           JSON.stringify({ factor: stack.factor, canvas, backdrop: Number(backdrop.toFixed(3)) })))
         checks.push(check(`${label}的画布上下各层让出填充与图像`,
           clear(stack.html) && clear(stack.body) && stack.fills.length > 0 && stack.fills.every(clear),
@@ -253,4 +294,4 @@ function surfaceOpacityScenario({ check }) {
   }
 }
 
-module.exports = { surfaceOpacityScenario }
+module.exports = { surfaceOpacityScenario, setOpacity, setAmount }

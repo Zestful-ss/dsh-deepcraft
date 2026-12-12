@@ -1,5 +1,15 @@
 'use strict'
 const { check, basicChecks, commonChecks, sameColour } = require('./_shared.cjs')
+const { EVERGARDEN } = require('../../palette-pins.cjs')
+
+/** A `#rrggbb` as the `rgb(r, g, b)` a computed fill answers with. */
+const rgbOf = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16))
+  return `rgb(${r}, ${g}, ${b})`
+}
+
+/** An `rgba()` token as the sheet may spell it: the alpha's leading zero is optional. */
+const rgba = (r, g, b, alpha) => new RegExp(`^rgba\\(\\s*${r},\\s*${g},\\s*${b},\\s*0?\\.${alpha}\\s*\\)$`)
 
 /** The shell surfaces a wallpaper plugin shows through, and what the skin palette paints them */
 const EVERGARDEN_SHELL = ['body', 'sidebar', 'conversation']
@@ -44,8 +54,11 @@ module.exports = {
   palette(r) {
     basicChecks(r)
     const palettes = r.palettes || {}
+    // The light values are the palette's own pins (palette-pins.cjs); the
+    // dark ones follow the same table's re-read under D88, each written here
+    // as the computed spelling the probe reads back.
     const EXPECTED = [
-      ['evergarden', { light: 'rgb(248, 244, 237)', dark: 'rgb(59, 74, 84)', accent: '#456A80', darkAccent: '#C99AAF', button: 'rgb(69, 106, 128)', darkButton: 'rgb(201, 154, 175)', raised: '#4B5A63' }],
+      ['evergarden', { light: EVERGARDEN.canvas.light, dark: EVERGARDEN.canvas.dark, accent: EVERGARDEN.accent.light, darkAccent: EVERGARDEN.accent.dark, button: rgbOf(EVERGARDEN.accent.light), darkButton: rgbOf(EVERGARDEN.accent.dark), raised: '#4A5157' }],
     ]
     for (const [id, want] of EXPECTED) {
       const palette = palettes[id] || {}
@@ -56,14 +69,14 @@ module.exports = {
         JSON.stringify({ light: { canvas: palette.canvas, accent: palette.accent, button: palette.buttonFill }, dark: { canvas: dark.canvas, accent: dark.accent, button: dark.buttonFill } }))
       check(`${id}: the dark canvas keeps the palette's own raised surface`, dark.raised === want.raised, JSON.stringify(dark))
       check(`${id}: the send button, inline code, switch, platform, menu and Shiki tokens follow Evergarden while body keeps host on-color`,
-        palette.infoFill === '#456A80' && dark.infoFill === '#C99AAF' &&
-          palette.sendOnColor === '#FAF8F2' && dark.sendOnColor === '#26323A' &&
+        palette.infoFill === EVERGARDEN.accent.light && dark.infoFill === EVERGARDEN.accent.dark &&
+          palette.sendOnColor === '#FAF8F2' && dark.sendOnColor === '#1E2A31' &&
           palette.bodyOnColor === '' && dark.bodyOnColor === '' &&
           palette.shikiKeyword === '#8B3A3A' && dark.shikiKeyword === '#E6B1C4' &&
-          palette.inlineCode === 'rgba(122, 96, 88, .14)' && dark.inlineCode === 'rgba(255, 255, 255, .1)' &&
-          palette.switchThumb === '#FCFAF5' && dark.switchThumb === '#E1EAF0' &&
-          palette.platformBg === '#F1ECE3' && dark.platformBg === '#313E47' &&
-          palette.menuFill === 'rgba(252, 250, 245, .92)' && dark.menuFill === 'rgba(68, 85, 96, .88)',
+          rgba(122, 96, 88, 14).test(palette.inlineCode) && rgba(255, 255, 255, '08').test(dark.inlineCode) &&
+          palette.switchThumb === '#FCFAF5' && dark.switchThumb === '#EBEEF0' &&
+          palette.platformBg === '#F1ECE3' && dark.platformBg === '#343B41' &&
+          rgba(252, 250, 245, 92).test(palette.menuFill) && rgba(65, 72, 78, 88).test(dark.menuFill),
         JSON.stringify({ light: palette, dark }))
     }
     const material = r.material || {}
@@ -72,7 +85,7 @@ module.exports = {
     check('the material layer answers its own values: the circular corners, the reference shadows, the fast step, the glass sidebar, the accent switch track and the ambient light (D84)',
       material.radius === '8px' && material.cornerShape === 'round' &&
         /^0 1px 2px rgba\(59, 61, 63, 0?\.09\)$/.test(material.shadow) &&
-        sameColour(material.darkGlass, 'rgba(52, 66, 75, 0.62)') &&
+        sameColour(material.darkGlass, 'rgba(49, 54, 58, 0.62)') &&
         material.switchTrack === 'rgb(69, 106, 128)' &&
         /^(150ms|\.15s)$/.test(material.fast) && /blur\(42px\)/.test(material.glass || '') && /radial-gradient/.test(material.ambient || ''),
       JSON.stringify(material))

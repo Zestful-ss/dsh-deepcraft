@@ -228,25 +228,41 @@ function waitForCapsule(page, value, timeout = 10000) {
     .then(() => true, () => false)
 }
 
-/** The capsule's rung and the edge colour the page's own tokens resolve to. */
+/**
+ * The capsule's rung, the edge colour and the two halves' ink, each against
+ * the token the active palette states: the skin's palettes draw the rung in
+ * the model ink and the subagent half in the agent ink, and following the host
+ * keeps its own accent and the ink its own chosen-entry rule writes.
+ */
 function readCapsuleEdge(page, selector) {
   return page.evaluate((selector) => {
     const part = document.querySelector(`${selector} [data-dsh-deepcraft-model-capsule-part="subagent"]`)
     const model = document.querySelector(`${selector} [data-dsh-deepcraft-model-capsule-part="model"]`)
     const parent = document.querySelector(selector)
-    const body = getComputedStyle(document.body)
-    const probe = document.createElement('span')
-    probe.style.color = body.getPropertyValue('--dsw-alias-state-business-primary').trim()
-    document.body.appendChild(probe)
-    const expected = getComputedStyle(probe).color
-    probe.remove()
+    const palette = document.body.getAttribute('data-dsh-deepcraft-palette')
+    const host = palette === 'host'
+    /** The colour one token resolves to in this palette, read off a probe element. */
+    const resolve = (value) => {
+      const probe = document.createElement('span')
+      probe.style.color = value
+      document.body.appendChild(probe)
+      const resolved = getComputedStyle(probe).color
+      probe.remove()
+      return resolved
+    }
     return {
       value: parent?.getAttribute('data-dsh-deepcraft-model-capsule') ?? null,
-      palette: document.body.getAttribute('data-dsh-deepcraft-palette'),
+      palette,
       dark: document.body.hasAttribute('data-ds-dark-theme'),
       accent: document.body.hasAttribute('data-dsh-deepcraft-accent'),
+      customAccent: document.body.hasAttribute('data-dsh-deepcraft-accent') ? resolve('var(--dsh-deepcraft-custom-accent)') : null,
+      state: part?.getAttribute('data-dsh-subagent-model') ?? null,
       edge: (String(part === null ? '' : getComputedStyle(part).boxShadow).match(/rgba?\([^)]+\)/) ?? [''])[0],
-      expected,
+      // The consumer's own token, spelled out per palette: a fallback chain
+      // would let a regression that drops it pass by matching the fallback.
+      expected: resolve(host ? 'var(--dsw-alias-state-business-primary)' : 'var(--dsh-deepcraft-model)'),
+      ink: part === null ? null : getComputedStyle(part).color,
+      expectedInk: resolve(host ? 'var(--dsw-alias-brand-primary)' : 'var(--dsh-deepcraft-agent)'),
       radius: part === null ? null : getComputedStyle(part).borderTopLeftRadius,
       seam: part === null ? null : getComputedStyle(part).borderTopRightRadius,
       modelSeam: model === null ? null : getComputedStyle(model).borderTopLeftRadius,
@@ -552,10 +568,15 @@ function subagentModelScenario({ check }) {
       await page.waitForFunction((id) => (document.querySelector('[data-conversation-session]')?.getAttribute('data-conversation-session') ?? '') === id, secondSession, { timeout: 15000 }).catch(() => {})
       await waitForCapsule(page, '3')
 
-      // The skin palette, the host palette, both light and dark, and a
-      // custom accent: the top rung always resolves to the page's own accent.
+      // The skin palette, the host palette, both light and dark, and a custom
+      // accent: the top rung is the model ink under the skin's palettes and
+      // the host's accent when following the host, and the subagent half is
+      // the agent ink in the first case and the host's own entry ink after.
       await openSkinSettings(page)
       await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: /^(外观|Appearance)$/ }).first().click()
+      // The readings are of resting controls: a pointer left on the capsule
+      // would put its hover ink over the entry's own.
+      await page.mouse.move(4, 4)
       const paletteReadings = []
       const paletteIds = ['evergarden', 'host']
       for (const id of paletteIds) {
@@ -568,20 +589,26 @@ function subagentModelScenario({ check }) {
         await page.evaluate(() => document.body.removeAttribute('data-ds-dark-theme'))
         paletteReadings.push({ palette: id, light, dark })
       }
-      checks.push(check('内置配色与跟随宿主在浅色和深色下都把最高档画成当前强调色',
-        paletteReadings.every(({ light, dark }) => light.value === '3' && dark.value === '3' &&
-          light.edge === light.expected && dark.edge === dark.expected &&
-          light.palette !== null && dark.palette === light.palette),
+      checks.push(check('内置配色把最高档画成模型色，跟随宿主仍画宿主强调色，浅色与深色一致',
+        paletteReadings.every(({ palette, light, dark }) => light.value === '3' && dark.value === '3' &&
+          light.palette === palette && dark.palette === palette &&
+          light.edge === light.expected && dark.edge === dark.expected),
         JSON.stringify(paletteReadings.map(({ palette, light, dark }) => ({ palette, light: [light.edge, light.expected], dark: [dark.edge, dark.expected] })))))
+      checks.push(check('子代理入口在内置配色下读代理色，跟随宿主时读宿主入口墨色，浅色与深色一致',
+        paletteReadings.every(({ light, dark }) => light.state === 'chosen' && dark.state === 'chosen' &&
+          light.ink === light.expectedInk && dark.ink === dark.expectedInk),
+        JSON.stringify(paletteReadings.map(({ palette, light, dark }) => ({ palette, state: light.state, light: [light.ink, light.expectedInk], dark: [dark.ink, dark.expectedInk] })))))
 
       await page.locator('.dsh-deepcraft-palette-card[data-palette="evergarden"]').click()
       await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'evergarden', undefined, { timeout: 15000 }).catch(() => {})
       await setAccentColor(page, '#1a7f5a')
       await page.waitForFunction(() => document.body.hasAttribute('data-dsh-deepcraft-accent'), undefined, { timeout: 15000 }).catch(() => {})
       const accentReading = await readCapsuleEdge(page, '[data-dsh-deepcraft-model-capsule]')
-      checks.push(check('自定义强调色接管最高档外框', accentReading.accent && accentReading.value === '3' && accentReading.edge === accentReading.expected,
-        JSON.stringify({ accent: accentReading.accent, edge: accentReading.edge, expected: accentReading.expected })))
-
+      checks.push(check('自定义强调色不改写最高档外框与子代理入口的颜色',
+        accentReading.accent && accentReading.value === '3' &&
+          accentReading.edge === accentReading.expected && accentReading.ink === accentReading.expectedInk &&
+          accentReading.edge !== accentReading.customAccent && accentReading.ink !== accentReading.customAccent,
+        JSON.stringify({ accent: accentReading.accent, custom: accentReading.customAccent, edge: accentReading.edge, expected: accentReading.expected, ink: accentReading.ink, expectedInk: accentReading.expectedInk })))
       await page.keyboard.press('Escape')
       await page.locator('[role="dialog"]').first().waitFor({ state: 'detached', timeout: 10000 }).catch(() => {})
 

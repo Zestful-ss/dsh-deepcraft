@@ -1,6 +1,7 @@
 {
   "note": "The parts the appearance layer reads in every page state of the smoke walk, by the name the marking pass writes onto them. The list is the whole vocabulary the stylesheets may read (packages/engine/src/parts-table.ts), so this file only has to be opened when a part is added to that table; which of them a state actually draws is the reading itself, not a list to keep.",
   "parts": [
+    "approval-strip",
     "brand-button",
     "brand-identity",
     "brand-mark",
@@ -36,6 +37,8 @@
     "text-mono",
     "text-mono-label",
     "text-select-label",
+    "thinking-body",
+    "tool-io-card",
     "tree-body",
     "trigger-label"
   ]

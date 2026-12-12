@@ -22,6 +22,7 @@ const path = require('node:path')
 const { createImportanceAudit, planImportance, dropImportance, ROOT } = require('./importance-audit.cjs')
 const { loadModule } = require('../../scripts/shared/ts-module.cjs')
 const { openSkinSettings } = require('./settings-route.cjs')
+const { setSunlight } = require('./paper-sunlight.cjs')
 const { readAppearance, compareAppearance, writeAppearance, HOST_DEPENDENT_STATES } = require('./appearance.cjs')
 const { SUBAGENT_PATCH } = require('./subagent-model.cjs')
 const { PNG_BASE64, uploadPng } = require('./media-fixture.cjs')
@@ -87,6 +88,9 @@ const MARKS = [
   ['the wallpaper plugin', 'data-we-wallpaper', ''],
   ['own wallpaper', 'data-dsh-deepcraft-wallpaper', 'custom'],
   ['own wallpaper lite', 'data-dsh-deepcraft-wallpaper-lite', '1'],
+  ['paper texture cotton', 'data-dsh-deepcraft-paper', 'cotton'],
+  ['paper texture fine', 'data-dsh-deepcraft-paper', 'fine'],
+  ['paper texture off', 'data-dsh-deepcraft-paper', 'off'],
 ]
 
 /**
@@ -161,6 +165,7 @@ function importanceScenario(lane) {
         [/^(玻璃侧栏|Glass sidebar)$/, 'data-dsh-deepcraft-material-glass'],
         [/^(环境光|Ambient light)$/, 'data-dsh-deepcraft-material-ambient'],
         [/^(低功耗|Low power)$/, 'data-dsh-deepcraft-wallpaper-lite'],
+        [/^(晴天树影|Sunlit leaf shadows)$/, 'data-dsh-deepcraft-sunlight'],
       ]
       const hit = switches.find(([re]) => re.test(title))
       return hit === undefined ? null : { attr: hit[1], expected }
@@ -176,6 +181,7 @@ function importanceScenario(lane) {
       [/^(阴影|Shadows)$/, 'data-dsh-deepcraft-material-shadow', [[/^(参考阴影|Reference shadows)$/, 'reference'], [/^(平铺|Flat)$/, 'flat'], [/^(跟随宿主|Follow the host)$/, 'host']]],
       [/^(动效节奏|Motion timing)$/, 'data-dsh-deepcraft-material-motion', [[/^(参考节奏|Reference timing)$/, 'reference'], [/^(跟随宿主|Follow the host)$/, 'host']]],
       [/^(壁纸|Wallpaper)$/, 'data-dsh-deepcraft-wallpaper', [[/^(关闭|Off)$/, 'off'], [/^(自定义|Custom)$/, 'custom'], [/^(内置|Built-in)$/, 'builtin'], [/^(动态|Dynamic)$/, 'dynamic']]],
+      [/^(纸张质感|Paper texture)$/, 'data-dsh-deepcraft-paper', [[/^(关闭|Off)$/, 'off'], [/^(宣纸|Rice paper)$/, 'rice'], [/^(棉纸|Cotton paper)$/, 'cotton'], [/^(细颗粒|Fine grain)$/, 'fine']]],
     ]
     for (const [rowRe, attr, choices] of segments) {
       if (!rowRe.test(title)) continue
@@ -209,8 +215,13 @@ function importanceScenario(lane) {
       const target = await control.evaluate(mirroredControlTarget)
       const current = target === null ? null : await page.evaluate((key) => document.body.getAttribute(key), target.attr)
       await control.click({ force: true })
+      // The press's write has to land before the state is audited: the mirrored
+      // attribute can answer early while the save is still queued (held and
+      // hovered controls defer it), so the saving mark — up from the call until
+      // the write settles — is the signal, not the mirror.
+      await waitSaved(page)
       if (target !== null && current !== target.expected) {
-        await page.waitForFunction(([key, want]) => document.body.getAttribute(key) === want, [target.attr, target.expected], { timeout: 5000 }).catch(() => {})
+        await page.waitForFunction(([key, want]) => document.body.getAttribute(key) === want, [target.attr, target.expected], { timeout: 5000 })
         await page.waitForTimeout(100)
       } else {
         await page.waitForTimeout(500)
@@ -251,9 +262,23 @@ function importanceScenario(lane) {
         const source = page.locator('.dsh-deepcraft-settings-wallpaper button').filter({ hasText: /^(内置|Built-in)$/ }).first()
         if (await source.count() > 0 && !await source.isDisabled()) {
           await source.click()
-          await page.waitForFunction((key) => document.body.getAttribute(key) === 'builtin', 'data-dsh-deepcraft-wallpaper', { timeout: 5000 }).catch(() => {})
+          // The source's children answer its adoption, and the sunlight switch
+          // below queues the next write: the save lands before the mirror is
+          // read, since a held mirror can show the choice the store has not
+          // taken yet.
+          await waitSaved(page)
+          await page.waitForFunction((key) => document.body.getAttribute(key) === 'builtin', 'data-dsh-deepcraft-wallpaper', { timeout: 5000 })
           await page.waitForTimeout(400)
         }
+        // The shadows are a mounted layer, not a mark: the switch opens it and
+        // the layer has to be on the page before the state reads it.
+        await setSunlight(page, true)
+        await page.waitForFunction(() => document.querySelector('[data-dsh-deepcraft-sunlight-layer]') !== null, null, { timeout: 15000 })
+        await page.waitForTimeout(400)
+        await audit.state('sunlight shadows')
+        await setSunlight(page, false)
+        await page.waitForFunction(() => document.querySelector('[data-dsh-deepcraft-sunlight-layer]') === null, null, { timeout: 15000 })
+        await page.waitForTimeout(400)
       }
       await audit.state(`settings tab ${at + 1}`)
       await withControls(page, audit, at + 1)
@@ -465,9 +490,12 @@ function importanceScenario(lane) {
       await appearanceTab(page)
       const uiRoleRow = rowTitled(page, /^(界面字体|Interface font)$/)
       await uiRoleRow.locator('select').selectOption('custom')
+      await waitSaved(page)
       await page.waitForTimeout(500)
       await audit.state('settings custom font')
+      // The next preference write must not queue behind this one.
       await uiRoleRow.locator('select').selectOption('anthropic')
+      await waitSaved(page)
       await page.keyboard.press('Escape')
       await page.waitForTimeout(400)
       // The subagent model entry: the capsule beside the host's model slot, its
@@ -526,11 +554,12 @@ function importanceScenario(lane) {
       await openSkinSettings(page)
       await appearanceTab(page)
       await rowTitled(page, /^(配色|Colours)$/).locator('.dsh-deepcraft-palette-card[data-palette="evergarden"]').click()
-      await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'evergarden', undefined, { timeout: 5000 })
-      // The card previews on the way in; the write behind the click still has
-      // to land before the next preference write, or a queued adoption can
-      // paint the page in the palette the controls loop left behind.
+      // The card previews on the way in, and a held mirror answers the click
+      // before the store has taken it: the write has to land before the mirror
+      // is read or the next preference write is queued behind it, or a queued
+      // adoption can paint the page in the palette the controls loop left behind.
       await waitSaved(page)
+      await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'evergarden', undefined, { timeout: 5000 })
       const wallpaperRow = rowTitled(page, SKIN.rowTitle)
       const album = path.join(context.home, 'dsh-deepcraft', 'wallpapers', 'Local')
       fs.mkdirSync(album, { recursive: true })
@@ -582,12 +611,13 @@ function importanceScenario(lane) {
       await rowTitled(page, /^(聊天框宠物|Chat pet)$/).getByRole('button', { name: /^(Petdex 宠物|Petdex pet)$/ }).click()
       await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-mascot') === 'petdex', undefined, { timeout: 5000 }).catch(() => {})
       await page.locator('.dsh-deepcraft-settings-row .dsh-deepcraft-settings-pet-select').first().selectOption('cindy')
+      await waitSaved(page)
       await page.waitForTimeout(300)
       await page.keyboard.press('Escape')
       // Every preference the settings visit wrote has to settle before the
       // page is read again: an adoption landing late would paint the island
       // in whatever state the write carried.
-      await page.waitForFunction(() => !document.body.hasAttribute('data-dsh-deepcraft-saving'), undefined, { timeout: 15000 }).catch(() => {})
+      await waitSaved(page)
       await page.evaluate(async () => { await fetch('/dsh-deepcraft/wallpaper/file', { method: 'DELETE' }) })
       await page.waitForTimeout(400)
       // Switch to an island pet and audit its stack mount plus a held drag

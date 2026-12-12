@@ -20,6 +20,8 @@ const { customBrandScenario } = require('./custom-brand.cjs')
 const { wallpaperScenario } = require('./wallpaper.cjs')
 const { wallpaperGalleryScenario } = require('./wallpaper-gallery.cjs')
 const { surfaceOpacityScenario } = require('./surface-opacity.cjs')
+const { paperSunlightScenario } = require('./paper-sunlight.cjs')
+const { hierarchyScenario } = require('./hierarchy.cjs')
 const { recentScenario } = require('./recent.cjs')
 const { petdexScenario } = require('./petdex.cjs')
 const { paletteScenario, legacyScenario } = require('./palette.cjs')
@@ -221,6 +223,16 @@ const SCENARIOS = {
       await recordProbes(context, ['sending', 'streaming'], 9000)
       await second
       await waitForTurn(context.page)
+      // The ordinary turn can include both context kinds. Exercise their
+      // body contracts by opening a disclosure when the host shows one.
+      for (const kind of ['context', 'system-prompt']) {
+        const flowNode = `[data-conversation-scroll] [data-chat-flow-kind="${kind}"]`
+        const row = context.page.locator(`${flowNode} [data-disclosure-row][aria-expanded="false"]:visible`).first()
+        if (await row.count() > 0) {
+          await row.click()
+          await context.page.waitForSelector(`${flowNode} [data-disclosure-row][aria-expanded="true"]`, { state: 'attached' })
+        }
+      }
       await recordProbes(context, 'conversation')
       // Any host menu does: every menu shares the role, the list and the foreground.
       const trigger = context.page.locator('[aria-haspopup="menu"]:not(:is([class^="dsh-deepcraft"], [class*=" dsh-deepcraft"])):visible').first()
@@ -239,12 +251,18 @@ const SCENARIOS = {
     async assert({ session, notes }) {
       const results = notes.contract
       const byState = (state) => results.filter((result) => result.state === state)
-      const failed = results.filter((result) => !result.ok)
+      const failed = results.filter((result) => result.ok === false)
       const unchecked = results.filter((result) => result.observed === 'reported, not checked here')
       const line = (state) => {
-        const state_ = byState(state)
-        const broken = state_.filter((result) => !result.ok).map((result) => `${result.id} (${result.observed})`)
-        return check(`${state} 状态的条目都在`, broken.length === 0, `${state_.length} 条${broken.length === 0 ? '' : `，失效：${broken.join('、')}`}`)
+        const entries = byState(state)
+        const broken = entries.filter((result) => result.ok === false).map((result) => `${result.id} (${result.observed})`)
+        const absent = entries.filter((result) => result.ok === null).map((result) => result.id)
+        const detail = [
+          `${entries.length - absent.length} 条已检查或登记`,
+          ...(absent.length === 0 ? [] : [`本轮未出现：${absent.join('、')}`]),
+          ...(broken.length === 0 ? [] : [`失效：${broken.join('、')}`]),
+        ].join('，')
+        return check(`${state} 状态已出现的条目都在`, broken.length === 0, detail)
       }
       return [
         ...[...new Set(results.map((result) => result.state))].map((state) => line(state)),
@@ -267,6 +285,10 @@ const SCENARIOS = {
   wallpaper: wallpaperScenario({ check }),
   wallpaperGallery: wallpaperGalleryScenario({ check }),
   surfaceOpacity: surfaceOpacityScenario({ check }),
+  /** The paper texture's four grades and the sunlit leaf shadows, on the surfaces the skin paints them on (packages/testing/paper-sunlight.cjs, D88). */
+  paperSunlight: paperSunlightScenario({ check }),
+  /** The conversation's own layers and functional colours as the reader sees them: bubble, quote, code, thinking and tool rows (packages/testing/hierarchy.cjs, D88). */
+  hierarchy: hierarchyScenario({ check }),
   recent: recentScenario({ check }),
   /** Complete Petdex packages imported into the real host and kept as one pet across palettes (packages/testing/petdex.cjs, D80). */
   petdex: petdexScenario({ check }),

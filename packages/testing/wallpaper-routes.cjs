@@ -54,6 +54,9 @@ async function waitFor(page, what, inPage, arg) {
   }
 }
 
+/** Wait until every settings write the page carried has settled. */
+const waitSaved = (page) => waitFor(page, 'the settings writes to settle', () => !document.body.hasAttribute('data-dsh-deepcraft-saving'))
+
 /**
  * Hold the requests one route carries, answering each on demand: the request
  * reaches this process and waits for the walk, so the page's own state can be
@@ -164,6 +167,7 @@ module.exports = {
   versionIs,
   waitFor,
   waitResponse,
+  waitSaved,
   withOpenWallpaperVideo,
   withWallpaperDeletionFault,
 }

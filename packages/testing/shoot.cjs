@@ -40,6 +40,7 @@
 const fs = require('fs')
 const path = require('path')
 const { openBrowser } = require('./browser.cjs')
+const { EVERGARDEN } = require('./palette-pins.cjs')
 const { SESSION_NAMES, sanitizePage } = require('../../scripts/shared/privacy.cjs')
 
 const WIDTH = 1440
@@ -51,13 +52,13 @@ const DEMO_PROMPT = '用一段简短的示例，展示你支持的 Markdown 格�
 const DEMO_TITLE = 'Markdown rendering tour'
 
 /**
- * Canvas colors that identify the resolved palette. Host builtin themes carry
- * empty token maps, so every color comes from the stylesheets branching on
- * `data-ds-dark-theme`: dark tokens are the base and the light overrides sit
- * under `:not([data-ds-dark-theme])`.
+ * Canvas colors that identify the resolved palette (palette-pins.cjs). Host
+ * builtin themes carry empty token maps, so every color comes from the
+ * stylesheets branching on `data-ds-dark-theme`: dark tokens are the base and
+ * the light overrides sit under `:not([data-ds-dark-theme])`.
  */
 const CANVAS = {
-  evergarden: { light: 'rgb(248, 244, 237)', dark: 'rgb(59, 74, 84)' },
+  evergarden: EVERGARDEN.canvas,
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

@@ -83,6 +83,38 @@ const SCRIPTS = {
     auxiliary: { text: ['Scripted inspection'] },
   },
   /**
+   * One turn that reaches every layer the conversation paints (D88): a
+   * thought, a tool call, and a settled answer carrying the renderer's quote,
+   * code block and inline code, so the hierarchy scenario reads real rows
+   * instead of assembling them.
+   */
+  layers: {
+    conversation: [
+      {
+        thinking: ['Look at the workspace before answering.'],
+        tool: { name: 'glob', input: { pattern: '*.json' } },
+      },
+      {
+        // A tool with no specialised view: its expanded card is the generic
+        // input/output card, and the host answers an unknown tool with an
+        // error, so the same row carries the failed state.
+        thinking: ['The listing came back; probe the tool card.'],
+        tool: { name: 'dc_layers_probe', input: { file: 'one.json' } },
+      },
+      {
+        thinking: ['Both calls returned; show every layer at once.'],
+        text: [
+          '# Layers\n\n',
+          'The workspace holds these files, with `one.json` among them.\n\n',
+          '> The quoted line stands apart from the prose.\n>\n> > A nested quote must not wear the wash again.\n\n',
+          '```js\nconst answer = 42\n```\n\n',
+          '- one\n- two\n',
+        ],
+      },
+    ],
+    auxiliary: { text: ['Scripted layers'] },
+  },
+  /**
    * One reply whose streamed lines fill several screens: enough text to push the
    * column past the viewport edge, so the lane reads how the page follows a
    * long answer.
@@ -199,7 +231,7 @@ const pauseFor = (reply, delayMs) => pause(reply.pieceDelayMs ?? delayMs)
  * @param delayMs - the pause between pieces.
  * @param vars - the values a script's `{{name}}` slots are filled from.
  */
-async function streamReply(res, reply, delayMs, vars) {
+async function streamReply(res, reply, delayMs, vars, sequence = 0) {
   // A reply that hesitates keeps the model silent before its first event, the
   // stretch the host shows as waiting for the model.
   if (reply.holdMs !== undefined) await pause(reply.holdMs)
@@ -246,7 +278,11 @@ async function streamReply(res, reply, delayMs, vars) {
     index += 1
   }
   if (reply.tool !== undefined) {
-    const id = `toolu_mock_${index}`
+    // A call's id must be unique across the conversation: the host keys its
+    // tool-call nodes by it, and two replies that both put a thought before
+    // their call would otherwise reuse `toolu_mock_1` and collapse into one
+    // row (the later result replacing the earlier).
+    const id = `toolu_mock_${sequence}_${index}`
     send(res, { type: 'content_block_start', index, content_block: { type: 'tool_use', id, name: reply.tool.name, input: {} } })
     await pauseFor(reply, delayMs)
     // The real API opens a call with empty input and streams the arguments as JSON text.
@@ -303,8 +339,8 @@ async function startMockLlm(options = {}) {
   fs.mkdirSync(log, { recursive: true })
   /** Every request the host made, in order. */
   const requests = []
-  /** How many conversation replies the script has handed out. */
-  const state = { conversation: 0 }
+  /** How many conversation replies the script has handed out, and the request sequence for tool ids. */
+  const state = { conversation: 0, sequence: 0 }
   let counter = 0
   const server = http.createServer((req, res) => {
     const chunks = []
@@ -321,7 +357,7 @@ async function startMockLlm(options = {}) {
         return
       }
       const request = JSON.parse(body)
-      streamReply(res, replyFor(script, request, state), delayMs, vars).catch((error) => {
+      streamReply(res, replyFor(script, request, state), delayMs, vars, ++state.sequence).catch((error) => {
         res.destroy(error)
       })
     })
