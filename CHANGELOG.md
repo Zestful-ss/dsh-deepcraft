@@ -4,9 +4,11 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.51.0] - 2026-12-12
 
-<h3 id="cn-unreleased">新增功能</h3>
+[中文](#cn-0.51.0) | [English](#en-0.51.0)
+
+<h3 id="cn-0.51.0">新增功能</h3>
 
 - 开启壁纸取色后，背景遮罩与玻璃取用壁纸色调，强调色与文字保持不变。
 - 为模型、思考、工具、子代理、上下文、授权与任务状态提供固定的语义色，独立于自定义强调色。
@@ -19,7 +21,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 - 把深色改为灰岩底色与天蓝强调色，浅色维持暖纸。
 
-<h3 id="en-unreleased">New Features</h3>
+<h3 id="en-0.51.0">New Features</h3>
 
 - With Wallpaper accent on, the backdrop veil and the glass take on the wallpaper's tones while the accent colour and the text stay unchanged.
 - Give the model, thinking, tool, subagent, context, authorization and task states fixed semantic colours that stay independent of a custom accent.

@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-12",
-  "group": "new",
-  "order": 15,
-  "external": false,
-  "zh": "让用户消息气泡拥有独立底色，支持自定义强调色，换壁纸时保持不变。",
-  "en": "Give user message bubbles their own base colour that follows a custom accent and stays put when the wallpaper changes."
-}
