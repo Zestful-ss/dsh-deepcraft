@@ -24,7 +24,8 @@ const { loadModule } = require('../../scripts/shared/ts-module.cjs')
 const { openSkinSettings } = require('./settings-route.cjs')
 const { readAppearance, compareAppearance, writeAppearance, HOST_DEPENDENT_STATES } = require('./appearance.cjs')
 const { SUBAGENT_PATCH } = require('./subagent-model.cjs')
-const { uploadPng } = require('./media-fixture.cjs')
+const { PNG_BASE64, uploadPng } = require('./media-fixture.cjs')
+const { SKIN, waitSaved, waitShown, waitSource } = require('./wallpaper.cjs')
 
 /** The wallpaper file route (packages/contracts/src/routes.ts). */
 const WALLPAPER_FILE_ROUTE = '/dsh-deepcraft/wallpaper/file'
@@ -174,7 +175,7 @@ function importanceScenario(lane) {
       [/^(圆角|Corners)$/, 'data-dsh-deepcraft-material-radius', [[/^(参考档位|Reference scale)$/, 'reference'], [/^(跟随宿主|Follow the host)$/, 'host']]],
       [/^(阴影|Shadows)$/, 'data-dsh-deepcraft-material-shadow', [[/^(参考阴影|Reference shadows)$/, 'reference'], [/^(平铺|Flat)$/, 'flat'], [/^(跟随宿主|Follow the host)$/, 'host']]],
       [/^(动效节奏|Motion timing)$/, 'data-dsh-deepcraft-material-motion', [[/^(参考节奏|Reference timing)$/, 'reference'], [/^(跟随宿主|Follow the host)$/, 'host']]],
-      [/^(壁纸|Wallpaper)$/, 'data-dsh-deepcraft-wallpaper', [[/^(关闭|Off)$/, 'off'], [/^(自定义|Custom)$/, 'custom'], [/^(内置|Built-in)$/, 'builtin']]],
+      [/^(壁纸|Wallpaper)$/, 'data-dsh-deepcraft-wallpaper', [[/^(关闭|Off)$/, 'off'], [/^(自定义|Custom)$/, 'custom'], [/^(内置|Built-in)$/, 'builtin'], [/^(动态|Dynamic)$/, 'dynamic']]],
     ]
     for (const [rowRe, attr, choices] of segments) {
       if (!rowRe.test(title)) continue
@@ -199,6 +200,8 @@ function importanceScenario(lane) {
    */
   const withControls = async (page, audit, tab) => {
     const controls = page.locator('.dsh-deepcraft-settings-rows button:not([disabled]):not(.dsh-deepcraft-settings-button)')
+      // The local collection replaces the upload buttons and adds a variable number of tiles. Walk it by name below.
+      .filter({ hasNotText: SKIN.gallery })
     const many = await controls.count()
     for (let index = 0; index < many; index++) {
       const control = controls.nth(index)
@@ -527,13 +530,20 @@ function importanceScenario(lane) {
       // The card previews on the way in; the write behind the click still has
       // to land before the next preference write, or a queued adoption can
       // paint the page in the palette the controls loop left behind.
-      await page.waitForFunction(() => !document.body.hasAttribute('data-dsh-deepcraft-saving'), undefined, { timeout: 15000 })
-      const wallpaperRow = rowTitled(page, /^(壁纸|Wallpaper)$/)
-      const customButton = wallpaperRow.getByRole('button', { name: /^(自定义|Custom)$/ })
-      if (await customButton.getAttribute('aria-pressed') === 'true') {
-        await wallpaperRow.getByRole('button', { name: /^(关闭|Off)$/ }).click()
-      }
-      await customButton.click()
+      await waitSaved(page)
+      const wallpaperRow = rowTitled(page, SKIN.rowTitle)
+      const album = path.join(context.home, 'dsh-deepcraft', 'wallpapers', 'Local')
+      fs.mkdirSync(album, { recursive: true })
+      fs.writeFileSync(path.join(album, 'Meadow.png'), PNG_BASE64, 'base64')
+      await wallpaperRow.getByRole('button', { name: SKIN.gallery }).click()
+      await waitSource(page, 'gallery')
+      const picture = wallpaperRow.getByRole('button', { name: 'Meadow', exact: true })
+      await picture.click()
+      await waitSaved(page)
+      await waitShown(page)
+      await audit.state('local wallpaper gallery')
+      await wallpaperRow.getByRole('button', { name: SKIN.custom }).click()
+      await waitSource(page, 'custom')
       await page.keyboard.press('Escape')
       // The bake paints the canvas after the source write; the state below is
       // only meaningful with the picture mounted, so a missing mount is this
@@ -542,11 +552,11 @@ function importanceScenario(lane) {
       // file's decode rather than with the mount — the state means the
       // wallpaper standing, so the walk waits for the marker that defines it.
       await page.waitForFunction(() => document.documentElement.getAttribute('data-dsh-deepcraft-wallpaper-mount') === 'image', undefined, { timeout: 15000 })
-      await page.waitForFunction(() => document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'), undefined, { timeout: 15000 })
+      await waitShown(page)
       // Every preference write the block queued has to land before the audit:
       // a source adoption settling mid-sweep unmounts the feature and takes
       // the layer down under the reading.
-      await page.waitForFunction(() => !document.body.hasAttribute('data-dsh-deepcraft-saving'), undefined, { timeout: 15000 })
+      await waitSaved(page)
       await page.waitForTimeout(400)
       await audit.state('own wallpaper layer')
       // The host's plugin manager page under the layer: its sticky head bar

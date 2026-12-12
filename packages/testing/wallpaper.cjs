@@ -42,6 +42,7 @@ const ROUTES = { status: '/dsh-deepcraft/wallpaper', file: '/dsh-deepcraft/wallp
 const SKIN = {
   appearance: /^(外观|Appearance)$/, rowTitle: /^(壁纸|Wallpaper)$/,
   custom: /^(自定义|Custom)$/, builtin: /^(内置|Built-in)$/, dynamic: /^(动态|Dynamic)$/,
+  gallery: /^(本地图库|Local gallery)$/,
   image: /^(Dune Dawn)$/, video: /^(Cindy Window)$/,
   off: /^(关闭|Off)$/, remove: /^(移除|Remove)$/,
   vignette: /^(壁纸暗角|Wallpaper vignette)$/, grain: /^(壁纸颗粒|Wallpaper grain)$/,
@@ -67,8 +68,7 @@ async function wallpaperRow(page) {
   await openSkinSettings(page)
   await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearance }).first().click()
   await page.waitForTimeout(400)
-  return page.locator('.dsh-deepcraft-settings-row')
-    .filter({ has: page.locator('.dsh-deepcraft-settings-row-title').filter({ hasText: SKIN.rowTitle }) }).first()
+  return rowTitled(page, SKIN.rowTitle)
 }
 
 /** Press one of the wallpaper source's choices. */
@@ -742,4 +742,4 @@ function wallpaperScenario({ check }) {
   }
 }
 
-module.exports = { wallpaperScenario }
+module.exports = { wallpaperScenario, wallpaperRow, pressSource, pickBuiltin, readPage, statusOf, waitBare, waitSaved, waitShown, waitSource, SKIN }

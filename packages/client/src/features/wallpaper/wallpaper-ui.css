@@ -6,7 +6,8 @@ body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-width: 220px;
+  width: 100%;
+  min-width: 0;
 }
 
 body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-top {
@@ -69,8 +70,15 @@ body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-button:disabled {
 
 body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-source {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-source .dsh-deepcraft-segments {
+  box-sizing: border-box;
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 
 body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-off {
@@ -139,13 +147,13 @@ body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-value {
   font-variant-numeric: tabular-nums;
 }
 
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-builtin-item {
+body[data-dsh-deepcraft] :is(.dsh-deepcraft-settings-wallpaper-builtin-item, .dsh-deepcraft-settings-wallpaper-gallery-item) {
   display: flex;
   flex-direction: column;
+  align-items: center;
 }
 
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-builtin-item img,
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-builtin-item video {
+body[data-dsh-deepcraft] :is(.dsh-deepcraft-settings-wallpaper-builtin-item, .dsh-deepcraft-settings-wallpaper-gallery-item) :is(img, video) {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -153,8 +161,48 @@ body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-builtin-item video {
   background: var(--dsw-specific-input-major);
 }
 
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-builtin-name {
-  padding: 4px 6px;
-  text-align: center;
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-gallery {
+  font-size: 12px;
   color: var(--dsw-alias-label-secondary);
+  overflow-wrap: anywhere;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-gallery-bar,
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-album {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-gallery-bar {
+  justify-content: space-between;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-gallery-bar button {
+  flex: none;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-albums {
+  overflow-y: auto;
+  max-height: min(44vh, 420px);
+  padding: 2px 6px 2px 2px;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-album {
+  padding: 6px 0;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-album strong {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-gallery-item img {
+  aspect-ratio: 16 / 9;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-gallery-item[data-active] .dsh-deepcraft-picker-tile-name {
+  color: var(--dsw-alias-brand-primary);
+  font-weight: 600;
 }

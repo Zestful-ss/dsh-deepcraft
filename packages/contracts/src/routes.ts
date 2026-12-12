@@ -69,6 +69,9 @@ export const WALLPAPER_PATH = `${ROUTE_PREFIX}/wallpaper`
 /** The wallpaper file's bytes: `GET`/`HEAD` serves them (with `Range` for the video), `PUT` replaces them, `DELETE` removes them. */
 export const WALLPAPER_FILE_PATH = `${WALLPAPER_PATH}/file`
 
+/** Read-only local albums. With an `id`, serve one original or its matching thumbnail. */
+export const WALLPAPER_GALLERY_PATH = `${WALLPAPER_PATH}/gallery`
+
 /**
  * Restarting the desktop application and its host (packages/host/src/restart.ts):
  * `GET` answers whether this generation can perform one (the plugin runs

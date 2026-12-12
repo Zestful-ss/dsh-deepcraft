@@ -18,6 +18,7 @@ const { hostVisibilityScenario } = require('./host-visibility.cjs')
 const { overlayBudgetScenario } = require('./overlay-budget.cjs')
 const { customBrandScenario } = require('./custom-brand.cjs')
 const { wallpaperScenario } = require('./wallpaper.cjs')
+const { wallpaperGalleryScenario } = require('./wallpaper-gallery.cjs')
 const { surfaceOpacityScenario } = require('./surface-opacity.cjs')
 const { recentScenario } = require('./recent.cjs')
 const { petdexScenario } = require('./petdex.cjs')
@@ -264,6 +265,7 @@ const SCENARIOS = {
   /** The reader's own brand images through the host half's routes and on the real shell (packages/testing/custom-brand.cjs, D80). */
   customBrand: customBrandScenario({ check }),
   wallpaper: wallpaperScenario({ check }),
+  wallpaperGallery: wallpaperGalleryScenario({ check }),
   surfaceOpacity: surfaceOpacityScenario({ check }),
   recent: recentScenario({ check }),
   /** Complete Petdex packages imported into the real host and kept as one pet across palettes (packages/testing/petdex.cjs, D80). */

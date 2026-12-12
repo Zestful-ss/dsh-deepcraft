@@ -181,7 +181,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
 }
 
 /* ---------- the reader's own wallpaper ---------- */
-/* `wallpaperSource = custom|builtin` installs features/wallpaper/wallpaper.ts.
+/* `wallpaperSource = custom|builtin|gallery` installs features/wallpaper/wallpaper.ts.
    An image paints into the document element's canvas background: the canvas
    sits under the whole shell by construction, and a body's negative-z child
    cannot say the same on every compositor — the desktop's drops one below

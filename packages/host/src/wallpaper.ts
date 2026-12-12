@@ -12,6 +12,7 @@ import { WALLPAPER_FILE_PATH, WALLPAPER_PATH } from '@dsh-deepcraft/contracts/ro
 import type { DshContext, DshRoute } from '@dsh-deepcraft/engine/node/dsh'
 import { createMediaStore, mediaFileRoute, mediaStatusRoute } from './media-store.js'
 import type { MediaFile } from './media-store.js'
+import { galleryRoute } from './wallpaper-gallery.js'
 
 const KIND = 'wallpaper'
 
@@ -49,5 +50,6 @@ export function wallpaperRoutes(ctx: DshContext): { label: string, route: DshRou
   return [
     { label: 'wallpaper status', route: status },
     { label: 'wallpaper file', route: file },
+    { label: 'wallpaper gallery', route: galleryRoute(ctx) },
   ]
 }

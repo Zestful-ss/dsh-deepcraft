@@ -24,6 +24,16 @@ export interface WallpaperState {
   video: boolean
 }
 
+/** A local image keeps its album-relative id across edits and gets a new URL when its bytes change. */
+export interface GalleryImage {
+  id: string
+  album: string
+  title: string
+  type: string
+  version: string
+  thumbnailVersion?: string
+}
+
 /** The status route's answer. */
 export interface WallpaperAnswer {
   ok: true

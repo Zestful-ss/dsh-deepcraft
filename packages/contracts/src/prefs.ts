@@ -99,14 +99,15 @@ export const PET_ID_MAX = 63
  * Where the window's wallpaper comes from: `off` leaves the window bare
  * (each palette's own canvas and the material layer's ambient light), `custom`
  * layers the reader's own image or video under the whole shell, `builtin`
- * ships one of the bundled set.
+ * selects a packaged file, and `gallery` selects an image from a local album.
  */
 export const WALLPAPER_OFF = 'off'
 export const WALLPAPER_CUSTOM = 'custom'
 export const WALLPAPER_BUILTIN = 'builtin'
 /** A canvas theme the skin paints itself; no file and no video decoder stand behind it. */
 export const WALLPAPER_DYNAMIC = 'dynamic'
-export const WALLPAPER_SOURCES = [WALLPAPER_OFF, WALLPAPER_CUSTOM, WALLPAPER_BUILTIN, WALLPAPER_DYNAMIC] as const
+export const WALLPAPER_GALLERY = 'gallery'
+export const WALLPAPER_SOURCES = [WALLPAPER_OFF, WALLPAPER_CUSTOM, WALLPAPER_BUILTIN, WALLPAPER_DYNAMIC, WALLPAPER_GALLERY] as const
 
 /** The canvas wallpapers the dynamic source offers, in the picker's order. */
 export const DYNAMIC_WALLPAPER_AURORA = 'aurora-drift'
@@ -236,6 +237,8 @@ export const PREFS = {
   wallpaperSource: { type: 'choice', values: WALLPAPER_SOURCES, default: WALLPAPER_OFF },
   /** The bundled wallpaper's id while the source is `builtin`; a text field so the build can hold the set to the files it ships. */
   wallpaperBuiltinId: { type: 'text', default: 'cindy-whisper', max: 40 },
+  /** The source picker remembers this album/file pair independently of the upload and bundled pick. */
+  wallpaperGalleryId: { type: 'text', default: '', max: 512 },
   /** The canvas theme the `dynamic` source paints. */
   wallpaperDynamicId: { type: 'choice', values: DYNAMIC_WALLPAPERS, default: DYNAMIC_WALLPAPER_AURORA },
   /** Whether to publish the image wallpaper's sampled accent colour. */

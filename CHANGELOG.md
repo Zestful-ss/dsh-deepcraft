@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">新增功能</h3>
+
+- 新增本地壁纸图库，在外观设置中按相册浏览和选择图片，保留单独上传的自定义壁纸。
+
+<h3 id="en-unreleased">New Features</h3>
+
+- Add a local wallpaper gallery to Appearance so you can browse albums and choose an image while keeping your custom upload.
+
 ## [0.49.5] - 2026-12-12
 
 [中文](#cn-0.49.5) | [English](#en-0.49.5)

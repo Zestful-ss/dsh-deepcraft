@@ -36,6 +36,11 @@ export interface MediaFile {
   size: number
 }
 
+/** A listing and the response serving the file must agree on its cache validator. */
+export function mediaFile(path: string, type: string, stat: { mtimeMs: number, size: number }): MediaFile {
+  return { path, type, version: `${Math.round(stat.mtimeMs)}-${stat.size}`, size: stat.size }
+}
+
 /** Cleaning an unused copy must neither invalidate an installed file nor hide a failed write. */
 function discardMediaFile(ctx: DshContext, path: string) {
   try {
@@ -85,7 +90,7 @@ export function createMediaStore<K extends string>(ctx: DshContext, opts: MediaS
       const path = join(dir(), `${kind}.${extension}`)
       const stat = statSync(path, { throwIfNoEntry: false })
       if (stat?.isFile() !== true) continue
-      return { path, type, version: `${Math.round(stat.mtimeMs)}-${stat.size}`, size: stat.size }
+      return mediaFile(path, type, stat)
     }
     return null
   }

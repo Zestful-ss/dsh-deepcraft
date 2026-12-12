@@ -102,9 +102,8 @@ export const BACKGROUND_OPACITY_ATTR = 'data-dsh-deepcraft-background-opacity'
 export const BACKGROUND_OPACITY_VAR = '--dsh-deepcraft-background-opacity'
 /**
  * The reader's wallpaper choices the stylesheet keys on (theme/wallpaper.css):
- * WALLPAPER_ATTR carries `wallpaperSource` (`custom` while the layer stands,
- * `none` while it does not), and LITE_ATTR is present (value `1`) while the
- * low-power choice stills the video and drops the blur.
+ * WALLPAPER_ATTR carries the selected source. Only WALLPAPER_SHOWN_ATTR
+ * confirms that media has reached the canvas.
  */
 export const WALLPAPER_ATTR = 'data-dsh-deepcraft-wallpaper'
 export const WALLPAPER_LITE_ATTR = 'data-dsh-deepcraft-wallpaper-lite'
@@ -181,5 +180,6 @@ export {
   SESSION_DELETE_PATH as SESSION_DELETE_ROUTE,
   SUBAGENT_MODELS_PATH as SUBAGENT_MODELS_ROUTE,
   WALLPAPER_FILE_PATH as WALLPAPER_FILE_ROUTE,
+  WALLPAPER_GALLERY_PATH as WALLPAPER_GALLERY_ROUTE,
   WALLPAPER_PATH as WALLPAPER_ROUTE,
 } from '@dsh-deepcraft/contracts/routes'

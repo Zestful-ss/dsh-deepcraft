@@ -5,7 +5,7 @@ export default {
   order: 145,
   contracts: [],
   pref: 'wallpaperSource',
-  prefValues: ['custom', 'builtin'],
+  prefValues: ['custom', 'builtin', 'gallery'],
   stylesheets: [
     { file: 'wallpaper-ui.css', rank: 367 },
     { file: 'wallpaper-tone.css', rank: 368 },

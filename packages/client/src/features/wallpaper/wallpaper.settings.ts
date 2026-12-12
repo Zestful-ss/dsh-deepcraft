@@ -10,6 +10,8 @@ import {
   WALLPAPER_CUSTOM,
   WALLPAPER_DYNAMIC,
   WALLPAPER_OFF,
+  WALLPAPER_GALLERY,
+  WALLPAPER_SOURCES,
   WALLPAPER_GRAIN_MAX,
   WALLPAPER_GRAIN_MIN,
   WALLPAPER_GRAIN_STEP,
@@ -34,6 +36,8 @@ import {
   uploadWallpaper,
 } from '../../shared/custom-wallpaper'
 import { prefsWritesTail, readPrefs } from '../../core/prefs'
+import { SEGMENTS_CLASS, SEGMENT_CLASS } from '../../shared/segment-control'
+import { loadGallery, readGallery, subscribeGallery } from './gallery'
 import { featureCopy } from '../../core/i18n'
 import COPY from './wallpaper.copy.json'
 import type { SettingsRowView } from '../../core/feature'
@@ -66,14 +70,16 @@ function useWallpaperFile() {
     : copy('wallpaperReadFailed', { value: failure instanceof Error ? failure.message : String(failure) })
   return { file, readError }
 }
-/**
- * The source row's control: the off / custom choice on one side of the file
- * tile — the preview of the stored image or video, the button that picks a
- * replacement and the reason the last change was refused. The file is held to
- * the accepted formats and size here, so a refusal is said before the bytes
- * travel; the host half checks both again. Picking a file switches the source
- * on, so the choice lands in one move.
- */
+
+const SOURCE_LABELS = {
+  [WALLPAPER_OFF]: 'wallpaperOff',
+  [WALLPAPER_CUSTOM]: 'wallpaperCustom',
+  [WALLPAPER_BUILTIN]: 'wallpaperBuiltin',
+  [WALLPAPER_DYNAMIC]: 'wallpaperDynamic',
+  [WALLPAPER_GALLERY]: 'wallpaperGallery',
+} as const
+
+/** The local picker has no write access to files. Replace and remove belong to the upload alone. */
 function WallpaperSourceControl(props: SettingsRowView) {
   const { file, readError } = useWallpaperFile()
   const [busy, setBusy] = React.useState(false)
@@ -106,13 +112,35 @@ function WallpaperSourceControl(props: SettingsRowView) {
     if (props.prefs.wallpaperSource !== WALLPAPER_CUSTOM) props.write({ wallpaperSource: WALLPAPER_CUSTOM })
     run(uploadWallpaper(picked))
   }
-  const custom = props.prefs.wallpaperSource === WALLPAPER_CUSTOM
-  const builtin = props.prefs.wallpaperSource === WALLPAPER_BUILTIN
-  const dynamic = props.prefs.wallpaperSource === WALLPAPER_DYNAMIC
+  const source = props.prefs.wallpaperSource
+  const builtin = source === WALLPAPER_BUILTIN
+  const dynamic = source === WALLPAPER_DYNAMIC
   return React.createElement(
     'div',
     { className: 'dsh-deepcraft-settings-wallpaper' },
     React.createElement(
+      'div',
+      { className: 'dsh-deepcraft-settings-wallpaper-source' },
+      React.createElement(
+        'div',
+        { className: SEGMENTS_CLASS, role: 'group', 'aria-label': copy('wallpaperTitle') },
+        WALLPAPER_SOURCES.map(value => React.createElement('button', {
+          key: value,
+          type: 'button',
+          className: SEGMENT_CLASS,
+          disabled: props.disabled,
+          'data-active': source === value ? '' : undefined,
+          'aria-pressed': source === value,
+          onClick: () => {
+            if (source === value) return
+            noteWallpaperAnswer()
+            props.write({ wallpaperSource: value })
+          },
+        }, copy(SOURCE_LABELS[value]))),
+      ),
+      source === WALLPAPER_OFF ? React.createElement('span', { className: 'dsh-deepcraft-settings-wallpaper-off' }, copy('wallpaperFileDesc')) : null,
+    ),
+    source === WALLPAPER_GALLERY ? React.createElement(GalleryPicker, props) : React.createElement(
       'div',
       { className: 'dsh-deepcraft-settings-wallpaper-top' },
       React.createElement(
@@ -173,63 +201,6 @@ function WallpaperSourceControl(props: SettingsRowView) {
           },
         }, copy('wallpaperRemove')),
       ),
-    ),
-    React.createElement(
-      'div',
-      { className: 'dsh-deepcraft-settings-wallpaper-source' },
-      React.createElement(
-        'div',
-        { className: 'dsh-deepcraft-segments', role: 'group' },
-        React.createElement('button', {
-          type: 'button',
-          className: 'dsh-deepcraft-segment',
-          disabled: props.disabled,
-          'data-active': custom || builtin || dynamic ? undefined : '',
-          'aria-pressed': custom || builtin || dynamic ? 'false' : 'true',
-          onClick: () => {
-            if (!(custom || builtin || dynamic)) return
-            noteWallpaperAnswer()
-            props.write({ wallpaperSource: WALLPAPER_OFF })
-          },
-        }, copy('wallpaperOff')),
-        React.createElement('button', {
-          type: 'button',
-          className: 'dsh-deepcraft-segment',
-          disabled: props.disabled,
-          'data-active': custom ? '' : undefined,
-          'aria-pressed': custom ? 'true' : 'false',
-          onClick: () => {
-            if (custom) return
-            noteWallpaperAnswer()
-            props.write({ wallpaperSource: WALLPAPER_CUSTOM })
-          },
-        }, copy('wallpaperCustom')),
-        React.createElement('button', {
-          type: 'button',
-          className: 'dsh-deepcraft-segment',
-          disabled: props.disabled,
-          'data-active': builtin ? '' : undefined,
-          'aria-pressed': builtin ? 'true' : 'false',
-          onClick: () => {
-            if (builtin) return
-            noteWallpaperAnswer()
-            props.write({ wallpaperSource: WALLPAPER_BUILTIN })
-          },
-        }, copy('wallpaperBuiltin')),
-        React.createElement('button', {
-          type: 'button',
-          className: 'dsh-deepcraft-segment',
-          disabled: props.disabled,
-          'data-active': dynamic ? '' : undefined,
-          'aria-pressed': dynamic ? 'true' : 'false',
-          onClick: () => {
-            if (dynamic) return
-            noteWallpaperAnswer()
-            props.write({ wallpaperSource: WALLPAPER_DYNAMIC })
-          },
-        }, copy('wallpaperDynamic')),
-      ),
-      custom || builtin || dynamic ? null : React.createElement('span', { className: 'dsh-deepcraft-settings-wallpaper-off' }, copy('wallpaperFileDesc')),
     ),
     error !== null || readError !== null
       ? React.createElement('div', { className: 'dsh-deepcraft-settings-wallpaper-error', role: 'alert' }, error ?? readError)
@@ -313,40 +284,79 @@ const BUILTIN_WALLPAPERS = [
   'silent-orbits',
 ] as const
 
-/**
- * The built-in picker's control: a grid of thumbnails over the bundled set,
- * each still or video named by its id. Picking one switches the source to
- * `builtin` and writes the id, so the choice lands in one move.
- */
+/** A selected tile and its source are written together, including during a pending upload removal. */
+function wallpaperTile(props: SettingsRowView, source: typeof WALLPAPER_BUILTIN | typeof WALLPAPER_GALLERY,
+  id: string, title: string, preview: string, video = false) {
+  const key = source === WALLPAPER_BUILTIN ? 'wallpaperBuiltinId' : 'wallpaperGalleryId'
+  const selected = props.prefs.wallpaperSource === source && props.prefs[key] === id
+  return React.createElement(
+    'button',
+    {
+      key: id,
+      type: 'button',
+      className: `dsh-deepcraft-picker-tile dsh-deepcraft-settings-wallpaper-${source}-item`,
+      disabled: props.disabled,
+      'data-active': selected ? '' : undefined,
+      'aria-pressed': selected,
+      'aria-label': title,
+      title,
+      onClick: () => {
+        noteWallpaperAnswer()
+        props.write({ wallpaperSource: source, [key]: id })
+      },
+    },
+    video
+      ? React.createElement('video', { src: preview, muted: true, playsInline: true, preload: 'metadata' })
+      : React.createElement('img', { src: preview, alt: '', loading: 'lazy', decoding: 'async' }),
+    React.createElement('span', { className: 'dsh-deepcraft-picker-tile-name' }, title),
+  )
+}
+
 function WallpaperBuiltinControl(props: SettingsRowView) {
-  const active = props.prefs.wallpaperBuiltinId
   return React.createElement(
     'div',
     { className: 'dsh-deepcraft-picker-tile-grid dsh-deepcraft-settings-wallpaper-builtin' },
     BUILTIN_WALLPAPERS.map(id => {
       const wallpaper = WALLPAPERS[id]
       if (wallpaper === undefined) return null
-      return React.createElement(
-        'button',
-        {
-          key: id,
-          type: 'button',
-          className: 'dsh-deepcraft-picker-tile dsh-deepcraft-settings-wallpaper-builtin-item',
-          disabled: props.disabled,
-          'data-active': id === active ? '' : undefined,
-          'aria-pressed': id === active ? 'true' : 'false',
-          'aria-label': copy(`wallpaperBuiltin_${id}` as keyof typeof COPY),
-          onClick: () => {
-            noteWallpaperAnswer()
-            props.write({ wallpaperSource: WALLPAPER_BUILTIN, wallpaperBuiltinId: id })
-          },
-        },
-        wallpaper.video
-          ? React.createElement('video', { src: wallpaper.url, muted: true, playsInline: true, preload: 'metadata' })
-          : React.createElement('img', { src: wallpaper.url, alt: '' }),
-        React.createElement('span', { className: 'dsh-deepcraft-picker-tile-name' }, copy(`wallpaperBuiltin_${id}` as keyof typeof COPY)),
-      )
+      return wallpaperTile(props, WALLPAPER_BUILTIN, id, copy(`wallpaperBuiltin_${id}`), wallpaper.url, wallpaper.video)
     }),
+  )
+}
+
+function GalleryPicker(props: SettingsRowView) {
+  const gallery = React.useSyncExternalStore(subscribeGallery, readGallery)
+  React.useEffect(() => { loadGallery('open') }, [])
+  const id = props.prefs.wallpaperGalleryId
+  const missing = id !== '' && !gallery?.images.has(id)
+  const message = gallery === null ? copy('wallpaperGalleryLoading')
+    : gallery.error !== undefined ? copy('wallpaperGalleryFailed', { value: gallery.error })
+      : missing ? copy('wallpaperGalleryMissing')
+        : gallery.images.size === 0 ? copy('wallpaperGalleryEmpty') : null
+  return React.createElement(
+    'div',
+    { className: 'dsh-deepcraft-settings-wallpaper-gallery' },
+    React.createElement('div', { className: 'dsh-deepcraft-settings-wallpaper-gallery-bar' },
+      React.createElement('span', { role: 'status' }, message ?? gallery?.images.get(id)?.title),
+      React.createElement('button', {
+        type: 'button', className: 'dsh-deepcraft-settings-wallpaper-button',
+        disabled: props.disabled || gallery === null,
+        onClick: () => loadGallery('refresh'),
+      }, copy('wallpaperGalleryRefresh')),
+    ),
+    gallery === null || gallery.albums.size === 0 ? null : React.createElement(
+      'div', { className: 'dsh-deepcraft-settings-wallpaper-albums' },
+      Array.from(gallery.albums, ([album, tiles]) => React.createElement(
+        'section', { key: album, 'aria-label': album },
+        React.createElement('div', { className: 'dsh-deepcraft-settings-wallpaper-album' },
+          React.createElement('strong', null, album),
+          copy('wallpaperGalleryCount', { value: tiles.length }),
+        ),
+        React.createElement('div', { className: 'dsh-deepcraft-picker-tile-grid' },
+          tiles.map(tile => wallpaperTile(props, WALLPAPER_GALLERY, tile.id, tile.title, tile.thumbnail)),
+        ),
+      )),
+    ),
   )
 }
 

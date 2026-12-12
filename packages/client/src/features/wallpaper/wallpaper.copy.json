@@ -4,8 +4,36 @@
     "en": "Wallpaper"
   },
   "wallpaperDesc": {
-    "zh": "在整页底层铺一张自己的图片或视频；只在选择本插件配色时可见。",
-    "en": "Layers your own image or video under the whole page; visible only under one of this theme's own palettes."
+    "zh": "使用 Evergarden 配色时，可将本地图片、上传的文件或内置壁纸设为整页背景。",
+    "en": "With the Evergarden palette, you can use a local image, an upload or a built-in wallpaper as the page background."
+  },
+  "wallpaperGallery": {
+    "zh": "本地图库",
+    "en": "Local gallery"
+  },
+  "wallpaperGalleryRefresh": {
+    "zh": "刷新图库",
+    "en": "Refresh gallery"
+  },
+  "wallpaperGalleryLoading": {
+    "zh": "正在读取本地相册…",
+    "en": "Loading local albums…"
+  },
+  "wallpaperGalleryEmpty": {
+    "zh": "将 JPEG、PNG 或 WebP 图片放入 $DSH_HOME/dsh-deepcraft/wallpapers/ 下的相册文件夹，然后刷新图库。",
+    "en": "Place JPEG, PNG or WebP images in an album folder inside $DSH_HOME/dsh-deepcraft/wallpapers/ and refresh the gallery."
+  },
+  "wallpaperGalleryMissing": {
+    "zh": "找不到上次选择的图片。请重新选择，或恢复文件后刷新图库。",
+    "en": "The selected image is missing. Choose another image or restore the file and refresh the gallery."
+  },
+  "wallpaperGalleryFailed": {
+    "zh": "无法读取本地图库（{value}）。",
+    "en": "Could not read the local gallery ({value})."
+  },
+  "wallpaperGalleryCount": {
+    "zh": "{value} 张",
+    "en": "{value}"
   },
   "wallpaperOff": {
     "zh": "关闭",

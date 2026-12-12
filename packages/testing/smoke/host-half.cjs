@@ -325,6 +325,27 @@ async function hostHalf() {
         same(realRegistry.unpinned, [{ id: scratchId, dirGone: true }]),
       JSON.stringify({ status: settled.status, body: settled.body, registry: realRegistry }))
 
+    const gallery = '/dsh-deepcraft/wallpaper/gallery'
+    const album = path.join(scratchHome, 'dsh-deepcraft', 'wallpapers', 'Photos')
+    fs.mkdirSync(album, { recursive: true })
+    fs.copyFileSync(path.join(__dirname, 'fixtures', 'skin-64.png'), path.join(album, 'one.png'))
+    const original = `${gallery}?id=Photos%2Fone.png`
+    for (const url of [gallery, original]) {
+      const denied = await request(host, url, 'GET', '', crossSite)
+      check('a cross-site page cannot read local albums or photos', denied.status === 403, `HTTP ${denied.status}`)
+    }
+    const list = await request(host, gallery, 'GET', '', browser)
+    const head = await request(host, original, 'HEAD', '', browser)
+    const remove = await request(host, original, 'DELETE', '', browser)
+    check('an album exposes a relative name and leaves its file read-only',
+      list.status === 200 && same(JSON.parse(list.body).map(entry => entry.id), ['Photos/one.png']) &&
+      !list.body.includes(scratchHome) && head.status === 200 && head.raw === null && remove.status === 405 && fs.existsSync(path.join(album, 'one.png')),
+      `list ${list.status} head ${head.status} delete ${remove.status}`)
+    for (const id of ['../one.png', 'Photos/../one.png', 'Photos\\one.png', 'Photos/one.png:stream.png', 'Photos/.hidden.png']) {
+      const invalid = await request(host, `${gallery}?id=${encodeURIComponent(id)}`, 'HEAD', '', browser)
+      check('only images directly inside an album can be read', invalid.status === 404, `${id} HTTP ${invalid.status}`)
+    }
+
     // Restart: the route answers its capability and nothing more on this
     // harness — the smoke runs as plain node, so no desktop-shell identity
     // holds and a POST must refuse without arming anything. The helper's

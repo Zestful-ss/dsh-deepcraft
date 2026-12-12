@@ -1,5 +1,5 @@
 import { PALETTE_ATTR, QUIET_ATTR, WALLPAPER_BUILTIN, WALLPAPER_CUSTOM, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO, WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_MEDIA_ATTR, WALLPAPER_MOUNT_ATTR, WALLPAPER_MOTION_DYNAMIC, WALLPAPER_SHOWN_ATTR } from '../../constants'
-import { PALETTE_HOST } from '@dsh-deepcraft/contracts/prefs'
+import { PALETTE_HOST, WALLPAPER_GALLERY } from '@dsh-deepcraft/contracts/prefs'
 import { WALLPAPERS } from 'virtual:dsh-deepcraft/generated'
 import { motionReduced, readPrefs, subscribePrefs } from '../../core/prefs'
 import { motionMs } from '../../shared/motion'
@@ -9,6 +9,7 @@ import { subscribeMutations } from '@dsh-deepcraft/engine/bus'
 import { createWallpaperTone } from './wallpaper-tone'
 import { createPaintLedger } from './paint-ledger'
 import { createBakeCache } from './bake-cache'
+import { loadGallery, readGallery, subscribeGallery } from './gallery'
 import type { WallpaperFile } from '../../shared/custom-wallpaper'
 import type { Prefs } from '../../constants'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
@@ -58,10 +59,8 @@ const FILTER_CSS: Record<string, string> = {
  * The tone layer (`wallpaper-tone.ts`) supplies the vignette and grain and
  * publishes the sampled image colour while `wallpaperAccent` is on.
  *
- * It installs while `wallpaperSource` is `custom` or `builtin` (the manifest's
- * live switch, D72); both surfaces stay bare while the host half holds no
- * file, no bundled pick is stored, or the palette follows the host (the
- * stylesheet's own gates paint nothing then either).
+ * The manifest installs this renderer for uploaded, bundled and local files.
+ * A missing pick and the host palette both leave the canvas bare.
  */
 export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
   const layer = document.createElement('div')
@@ -116,9 +115,9 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       && !motionReduced()
       && document.visibilityState === 'visible'
 
-  /** The media the layer paints: the bundled pick while the source is `builtin`, the reader's own file otherwise. */
-  const currentFile = (): WallpaperFile | null => {
-    const prefs = readPrefs()
+  /** Each source owns its pick. A missing gallery image must never expose the upload. */
+  const currentFile = (prefs: Prefs): WallpaperFile | null => {
+    if (prefs.wallpaperSource === WALLPAPER_GALLERY) return readGallery()?.images.get(prefs.wallpaperGalleryId) ?? null
     if (prefs.wallpaperSource === WALLPAPER_BUILTIN) {
       const wallpaper = WALLPAPERS[prefs.wallpaperBuiltinId]
       if (wallpaper === undefined) return null
@@ -527,6 +526,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
         return
       }
       statusFlight = null
+      if (lastSource === WALLPAPER_GALLERY) loadGallery('enter')
     }
     // A palette preview can ask for teardown while a status read is pending.
     if (effectivePalette() === PALETTE_HOST) {
@@ -534,7 +534,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       return
     }
     if (statusFlight !== null && prefs.wallpaperSource === WALLPAPER_CUSTOM) return
-    const next = currentFile()
+    const next = currentFile(prefs)
     if (next?.url !== current?.url) videoFailed = false
     current = next
     if (current === null) {
@@ -553,6 +553,9 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
   const offWallpaper = subscribeWallpaper((_file, readError) => {
     if (readError === null) videoFailed = false
     sync()
+  })
+  const offGallery = subscribeGallery(() => {
+    if (readPrefs().wallpaperSource === WALLPAPER_GALLERY) sync()
   })
   const offPrefs = subscribePrefs(sync)
   const onVisibility = () => sync()
@@ -588,6 +591,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     paint.retire()
     videoLive = false
     offWallpaper()
+    offGallery()
     offPrefs()
     offDraft()
     document.removeEventListener('visibilitychange', onVisibility)

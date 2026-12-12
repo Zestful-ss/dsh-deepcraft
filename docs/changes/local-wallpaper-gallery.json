@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-12",
+  "group": "new",
+  "order": 10,
+  "external": false,
+  "zh": "新增本地壁纸图库，在外观设置中按相册浏览和选择图片，保留单独上传的自定义壁纸。",
+  "en": "Add a local wallpaper gallery to Appearance so you can browse albums and choose an image while keeping your custom upload."
+}
