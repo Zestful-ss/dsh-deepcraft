@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-12",
+  "group": "new",
+  "order": 10,
+  "external": false,
+  "zh": "区分助手正文、引用、工具卡片与代码块，保留代码的语法高亮。",
+  "en": "Tell apart the assistant's prose, quotes, tool cards and code blocks while keeping syntax highlighting."
+}

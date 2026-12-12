@@ -74,11 +74,16 @@ Source: <https://github.com/makecindy/cindy>
 
 ## HanaAgent design values
 
-The `evergarden` palette's colours — the light theme's warm paper ground,
-seal-blue accent and warm-ink borders, the dark theme's slate ground, soft-rose
-accent and neutral edges — and the paper grain tile under
+The `evergarden` palette's light-theme colours — the warm paper ground,
+seal-blue accent and warm-ink borders — and the paper grain tile under
 `packages/assets/src/theme/paper-texture.png` carry the visual system of
-HanaAgent (`liliMozi/openhanako`), Apache-2.0.
+HanaAgent (`liliMozi/openhanako`), Apache-2.0, as ported from its
+historical CSS. The dark theme's values instead reference measurements taken
+of the system's newer release, cross-checked against Evergarden 1.3.41's
+midnight, whose values agree; neither application is distributed here and
+nothing here relicenses them. The cotton and fine-grain
+paper textures and the sunlit tree shadows are this package's own artwork and
+carry no third-party licence.
 
 Source: <https://github.com/liliMozi/openhanako>
 

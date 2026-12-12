@@ -4,7 +4,7 @@
 
 **Customizable branding, a colour palette and typefaces for the DeepSeek Harness Web GUI.**
 
-> **The Evergarden visual system's warm paper and slate night, or fall back to the host; the mark, name, accent and pet can all be your own.**
+> **The Evergarden visual system's warm paper and slate sky, or fall back to the host; the mark, name, accent and pet can all be your own.**
 
 [![English](https://img.shields.io/badge/lang-English-blue.svg)](README.en.md) [![简体中文](https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-red.svg)](README.md)
 
@@ -15,13 +15,27 @@
 
 ## Preview
 
-The palette is one complete light-and-dark pair from the Evergarden visual system (HanaAgent, Apache-2.0): light is warm paper — a `#F8F4ED` canvas wearing a paper grain tile, seal blue `#456A80` as the accent and warm-ink brown edges; dark is the slate night — a `#3B4A54` ground, soft rose `#C99AAF` as the accent and neutral bright edges. The palette card paints the light and dark canvases with the accent and functional colours side by side; hovering previews the whole page, clicking commits it, and following the host stays a choice; light and dark follow the system. A palette changes colours alone, never the mark, the name or the pet, and combines freely with the wallpaper. The Appearance tab also carries a material layer of its own, independent of the palette: the soft 4 / 6 / 8 / 12 / 14px corner ladder, paper shadows or flat strokes, 150 / 200 / 250ms motion timing, a glass sidebar and ambient light, shipped at the reference theme's values and each one able to fall back to the host's own look. The same tab takes your own mark, wordmark, accent colour, pet and wallpaper — a bundled set of stills and videos, or an image or video of your own layered under the whole page, with visibility, blur, playback, accent sampling, filter, vignette and grain all adjustable. With wallpaper off, Surface opacity fades the canvas, paper grain and ambient light together to reveal the desktop's acrylic backdrop. With wallpaper on, it thins the veil and glass. The composer adds a prism rim and a smooth caret.
+The palette comes from the Evergarden visual system. Light is a `#F8F4ED` warm paper ground with warm-ink edges and a `#456A80` accent that also fills the buttons, taken deeper than the system's original for readability. Dark is a slate ground with a sky-blue accent, a `#383E43` canvas and a `#93BCD8` accent. With no wallpaper, one of these two grounds is the whole page. The palette card paints both canvases and the functional colours side by side, hovering previews, clicking commits, and following the host stays a choice while light and dark follow the system. A palette changes colours alone and leaves the mark, the name and the pet untouched.
+
+The functional colours cover the model, thinking, tool, subagent, context, authorization, task and warning states and stay independent of a custom accent. In the conversation the assistant's prose, quotes, tool cards and code blocks each keep their own layer, and the code keeps syntax highlighting.
+
+A wallpaper can be one of the bundled stills and videos or an image or video of your own, with visibility, blur, playback, filter, vignette and grain all adjustable. "Wallpaper accent" only retunes the backdrop veil and the glass panes. User bubbles have their own base colour that follows a custom accent, and changing the wallpaper does not change what that colour is based on.
+
+The Appearance tab also carries a material layer independent of the palette, the soft 4 / 6 / 8 / 12 / 14px corners, paper shadows or flat strokes, 150 / 200 / 250ms motion, glass panes and ambient light, each able to fall back to the host.
+
+The same tab takes your own mark, wordmark, accent colour and pet, and the mark and the pet keep their identity under every palette.
+
+Under "Settings → DeepCraft → Appearance" the atmosphere preferences sit together. "Paper texture" offers off, rice paper, cotton and fine grain and can layer over a wallpaper.
+
+"Sunlit leaf shadows" is off by default, "Shadow strength" starts at 35%, and the reduced animation choice holds it still.
+
+"Surface opacity" fades the canvas, paper grain and ambient light when no wallpaper is set and adjusts the veil and glass under a wallpaper. The composer adds a prism rim and a smooth caret.
 
 **Local gallery** — Put JPEG, PNG or WebP files of up to 100 MB each in `$DSH_HOME/dsh-deepcraft/wallpapers/Album name/` (`DSH_HOME` defaults to `~/.dsh`). Open **Settings → DeepCraft → Appearance → Wallpaper → Local gallery** and select a thumbnail to use the original. Each folder is an album. You can add smaller previews with matching filenames in its `thumbnails/` subfolder. Click **Refresh gallery** after adding or removing files. Your gallery selection, built-in choice and custom upload are kept separately. Clients authorized to access the same DSH instance can view these albums.
 
 ### Evergarden (default)
 
-Light is warm-paper: the paper ground wearing its grain, seal-blue buttons and ink-ladder text; dark is midnight: the slate ground, soft-rose accent and low-saturation paper-white text. Corners read the soft 4 / 6 / 8 / 12 / 14px ladder, the sidebar carries a warm-paper glass backing, and no ambient light ships at the factory defaults. The palette and the paper grain come from the open-source app HanaAgent (Apache-2.0).
+Light is a `#F8F4ED` warm paper ground with a `#456A80` accent and buttons and warm-ink edges. Dark values come from measurements of HanaAgent 1.6.31 and Evergarden 1.3.41 midnight, a `#383E43` canvas, `#41484E` cards, `#31363A` sidebar, `#93BCD8` accent and `#A6C8DF` hover. Corners read the soft 4 / 6 / 8 / 12 / 14px ladder, the sidebar carries a warm-paper glass backing, and no ambient light ships at the factory defaults. The light palette and the rice-paper grain are ported from HanaAgent's historical CSS under Apache-2.0, the dark values are measured from the two applications, and the cotton and fine-grain textures and the tree shadows are drawn for this package.
 
 <table>
   <tr>

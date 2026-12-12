@@ -4,6 +4,34 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">新增功能</h3>
+
+- 开启壁纸取色后，背景遮罩与玻璃取用壁纸色调，强调色与文字保持不变。
+- 为模型、思考、工具、子代理、上下文、授权与任务状态提供固定的语义色，独立于自定义强调色。
+- 区分助手正文、引用、工具卡片与代码块，保留代码的语法高亮。
+- 让用户消息气泡拥有独立底色，支持自定义强调色，换壁纸时保持不变。
+- 提供宣纸、棉纸与细颗粒三档纸张质感，可与壁纸叠加，也可关闭。
+- 新增晴天树影，默认关闭，强度可调，减弱动画时静止。
+
+### 体验优化
+
+- 把深色改为灰岩底色与天蓝强调色，浅色维持暖纸。
+
+<h3 id="en-unreleased">New Features</h3>
+
+- With Wallpaper accent on, the backdrop veil and the glass take on the wallpaper's tones while the accent colour and the text stay unchanged.
+- Give the model, thinking, tool, subagent, context, authorization and task states fixed semantic colours that stay independent of a custom accent.
+- Tell apart the assistant's prose, quotes, tool cards and code blocks while keeping syntax highlighting.
+- Give user message bubbles their own base colour that follows a custom accent and stays put when the wallpaper changes.
+- Offer rice paper, cotton and fine grain paper textures that layer over a wallpaper or turn off.
+- Add sunlit leaf shadows, off by default, with adjustable strength that holds still under reduced animation.
+
+### Improvements
+
+- Move the dark theme to a slate ground with a sky-blue accent while the light theme keeps its warm paper.
+
 ## [0.50.0] - 2026-12-12
 
 [中文](#cn-0.50.0) | [English](#en-0.50.0)

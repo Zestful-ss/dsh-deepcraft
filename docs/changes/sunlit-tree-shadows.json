@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-12",
+  "group": "new",
+  "order": 30,
+  "external": false,
+  "zh": "新增晴天树影，默认关闭，强度可调，减弱动画时静止。",
+  "en": "Add sunlit leaf shadows, off by default, with adjustable strength that holds still under reduced animation."
+}

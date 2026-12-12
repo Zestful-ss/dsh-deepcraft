@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-12",
+  "group": "new",
+  "order": 5,
+  "external": false,
+  "zh": "为模型、思考、工具、子代理、上下文、授权与任务状态提供固定的语义色，独立于自定义强调色。",
+  "en": "Give the model, thinking, tool, subagent, context, authorization and task states fixed semantic colours that stay independent of a custom accent."
+}
