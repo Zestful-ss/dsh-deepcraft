@@ -16,6 +16,26 @@ export function placeLastOnBody(element: HTMLElement): void {
 }
 
 /**
+ * Build one decorative layer: a hidden container carrying the layer's own
+ * attribute mark, with one span per name — each span takes the prefix as its
+ * base class and the name as its modifier. The surfaces that paint themselves
+ * (the dynamic wallpaper's bands, the sunlight's dapples) differ only in these
+ * three values, so the shape is written once.
+ */
+export function buildLayer(layerAttr: string, classPrefix: string, names: readonly string[]): HTMLElement {
+  const node = document.createElement('div')
+  node.setAttribute(layerAttr, '')
+  node.setAttribute('aria-hidden', 'true')
+  node.setAttribute('data-dsh-deepcraft-quiet', '')
+  for (const name of names) {
+    const part = document.createElement('span')
+    part.className = `${classPrefix} ${classPrefix}-${name}`
+    node.appendChild(part)
+  }
+  return node
+}
+
+/**
  * One image's pixels as a promise: resolved once the load event reports them,
  * rejected when the file cannot decode. The load event is used rather than
  * `decode()` because that waits on the page's own rendering, which a window

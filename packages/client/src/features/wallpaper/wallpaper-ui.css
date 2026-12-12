@@ -1,6 +1,6 @@
-/* The wallpaper feature's own settings controls (D72): the file tile, the
-   source segments and the amount sliders. The layer itself lives in
-   theme/wallpaper.css. */
+/* The wallpaper feature's own settings controls (D72): the file tile and the
+   source segments. The amount dials are shared/amount-control.css; the layer
+   itself lives in theme/wallpaper.css. */
 
 body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper {
   display: flex;
@@ -89,62 +89,6 @@ body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-off {
 body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-error {
   color: var(--dsw-alias-state-error-primary, #c0392b);
   font-size: 12px;
-}
-
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-amount {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 200px;
-}
-
-/* The groove controls (D87): the slider's rail is a recess pressed into the
-   settings card — a thin inner shadow over a shade darker than the card — and
-   its thumb the one raised thing in it. The host runs on Chromium, so the
-   rail and the thumb ride the webkit pseudo-elements alone. */
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-slider {
-  flex: 1;
-  min-width: 120px;
-  appearance: none;
-  -webkit-appearance: none;
-  background: transparent;
-  height: 20px;
-  margin: 0;
-}
-
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-slider::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--dsw-specific-input-major) 82%, rgba(73, 58, 52, 0.14));
-  box-shadow: inset 0 1px 2px rgba(73, 58, 52, 0.22), inset 0 -0.5px 0 rgba(255, 255, 255, 0.35);
-}
-
-body[data-dsh-deepcraft][data-ds-dark-theme] .dsh-deepcraft-settings-wallpaper-slider::-webkit-slider-runnable-track {
-  background: color-mix(in srgb, var(--dsw-specific-input-major) 78%, rgba(11, 17, 20, 0.22));
-  box-shadow: inset 0 1px 2px rgba(11, 17, 20, 0.45), inset 0 -0.5px 0 rgba(255, 255, 255, 0.10);
-}
-
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  margin-top: -4px;
-  border-radius: 50%;
-  background: var(--dsh-deepcraft-raised);
-  border: 0.5px solid var(--dsw-alias-border);
-  box-shadow: 0 1px 2px rgba(73, 58, 52, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-
-body[data-dsh-deepcraft][data-ds-dark-theme] .dsh-deepcraft-settings-wallpaper-slider::-webkit-slider-thumb {
-  box-shadow: 0 1px 2px rgba(11, 17, 20, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-wallpaper-value {
-  min-width: 44px;
-  text-align: right;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
 }
 
 body[data-dsh-deepcraft] :is(.dsh-deepcraft-settings-wallpaper-builtin-item, .dsh-deepcraft-settings-wallpaper-gallery-item) {

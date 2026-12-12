@@ -3,7 +3,7 @@ import { BUNDLE_CONFIG_SLOT, PACKAGE_NAME, REPOSITORY_URL, SETTINGS_SCROLLER_ATT
 import { SEGMENT_CLASS } from '../../shared/segment-control'
 import { loadModelCopy, onModelCopyLoaded } from '../../shared/model-copy'
 import { createHostSettings } from './host-settings'
-import { adoptSettingsForm, motionReduced, readPrefs, savePrefs, subscribePrefs } from '../../core/prefs'
+import { adoptPrefs, adoptSettingsForm, motionReduced, readPrefs, savePrefs, subscribePrefs } from '../../core/prefs'
 import { cacheFirstMatch, hostSlots } from '@dsh-deepcraft/engine/host'
 import { motionMs } from '../../shared/motion'
 import { ClaudeStyleSegmentGroup, createSettingsControls, tabRows } from './settings-controls'
@@ -189,7 +189,7 @@ export function ClaudeStyleSettingsSection(props: { embed?: boolean }) {
     setError(null)
     setPrefs(Object.assign({}, prefs, patch))
     savePrefs(patch).then(result => {
-      if (result === null) setError(copy('unavailable'))
+      if (result === null) { adoptPrefs(readPrefs()); setError(copy('unavailable')) }
     }).catch((error: unknown) => {
       // A storage fault rejects rather than answering false; the binding has
       // already re-read the stored values, so the error line says the write

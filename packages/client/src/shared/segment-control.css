@@ -13,7 +13,9 @@ body[data-dsh-deepcraft] .dsh-deepcraft-segments {
   gap: 2px;
   padding: 2px;
   border-radius: 7px;
-  background: var(--dsw-specific-selector);
+  /* The groove the segments sit in: the palette's own track token (D88),
+     which follows the host's plate under the host palette. */
+  background: var(--dsh-deepcraft-track);
   display: inline-flex;
   /* The sliding pill (shared/sliding-pill.css) is absolutely placed against the group. */
   position: relative;
@@ -45,14 +47,12 @@ body[data-dsh-deepcraft] .dsh-deepcraft-segment:hover:not([data-active]) {
 
 body[data-dsh-deepcraft] .dsh-deepcraft-segment[data-active] {
   color: var(--dsw-alias-label-primary);
-  /* Dark lifts by white alpha: in both dark palettes the lightest layer token
-     and the group's own plate token resolve to one grey, so a layer fill would
-     paint the plate again. */
-  background: rgba(255, 255, 255, 0.14);
+  /* Dark lifts by white alpha: a layer fill over the groove would paint the
+     plate again, so the raised segment wears the palette's thumb token (D88). */
+  background: var(--dsh-deepcraft-thumb);
 }
 
 body[data-dsh-deepcraft]:not([data-ds-dark-theme]) .dsh-deepcraft-segment[data-active] {
-  background: var(--dsw-alias-bg-overlay);
   box-shadow: 0 1px 2px rgba(20, 20, 19, 0.08);
 }
 
@@ -63,11 +63,10 @@ body[data-dsh-deepcraft]:not([data-ds-dark-theme]) .dsh-deepcraft-segment[data-a
    small variant's pill takes. */
 body[data-dsh-deepcraft] .dsh-deepcraft-segments[data-dsh-deepcraft-pill]::before {
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--dsh-deepcraft-thumb);
 }
 
 body[data-dsh-deepcraft]:not([data-ds-dark-theme]) .dsh-deepcraft-segments[data-dsh-deepcraft-pill]::before {
-  background: var(--dsw-alias-bg-overlay);
   box-shadow: 0 1px 2px rgba(20, 20, 19, 0.08);
 }
 

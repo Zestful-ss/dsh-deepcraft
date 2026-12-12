@@ -1,0 +1,63 @@
+/* ---------- Amount controls: the shared dial ---------- */
+/* One amount: a range input with its readout beside it — the wallpaper's
+   opacity, blur, vignette and grain dials and the sunlight strength. Each
+   feature builds its own markup and decides what a draft previews and when
+   its write lands; the box, the groove and the readout are this sheet's. */
+
+body[data-dsh-deepcraft] .dsh-deepcraft-amount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+}
+
+/* The groove controls (D87): the slider's rail is a recess pressed into the
+   settings card — a thin inner shadow over a shade darker than the card — and
+   its thumb the one raised thing in it. The host runs on Chromium, so the
+   rail and the thumb ride the webkit pseudo-elements alone. */
+body[data-dsh-deepcraft] .dsh-deepcraft-amount-slider {
+  flex: 1;
+  min-width: 120px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  height: 20px;
+  margin: 0;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-amount-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dsh-deepcraft-field) 82%, rgba(73, 58, 52, 0.14));
+  box-shadow: inset 0 1px 2px rgba(73, 58, 52, 0.22), inset 0 -0.5px 0 rgba(255, 255, 255, 0.35);
+}
+
+body[data-dsh-deepcraft][data-ds-dark-theme] .dsh-deepcraft-amount-slider::-webkit-slider-runnable-track {
+  background: var(--dsh-deepcraft-track);
+  box-shadow: inset 0 1px 2px rgba(11, 17, 20, 0.45), inset 0 -0.5px 0 rgba(255, 255, 255, 0.10);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-amount-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--dsw-alias-switch-thumb);
+  /* The standard edge (a light warm ink in light, a white highlight in dark)
+     gives the cap a clear outline; the host's own border token is not served. */
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  box-shadow: 0 1px 2px rgba(73, 58, 52, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+body[data-dsh-deepcraft][data-ds-dark-theme] .dsh-deepcraft-amount-slider::-webkit-slider-thumb {
+  box-shadow: 0 1px 2px rgba(11, 17, 20, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-amount-value {
+  min-width: 44px;
+  text-align: right;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

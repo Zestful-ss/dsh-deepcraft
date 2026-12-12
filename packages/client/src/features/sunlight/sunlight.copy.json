@@ -1,0 +1,22 @@
+{
+  "sunlightTitle": {
+    "zh": "晴天树影",
+    "en": "Sunlit leaf shadows"
+  },
+  "sunlightDesc": {
+    "zh": "晴天枝叶间漏下的光斑与影子落在窗内，随微风轻摆；减少动态效果时静止。",
+    "en": "Dappled light and shadows from a clear day's branches fall across the window, swaying in a light breeze; the reduced animation choice holds them still."
+  },
+  "sunlightStrengthTitle": {
+    "zh": "树影强度",
+    "en": "Shadow strength"
+  },
+  "sunlightStrengthDesc": {
+    "zh": "光斑落在画面上的浓淡。",
+    "en": "How strongly the dapples read over the window."
+  },
+  "sunlightPercent": {
+    "zh": "{value}%",
+    "en": "{value}%"
+  }
+}

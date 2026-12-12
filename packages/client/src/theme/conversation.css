@@ -1,0 +1,120 @@
+/* Conversation colours are gated by the skin palette and scoped to their
+   transcript node or composer control (D88). */
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-composer-card] [data-slot="conversation.input.model"] :is(button, [role="button"]) {
+  --dsw-alias-label-primary: var(--dsh-deepcraft-model);
+  --dsw-alias-label-secondary: var(--dsh-deepcraft-model);
+  color: var(--dsh-deepcraft-model);
+}
+
+/* Assistant prose and quotes share a Markdown renderer with tool results.
+   Reasoning uses its own compact Markdown root and colour. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="assistant-step"] [data-dsh-deepcraft-part~="markdown"]:not([data-dsh-deepcraft-part~="thinking-body"] *) {
+  color: var(--dsh-deepcraft-prose);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="assistant-step"] [data-dsh-deepcraft-part~="markdown"]:not([data-dsh-deepcraft-part~="thinking-body"] *) blockquote {
+  border-left-color: var(--dsh-deepcraft-quote);
+  color: var(--dsh-deepcraft-quote);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="assistant-step"] [data-dsh-deepcraft-part~="markdown"]:not([data-dsh-deepcraft-part~="thinking-body"] *) > blockquote {
+  background-color: var(--dsh-deepcraft-quote-bg);
+}
+
+/* Inline code keeps the host's inline fill. Fences keep the separate
+   code-block fill and Shiki colours supplied by the palette. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="assistant-step"] [data-dsh-deepcraft-part~="markdown"]:not([data-dsh-deepcraft-part~="thinking-body"] *) code:not(pre code) {
+  color: var(--dsw-alias-label-primary);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="assistant-step"] [data-variant="think"] > * > [data-disclosure-header] > [data-disclosure-row],
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="assistant-step"] [data-dsh-deepcraft-part~="thinking-body"] [data-dsh-deepcraft-part~="markdown"],
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] button[data-process-activity="thinking"][data-dsh-deepcraft-holds~="live-process"] {
+  color: var(--dsh-deepcraft-thinking);
+}
+
+/* The host also puts data-process-activity on settled summaries. The
+   live-process mark follows the running header's own shimmer. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] button[data-process-activity][data-dsh-deepcraft-holds~="live-process"]:not([data-process-activity="thinking"], [data-process-activity="subagents"], [data-process-activity="context"], [data-process-activity="plan"], [data-process-activity="questions"]) {
+  color: var(--dsh-deepcraft-tool);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] button[data-process-activity="subagents"][data-dsh-deepcraft-holds~="live-process"] {
+  color: var(--dsh-deepcraft-agent);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] button:is([data-process-activity="plan"], [data-process-activity="questions"])[data-dsh-deepcraft-holds~="live-process"] {
+  color: var(--dsh-deepcraft-notice);
+}
+
+/* Host summaries, badges and result text declare their own colours. Remap
+   their foreground aliases within tool nodes so they agree with the row. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="tool-call"] {
+  --dsw-alias-state-success-primary: var(--dsh-deepcraft-success);
+  --dsw-alias-state-error-primary: var(--dsh-deepcraft-error);
+  --dsw-alias-state-warn-primary: var(--dsh-deepcraft-warning);
+  --dsw-alias-state-warn-label: var(--dsh-deepcraft-warning);
+}
+
+/* Each call initializes its own ink. The direct header path keeps a program
+   call's state from colouring the independent calls it discloses. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="tool-call"] :is([data-variant], [data-program-call])[data-state] {
+  --dsh-deepcraft-tool-row-ink: var(--dsh-deepcraft-tool);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="tool-call"] :is([data-variant], [data-program-call])[data-state]:is([data-tool="subagent"], [data-tool="subagent_fork"], [data-tool="list_subagent_models"], [data-tool="spawn_teammate"], [data-tool="list_agents"], [data-tool="send_message"], [data-tool="session_send_message"], [data-tool="interrupt_agent"], [data-tool="wait_agent"]) {
+  --dsh-deepcraft-tool-row-ink: var(--dsh-deepcraft-agent);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="tool-call"] :is([data-variant], [data-program-call])[data-state]:is([data-tool="todo_write"], [data-tool="create_goal"], [data-tool="get_goal"], [data-tool="update_goal"], [data-tool^="team_task_"], [data-tool^="schedule_"], [data-tool^="job_"]) {
+  --dsh-deepcraft-tool-row-ink: var(--dsh-deepcraft-notice);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="tool-call"] :is([data-variant], [data-program-call])[data-state][data-state="error"] {
+  --dsh-deepcraft-tool-row-ink: var(--dsh-deepcraft-error);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="tool-call"] :is([data-variant], [data-program-call])[data-state][data-state="stopped"] {
+  --dsh-deepcraft-tool-row-ink: var(--dsh-deepcraft-warning);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="tool-call"] :is([data-variant], [data-program-call])[data-state] > * > [data-disclosure-header] > [data-disclosure-row] {
+  color: var(--dsh-deepcraft-tool-row-ink);
+}
+
+/* Keep the tool family's ink on its title and show success on its glyph. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="tool-call"] :is([data-variant], [data-program-call])[data-state="ok"] > * > [data-disclosure-header] > [data-disclosure-row] > :first-child {
+  color: var(--dsh-deepcraft-success);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="model-retry"] [data-retry-row][data-failed] > * > [data-disclosure-header] > [data-disclosure-row] {
+  color: var(--dsh-deepcraft-warning);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="turn-error"] {
+  --dsw-alias-state-error-primary: var(--dsh-deepcraft-error);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="turn-max-tokens"] {
+  --dsw-alias-state-warn-primary: var(--dsh-deepcraft-warning);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="tool-call"] [data-dsh-deepcraft-part~="tool-io-card"],
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] :is([data-chat-flow-kind="context"], [data-chat-flow-kind="system-prompt"]) :is([data-context-injection-body], [data-system-prompt-body]) {
+  background-color: var(--dsh-deepcraft-tool-bg);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] :is([data-chat-flow-kind="context"], [data-chat-flow-kind="system-prompt"]) [data-disclosure-header] > [data-disclosure-row],
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] button[data-process-activity="context"][data-dsh-deepcraft-holds~="live-process"] {
+  --dsw-alias-label-tertiary: var(--dsh-deepcraft-context);
+  color: var(--dsh-deepcraft-context);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-conversation-scroll] [data-chat-flow-kind="turn-trigger"] :is(section[data-turn-trigger] > button, [data-generation-continuation]) {
+  color: var(--dsh-deepcraft-notice);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-composer-seat] [data-approval-key] [data-dsh-deepcraft-part~="approval-strip"] {
+  --dsw-alias-state-warn-primary: var(--dsh-deepcraft-notice);
+}

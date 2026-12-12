@@ -79,6 +79,19 @@ test('the chat pet is one choice and the older per-theme fields move into it (D8
   expect(normalizePrefs({ brand: 'claude', palette: 'ocean', chatPet: 'new-pet' }).chatPet).toBe('new-pet')
 })
 
+test('the paper texture and the leaf shadows clamp to their tables', () => {
+  const defaults = normalizePrefs({})
+  expect(defaults.paperTexture).toBe('rice')
+  expect(defaults.sunlight).toBe(false)
+  expect(defaults.sunlightStrength).toBe(0.35)
+  expect(normalizePrefs({ paperTexture: 'cotton' }).paperTexture).toBe('cotton')
+  expect(normalizePrefs({ paperTexture: 'linen' }).paperTexture).toBe('rice')
+  expect(normalizePrefs({ sunlightStrength: 2 }).sunlightStrength).toBe(1)
+  expect(normalizePrefs({ sunlightStrength: -1 }).sunlightStrength).toBe(0)
+  expect(normalizePrefs({ sunlightStrength: 0.37 }).sunlightStrength).toBe(0.35)
+  expect(normalizePrefs({ sunlightStrength: 'high' }).sunlightStrength).toBe(0.35)
+})
+
 test('"follow the theme" resolves to the Petdex guest, off leaves the chat place, and the retired characters fall back to Petdex', () => {
   expect(resolveMascot(normalizePrefs({}))).toBe(MASCOT_PETDEX)
   expect(resolveMascot(normalizePrefs({ mascot: MASCOT_OFF }))).toBe(MASCOT_OFF)

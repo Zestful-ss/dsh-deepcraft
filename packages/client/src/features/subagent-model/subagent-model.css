@@ -41,6 +41,14 @@ body[data-dsh-deepcraft] .dsh-deepcraft-subagent-model-btn[data-dsh-subagent-mod
   color: var(--dsw-alias-brand-primary);
 }
 
+/* Under the skin's palettes the pick reads the agent identity instead (D88),
+   in the capsule and on its own alike. Only the chosen, enabled state: empty,
+   unavailable and a saving entry keep the ink their own rules give them, and
+   following the host keeps its accent. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) .dsh-deepcraft-subagent-model-btn[data-dsh-subagent-model="chosen"]:not(:disabled) {
+  color: var(--dsh-deepcraft-agent);
+}
+
 body[data-dsh-deepcraft] .dsh-deepcraft-subagent-model-btn[data-dsh-subagent-model="unavailable"] {
   color: var(--dsw-alias-label-caption);
   cursor: help;
@@ -212,6 +220,16 @@ body[data-dsh-deepcraft] .dsh-deepcraft-subagent-model-effort-note {
    leaves the controls in their own layout. */
 body[data-dsh-deepcraft] [data-dsh-deepcraft-model-capsule] {
   gap: 0;
+  /* The rungs count the routes on the host's own accent, so a page that
+     follows the host keeps the colour its capsule always had. */
+  --dsh-deepcraft-capsule-accent: var(--dsw-alias-state-business-primary);
+}
+
+/* Under the skin's palettes the outline states the model identity (D88). The
+   custom accent colour rewrites the host's accent token (brand.css), never the
+   palette's model ink, so it does not reach the rungs. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]) [data-dsh-deepcraft-model-capsule] {
+  --dsh-deepcraft-capsule-accent: var(--dsh-deepcraft-model);
 }
 
 body[data-dsh-deepcraft] [data-dsh-deepcraft-model-capsule='0'],
@@ -220,15 +238,15 @@ body[data-dsh-deepcraft] [data-dsh-deepcraft-model-capsule='unavailable'] {
 }
 
 body[data-dsh-deepcraft] [data-dsh-deepcraft-model-capsule='1'] {
-  --dsh-deepcraft-capsule-edge: color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, var(--dsw-alias-label-secondary));
+  --dsh-deepcraft-capsule-edge: color-mix(in srgb, var(--dsh-deepcraft-capsule-accent) 35%, var(--dsw-alias-label-secondary));
 }
 
 body[data-dsh-deepcraft] [data-dsh-deepcraft-model-capsule='2'] {
-  --dsh-deepcraft-capsule-edge: color-mix(in srgb, var(--dsw-alias-state-business-primary) 65%, var(--dsw-alias-label-secondary));
+  --dsh-deepcraft-capsule-edge: color-mix(in srgb, var(--dsh-deepcraft-capsule-accent) 65%, var(--dsw-alias-label-secondary));
 }
 
 body[data-dsh-deepcraft] [data-dsh-deepcraft-model-capsule='3'] {
-  --dsh-deepcraft-capsule-edge: var(--dsw-alias-state-business-primary);
+  --dsh-deepcraft-capsule-edge: var(--dsh-deepcraft-capsule-accent);
 }
 
 body[data-dsh-deepcraft] [data-composer-card] [data-dsh-deepcraft-model-capsule-part] {

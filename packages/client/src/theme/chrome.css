@@ -17,9 +17,9 @@ body[data-dsh-deepcraft] [data-dsh-deepcraft-part~="rightbar-column"] [data-dsh-
 }
 
 /* ---------- the shell's surface opacity ---------- */
-/* The body isolates its fixed ground so a negative z-index stays above the
-   desktop backdrop. All the canvas paint moves into that one ground (D87). */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] {
+/* The bare shell shares one ground below full opacity or while sunlight is
+   mounted. The body isolates the ground above the desktop backdrop. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]):is([data-dsh-deepcraft-background-opacity], [data-dsh-deepcraft-sunlight-shown]) {
   background-color: transparent;
   background-image: none;
   isolation: isolate;
@@ -27,7 +27,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
 
 /* Fade the assembled background once so the dial exposes its complement of
    the desktop acrylic at every point, including under the ambient washes. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity]::before {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]):is([data-dsh-deepcraft-background-opacity], [data-dsh-deepcraft-sunlight-shown])::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -40,7 +40,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
 
 /* The shell's ground surfaces yield their fill and texture to the assembled
    background. Cards, menus and the composer retain their own surfaces. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-background-opacity] :is(#root, [data-dsh-deepcraft-part~="layout-frame"], [data-dsh-deepcraft-part~="center-column"], [data-dsh-deepcraft-holds~="conversation-scroll"]) {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]):is([data-dsh-deepcraft-background-opacity], [data-dsh-deepcraft-sunlight-shown]) :is(#root, [data-dsh-deepcraft-part~="layout-frame"], [data-dsh-deepcraft-part~="center-column"], [data-dsh-deepcraft-holds~="conversation-scroll"]) {
   background-color: transparent;
   background-image: none;
 }
@@ -69,4 +69,47 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] :is([class^="dsh-d
   animation-duration: var(--dsh-deepcraft-duration-reduced) !important;
   animation-iteration-count: 1;
   transition-duration: var(--dsh-deepcraft-duration-reduced);
+}
+
+/* ---------- the paper texture ---------- */
+/* The chosen grade overrides Evergarden's canvas-texture token. Light rice
+   paper is the bundled grain; dark rice, cotton and fine grain are seamless
+   low-contrast SVG tiles, their alpha shaped from turbulence so no band or
+   streak outshines the words. */
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="off"] {
+  --dsh-deepcraft-canvas-texture: none;
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="rice"]:not([data-ds-dark-theme]) {
+  --dsh-deepcraft-canvas-texture: var(--dsh-deepcraft-image-paper-texture);
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="rice"][data-ds-dark-theme] {
+  --dsh-deepcraft-canvas-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7 0.8' numOctaves='2' seed='13' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.38 0 0 0 -0.14'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.3'/%3E%3C/svg%3E");
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="cotton"]:not([data-ds-dark-theme]) {
+  --dsh-deepcraft-canvas-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62 0.5' numOctaves='2' seed='29' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.16 0 0 0 0 0.14 0 0 0 0 0.12 0.5 0 0 0 -0.15'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.34'/%3E%3C/svg%3E");
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="cotton"][data-ds-dark-theme] {
+  --dsh-deepcraft-canvas-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62 0.5' numOctaves='2' seed='29' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.45 0 0 0 -0.15'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.26'/%3E%3C/svg%3E");
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="fine"]:not([data-ds-dark-theme]) {
+  --dsh-deepcraft-canvas-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.15 0 0 0 0 0.13 0 0 0 0 0.11 0.5 0 0 0 -0.15'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.36'/%3E%3C/svg%3E");
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="fine"][data-ds-dark-theme] {
+  --dsh-deepcraft-canvas-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.45 0 0 0 -0.15'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.26'/%3E%3C/svg%3E");
+}
+
+/* Over a wallpaper the shell's surfaces stand down to glass and the canvas
+   composition steps aside entirely, so the texture tiles once on the shell's
+   root — above the veil the wallpaper sheets lay at the window's floor,
+   under every word and card. The token reads none while the choice is off,
+   which is the bare picture the wallpaper has always been. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper-shown], [data-dsh-deepcraft-dynamic-wallpaper]) #root {
+  background-image: var(--dsh-deepcraft-canvas-texture);
 }

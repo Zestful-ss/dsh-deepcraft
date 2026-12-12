@@ -46,7 +46,7 @@
   </div>
 </header>
 
-<main class="preview-stage">
+<main id="root" class="preview-stage">
   <!-- The conversation scene: the host's shell markup around the built skin. -->
   <section class="preview-scene" data-scene="chat">
     <div class="preview-app" data-slot="root">
@@ -125,15 +125,16 @@
           <div data-conversation-session="smoke-deepy" class="preview-session">
             <div class="preview-flow" data-chat-flow>
               <div class="preview-row preview-row-user" data-chat-flow-kind="user" data-chat-turn="1">
-                <div class="preview-bubble">带我看看皮肤的配色与设置页。</div>
+                <div class="preview-bubble _bubble_x_1" data-message-bubble>带我看看皮肤的配色与设置页。</div>
               </div>
               <div class="preview-row preview-row-assistant" data-chat-flow-kind="assistant-step" data-chat-turn="1">
                 <div class="preview-assistant-name">DeepSeek</div>
-                <div class="preview-markdown" data-markdown-variant="default">
+                <div class="preview-markdown _markdown_x_1" data-markdown-variant="default">
                   <p>Evergarden 是皮肤自带的配色，跟随宿主把 token 交给页面自己的主题。皮肤自己的设置页在 <code>设置 → DeepCraft</code>。</p>
                   <pre class="preview-code"><code>body[data-dsh-deepcraft-palette="evergarden"] {
   --dsh-deepcraft-canvas: #f8f4ed;
 }</code></pre>
+                  <blockquote><p>晴天的午后，树影落在纸上。</p></blockquote>
                   <p>设置页的每一行、开关和预览卡片都由皮肤自己渲染。</p>
                 </div>
               </div>

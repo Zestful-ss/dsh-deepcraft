@@ -149,6 +149,24 @@ export const WALLPAPER_GRAIN_MAX = 1
 export const WALLPAPER_GRAIN_STEP = 0.02
 
 /**
+ * The paper texture the canvas carries: `off` leaves the ground bare, the
+ * other three are grain scales — rice paper (the texture the warm-paper
+ * ground ships with), cotton paper's broader fibre and a fine grain. It is
+ * independent of the wallpaper's film grain, which is baked into the
+ * picture itself.
+ */
+export const PAPER_OFF = 'off'
+export const PAPER_RICE = 'rice'
+export const PAPER_COTTON = 'cotton'
+export const PAPER_FINE = 'fine'
+export const PAPER_TEXTURES = [PAPER_OFF, PAPER_RICE, PAPER_COTTON, PAPER_FINE] as const
+
+/** The leaf shadows' strength over the canvas, as an amount from 0 to 1. */
+export const SUNLIGHT_STRENGTH_MIN = 0
+export const SUNLIGHT_STRENGTH_MAX = 1
+export const SUNLIGHT_STRENGTH_STEP = 0.05
+
+/**
  * The shell's surface opacity toward what stands behind the window, as a
  * percentage: 100 paints every fill as it always did, lower lets the acrylic
  * window's backdrop show through the canvas fills and scales a wallpaper's
@@ -269,6 +287,12 @@ export const PREFS = {
   backgroundOpacity: { type: 'number', default: 100, min: BACKGROUND_OPACITY_MIN, max: BACKGROUND_OPACITY_MAX, step: BACKGROUND_OPACITY_STEP },
   /** The sidebar's recent block: conversations touched in the last day, at the top (D85). */
   recentSessions: { type: 'boolean', default: true },
+  /** The paper texture over the canvas; `rice` is the texture the ground has always carried. */
+  paperTexture: { type: 'choice', values: PAPER_TEXTURES, default: PAPER_RICE },
+  /** Sunlit leaf shadows drifting over the window, as a clear day's light through branches. */
+  sunlight: { type: 'boolean', default: false },
+  /** How strongly the leaf shadows read; the value reaches the sheet as `--dsh-deepcraft-sunlight-strength`. */
+  sunlightStrength: { type: 'number', default: 0.35, min: SUNLIGHT_STRENGTH_MIN, max: SUNLIGHT_STRENGTH_MAX, step: SUNLIGHT_STRENGTH_STEP },
 } as const satisfies Record<string, PrefSpec>
 
 /** One preference's key. */
@@ -286,6 +310,7 @@ export const LIVE_PREFS = [
   'subagentModelPicker',
   'wallpaperSource',
   'recentSessions',
+  'sunlight',
 ] as const satisfies readonly PrefKey[]
 /** A preference a feature switch follows live. */
 export type LivePref = typeof LIVE_PREFS[number]

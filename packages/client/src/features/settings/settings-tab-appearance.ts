@@ -5,6 +5,7 @@ import {
   FONT_UI_ANTHROPIC, FONT_UI_ATKINSON, FONT_UI_FIXEL, FONT_UI_GEIST, FONT_UI_HARMONY, FONT_UI_INTER,
   MOTION_FULL, MOTION_REDUCED, MOTION_SYSTEM,
   MATERIAL_HOST, MATERIAL_REFERENCE, MATERIAL_SHADOWS_FLAT,
+  PAPER_COTTON, PAPER_FINE, PAPER_OFF, PAPER_RICE,
   PALETTE_ATTR, PALETTE_HOST, SKIN_PALETTES,
 } from '../../constants'
 import { accentRow, brandRows } from './settings-brand'
@@ -150,6 +151,12 @@ export function createSettingsAppearanceTab(): SettingsTab {
       { value: MATERIAL_REFERENCE, label: copy('materialMotionReference') },
       { value: MATERIAL_HOST, label: copy('materialHost') },
     ]
+    const paperOptions: SegmentOption<Prefs['paperTexture']>[] = [
+      { value: PAPER_OFF, label: copy('paperOff') },
+      { value: PAPER_RICE, label: copy('paperRice') },
+      { value: PAPER_COTTON, label: copy('paperCotton') },
+      { value: PAPER_FINE, label: copy('paperFine') },
+    ]
     const uiOptions: SegmentOption<Prefs['fontUi']>[] = [
       { value: FONT_HOST, label: copy('fontHost') },
       { value: FONT_UI_HARMONY, label: copy('fontHarmony') },
@@ -250,6 +257,10 @@ export function createSettingsAppearanceTab(): SettingsTab {
       {
         rank: 45,
         node: controls.row('materialAmbient', copy('materialAmbientTitle'), copy('materialAmbientDesc'), controls.toggle(prefs.materialAmbient, value => { write({ materialAmbient: value }) })),
+      },
+      {
+        rank: 46,
+        node: controls.row('paperTexture', copy('paperTextureTitle'), copy('paperTextureDesc'), controls.segment(paperOptions, prefs.paperTexture, value => { write({ paperTexture: value }) })),
       },
       ...brandRows(view),
     ]

@@ -102,12 +102,17 @@ const THEME_SHEETS = [
   // Generated from packages/client/src/theme/tokens.json (scripts/css.mjs).
   { file: TOKEN_SHEET, rank: 5 },
   { file: 'theme/tokens.css', rank: 10 },
+  // The conversation's functional colours and type layers (D88), over the
+  // token sheet and under typography and the shared parts.
+  { file: 'theme/conversation.css', rank: 15 },
   { file: 'theme/typography.css', rank: 20 },
   // Shared parts before every feature: a feature's own rule comes later and
   // wins where the two meet at the same specificity.
   { file: 'shared/popover.css', rank: 30 },
   { file: 'shared/segment-control.css', rank: 38 },
   { file: 'shared/sliding-pill.css', rank: 40 },
+  // The amount dials the wallpaper and sunlight settings share.
+  { file: 'shared/amount-control.css', rank: 42 },
   { file: 'shared/masked.css', rank: 45 },
   // The picker tile grid the palette cards and the wallpaper set share.
   { file: 'shared/picker-tile.css', rank: 48 },

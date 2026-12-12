@@ -10,19 +10,14 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
   background-color: var(--dsh-deepcraft-canvas);
 }
 
-/* The evergarden light canvas wears the paper grain its warm-paper ground is
-   drawn with (docs/STYLE.md): a translucent tile over the canvas fill. The
-   grain is one private canvas-texture token (tokens.json); the wallpaper sheet
-   clears the token so the whole ground yields to the picture. The body
-   itself wears none: the shell's root covers it edge to edge. At full
-   opacity the root and the conversation column wear the tile directly.
-   Below it the tile joins the fill and ambient washes on the fixed ground
-   in chrome.css. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) #root {
+/* Evergarden paints its selected tile directly on the bare shell at full
+   opacity. When the shared ground takes over, chrome.css clears these
+   surfaces. Over wallpaper, chrome.css puts the tile on the root alone. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) #root {
   background-image: var(--dsh-deepcraft-canvas-texture);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-ds-dark-theme]):not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-part~="center-column"] {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-part~="center-column"] {
   background-image: var(--dsh-deepcraft-canvas-texture);
 }
 

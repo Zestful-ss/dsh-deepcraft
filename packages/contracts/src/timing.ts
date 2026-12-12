@@ -16,7 +16,7 @@
  */
 
 /** The end-to-end lane's scenarios; the lane checks its own names against these. */
-export const E2E_SCENARIOS = ['conversation', 'hostVisibility', 'overlayBudget', 'tool', 'nativeLayout', 'scroll', 'motion', 'longSession', 'sidebarRail', 'rightbar', 'contract', 'importance', 'remoteSettings', 'customBrand', 'wallpaper', 'surfaceOpacity', 'recent', 'petdex', 'palette', 'paletteLegacyClaude', 'paletteLegacyDeepseek', 'dsBot', 'subagentModel', 'workspacePins', 'shots', 'desktopHeader', 'wallpaperGallery'] as const
+export const E2E_SCENARIOS = ['conversation', 'hostVisibility', 'overlayBudget', 'tool', 'nativeLayout', 'scroll', 'motion', 'longSession', 'sidebarRail', 'rightbar', 'contract', 'importance', 'remoteSettings', 'customBrand', 'wallpaper', 'surfaceOpacity', 'paperSunlight', 'hierarchy', 'recent', 'petdex', 'palette', 'paletteLegacyClaude', 'paletteLegacyDeepseek', 'dsBot', 'subagentModel', 'workspacePins', 'shots', 'desktopHeader', 'wallpaperGallery'] as const
 
 /** One timing assumption, and how it is held. */
 interface HostTimingEntry {

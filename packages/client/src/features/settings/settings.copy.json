@@ -187,6 +187,30 @@
     "zh": "整窗背景的三层柔和径向光，亮暗各有自己的强度。",
     "en": "Three soft radial washes behind the whole window, each with its own light and dark strength."
   },
+  "paperTextureTitle": {
+    "zh": "纸张质感",
+    "en": "Paper texture"
+  },
+  "paperTextureDesc": {
+    "zh": "画布上的纸纹，与壁纸上的胶片颗粒互不影响；深色落在灰岩上的淡白纤维。",
+    "en": "The paper grain over the canvas, independent of a wallpaper's film grain; faint white fibres over the dark slate."
+  },
+  "paperOff": {
+    "zh": "关闭",
+    "en": "Off"
+  },
+  "paperRice": {
+    "zh": "宣纸",
+    "en": "Rice paper"
+  },
+  "paperCotton": {
+    "zh": "棉纸",
+    "en": "Cotton paper"
+  },
+  "paperFine": {
+    "zh": "细颗粒",
+    "en": "Fine grain"
+  },
   "unavailable": {
     "zh": "ERROR : 设置存储服务异常，改动不会被保存。",
     "en": "The settings store is unavailable, so changes will not be saved."

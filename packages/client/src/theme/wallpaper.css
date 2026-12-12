@@ -14,8 +14,6 @@
    host would let the shell stand aside by layer. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper-shown], [data-dsh-deepcraft-dynamic-wallpaper]) {
   background-color: transparent;
-  /* The paper grain belongs to the bare canvas. */
-  --dsh-deepcraft-canvas-texture: none;
 }
 
 /* The plugin's wallpaper, scrim and effect layers are the body's own children at
@@ -48,37 +46,17 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
 }
 
 /* The composer's seat paints the full canvas across the column, which over the
-   mask shows as a brighter band. It stands down, and the transcript passing
-   under the dock row is covered by a tray in the canvas colour: the composer
-   card's own width, from under the card's top edge to the window's bottom, so
-   the dock row and the figures under the card sit on the card's ground. The
-   seat is sticky, so the tray goes with it. */
+   mask would show as a brighter band. It stands down, and the transcript
+   passing under the dock row reads on the picture the way the rest of the
+   column does; the seat's own tray and the dock's strip stand down with it
+   below, so no canvas rectangle hangs under the card. The seat is sticky,
+   so what little of it remains goes with it. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper-shown], [data-dsh-deepcraft-dynamic-wallpaper]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-seat] {
   background: transparent;
 }
 
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper-shown], [data-dsh-deepcraft-dynamic-wallpaper]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-seat]::before {
   display: none;
-}
-
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper-shown], [data-dsh-deepcraft-dynamic-wallpaper]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-seat]::after {
-  content: "";
-  position: absolute;
-  top: 16px;
-  bottom: 0;
-  left: calc(50% - var(--dsh-composer-card-max-width, 100%) / 2);
-  right: calc(50% - var(--dsh-composer-card-max-width, 100%) / 2);
-  z-index: -1;
-  pointer-events: none;
-  background: var(--dsh-deepcraft-canvas);
-}
-
-/* The stats dock under the card sits lower than the tray's top edge whenever
-   the card leaves its seat's top alone, and the tray's z-order race can put
-   the wallpaper layer over it regardless: the pills' row paints its own
-   canvas strip, the same ground the card stands on. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper-shown], [data-dsh-deepcraft-dynamic-wallpaper]) :is([data-phase="active"], [data-content-phase="active"]) [data-composer-dock] {
-  background: var(--dsh-deepcraft-canvas);
 }
 
 /* ---------- glass surfaces over the wallpaper ---------- */
@@ -91,30 +69,51 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    panes over it. The host's own tokens are restated on the body under the
    same wallpaper gate, so menus, guide entries, the composer card and the
    skin's own cards all take the glass without a selector per surface. The
-   fills keep most of the canvas colour — 70% of it — so the ink on them
-   stays readable over any picture, and a lighter blur just settles what
-   still shows through instead of frosting the pane. */
+   fills keep most of the canvas colour, so the ink on them stays readable
+   over any picture, and a lighter blur just settles what still shows
+   through instead of frosting the pane.
+   The sampled wallpaper colour tints these materials alone (D88): the veil
+   and the glass fills, never the brand, the buttons, the focus rings, the
+   ink or the state colours. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper-shown], [data-dsh-deepcraft-dynamic-wallpaper]) {
-  --dsw-alias-bg-layer-1: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-alias-bg-layer-2: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-alias-button-elevated-fill: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-alias-button-floating-fill: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-alias-card-fill: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-alias-settings-card-fill: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-alias-markdown-tag: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-alias-bg-overlay: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-specific-bubble: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-specific-input-major: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-specific-menu: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-menu-surface-fill: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsh-deepcraft-raised: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsh-deepcraft-card: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dsw-alias-bg-module-platform: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
+  /* The material ground and the fills derived from it resolve once on the
+     body — where the canvas and the opacity already stand. The accent's
+     fallback keeps the chain untinted while no sample stands (D88). */
+  --dsh-deepcraft-wallpaper-material: color-mix(in srgb, var(--dsh-deepcraft-canvas) 88%, var(--dsh-deepcraft-wallpaper-accent, var(--dsh-deepcraft-canvas)) 12%);
+  --dsh-deepcraft-wallpaper-glass: color-mix(in srgb, var(--dsh-deepcraft-wallpaper-material) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
+  --dsh-deepcraft-wallpaper-glass-neutral: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
+  /* The user bubble stays out of the sampled tint: the palette's stable
+     message tint sets the reader's words apart, and a custom brand accent
+     takes its place (the gated rule below, as on the bare canvas). */
+  --dsh-deepcraft-wallpaper-bubble-tint: var(--dsh-deepcraft-message-tint);
+  --dsh-deepcraft-wallpaper-bubble: color-mix(in srgb, color-mix(in srgb, var(--dsh-deepcraft-canvas) 88%, var(--dsh-deepcraft-wallpaper-bubble-tint) 12%) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
+  --dsw-alias-bg-layer-1: var(--dsh-deepcraft-wallpaper-glass);
+  --dsw-alias-bg-layer-2: var(--dsh-deepcraft-wallpaper-glass);
+  --dsw-alias-button-elevated-fill: var(--dsh-deepcraft-wallpaper-glass-neutral);
+  --dsw-alias-button-floating-fill: var(--dsh-deepcraft-wallpaper-glass-neutral);
+  --dsw-alias-card-fill: var(--dsh-deepcraft-wallpaper-glass);
+  --dsw-alias-settings-card-fill: var(--dsh-deepcraft-wallpaper-glass);
+  --dsw-alias-markdown-tag: var(--dsh-deepcraft-wallpaper-glass);
+  --dsw-alias-bg-overlay: var(--dsh-deepcraft-wallpaper-glass);
+  --dsw-specific-bubble: var(--dsh-deepcraft-wallpaper-bubble);
+  --dsw-specific-input-major: var(--dsh-deepcraft-wallpaper-glass);
+  --dsw-specific-menu: var(--dsh-deepcraft-wallpaper-glass);
+  --dsw-menu-surface-fill: var(--dsh-deepcraft-wallpaper-glass);
+  --dsh-deepcraft-raised: var(--dsh-deepcraft-wallpaper-glass);
+  --dsh-deepcraft-card: var(--dsh-deepcraft-wallpaper-glass);
+  --dsw-alias-bg-module-platform: var(--dsh-deepcraft-wallpaper-glass);
   /* The market plugin (`dshmarket`, another plugin's vocabulary like
      `data-we-wallpaper`, D3) paints its sticky toolbar band and category row
      from these two variables, falling back to the opaque canvas token. */
-  --dshm-sticky-bg: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-  --dshm-stuck-bg: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
+  --dshm-sticky-bg: var(--dsh-deepcraft-wallpaper-glass);
+  --dshm-stuck-bg: var(--dsh-deepcraft-wallpaper-glass);
+}
+
+/* A custom brand accent replaces the bubble's stable tint (D80's priority):
+   the reader's own colour marks their words under a wallpaper exactly as it
+   does on the bare canvas. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper-shown], [data-dsh-deepcraft-dynamic-wallpaper])[data-dsh-deepcraft-accent] {
+  --dsh-deepcraft-wallpaper-bubble-tint: var(--dsh-deepcraft-custom-accent);
 }
 
 /* The plugin manager's page head paints `--dsw-alias-bg-base` on the ::before
@@ -122,7 +121,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    header parts takes the glass fill and the blur, matching the other raised
    surfaces. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper-shown], [data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-holds~="plugin-head-bar"]::before {
-  background: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc(55% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
+  background: var(--dsh-deepcraft-wallpaper-glass);
 }
 
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"]):is([data-we-wallpaper], [data-dsh-deepcraft-wallpaper-shown], [data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-holds~="plugin-head-bar"] {
@@ -242,11 +241,11 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc((1 - min(var(--dsh-deepcraft-wallpaper-visibility, 0.4), 1)) * var(--dsh-deepcraft-background-opacity, 1) * 100%), transparent);
+  background: color-mix(in srgb, var(--dsh-deepcraft-wallpaper-material, var(--dsh-deepcraft-canvas)) calc((1 - min(var(--dsh-deepcraft-wallpaper-visibility, 0.4), 1)) * var(--dsh-deepcraft-background-opacity, 1) * 100%), transparent);
 }
 
 /* The low-power choice stills the video in the feature and caps how much of
    the wallpaper shows through. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-palette="host"])[data-dsh-deepcraft-wallpaper-media="video"][data-dsh-deepcraft-wallpaper-shown][data-dsh-deepcraft-wallpaper-lite="1"]::after {
-  background: color-mix(in srgb, var(--dsh-deepcraft-canvas) calc((1 - min(var(--dsh-deepcraft-wallpaper-visibility, 0.4), 0.6)) * var(--dsh-deepcraft-background-opacity, 1) * 100%), transparent);
+  background: color-mix(in srgb, var(--dsh-deepcraft-wallpaper-material, var(--dsh-deepcraft-canvas)) calc((1 - min(var(--dsh-deepcraft-wallpaper-visibility, 0.4), 0.6)) * var(--dsh-deepcraft-background-opacity, 1) * 100%), transparent);
 }

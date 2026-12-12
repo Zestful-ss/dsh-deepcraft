@@ -22,7 +22,7 @@ export interface PartsTableVocabulary {
  * part gate) and holds every part a stylesheet reads to the table here. A host
  * rename is one line in this file.
  */
-import { COMPOSER_CARD_SELECTOR, CONVERSATION_SCROLL_SELECTOR, RIGHTBAR_COLUMN_SELECTOR, ROOT_SLOT_SELECTOR, SIDEBAR_SLOT_SELECTOR } from '@dsh-deepcraft/contracts/dom'
+import { APPROVAL_CARD_SELECTOR, COMPOSER_CARD_SELECTOR, COMPOSER_SELECTOR, CONVERSATION_SCROLL_SELECTOR, PROCESS_ACTIVITY_ATTRIBUTE, RIGHTBAR_COLUMN_SELECTOR, ROOT_SLOT_SELECTOR, SIDEBAR_SLOT_SELECTOR } from '@dsh-deepcraft/contracts/dom'
 
 /** Host CSS-module local name → the skin's part name. */
 export type PartTable = Record<string, string>
@@ -61,6 +61,13 @@ export const SIDEBAR_PARTS: PartTable = {
 export const CONVERSATION_PARTS: PartTable = {
   composerStack: 'composer-stack',
   fishHitbox: 'hero-mark',
+  // The conversation's own technical surfaces: a reasoning block's expanded
+  // body and a tool row's expanded input/output card. Both local names are
+  // unique in the column — `thinkBody` belongs to the reasoning disclosure
+  // alone, `ioCard` to the tool row alone — so the walk cannot mark a
+  // neighbour with them (theme/conversation.css).
+  thinkBody: 'thinking-body',
+  ioCard: 'tool-io-card',
 }
 
 /** The composer card's own send trigger. */
@@ -121,6 +128,7 @@ export function partRegions(): PartRegion[] {
     },
     { within: CONVERSATION_SCROLL_SELECTOR, parts: CONVERSATION_PARTS },
     { within: COMPOSER_CARD_SELECTOR, parts: COMPOSER_CARD_PARTS },
+    { within: `${COMPOSER_SELECTOR} ${APPROVAL_CARD_SELECTOR}`, parts: { strip: 'approval-strip' } },
     { within: RIGHTBAR_COLUMN_SELECTOR, parts: RIGHTBAR_PARTS },
   ]
 }
@@ -173,6 +181,7 @@ export function holdRelations(vocabulary: PartsTableVocabulary): HoldRelation[] 
     { name: 'sidebar-column', holder: part('layout-frame'), held: part('sidebar-column'), direct: true, attributes: [] },
     // theme/wallpaper.css: the phase box holding the transcript paints the canvas.
     { name: 'conversation-scroll', holder: '[data-phase]', held: '[data-conversation-scroll]', attributes: ['data-phase', 'data-conversation-scroll'] },
+    { name: 'live-process', holder: `button[${PROCESS_ACTIVITY_ATTRIBUTE}]`, held: '[data-shimmer]', scope: CONVERSATION_SCROLL_SELECTOR, direct: true, attributes: [PROCESS_ACTIVITY_ATTRIBUTE, 'data-shimmer'] },
     // theme/wallpaper.css: the plugin manager's sticky header bar is marked by
     // the host's `data-natural` and holds the parts it lays out; the sheet
     // glasses the bar itself.

@@ -37,6 +37,7 @@ import {
 } from '../../shared/custom-wallpaper'
 import { prefsWritesTail, readPrefs } from '../../core/prefs'
 import { SEGMENTS_CLASS, SEGMENT_CLASS } from '../../shared/segment-control'
+import { AmountControl } from '../../shared/amount-control'
 import { loadGallery, readGallery, subscribeGallery } from './gallery'
 import { featureCopy } from '../../core/i18n'
 import COPY from './wallpaper.copy.json'
@@ -205,62 +206,6 @@ function WallpaperSourceControl(props: SettingsRowView) {
     error !== null || readError !== null
       ? React.createElement('div', { className: 'dsh-deepcraft-settings-wallpaper-error', role: 'alert' }, error ?? readError)
       : null,
-  )
-}
-
-
-/**
- * One amount: a range input over the preference's declared bounds, with the
- * value beside it. Dragging previews on the document's own custom property,
- * which the next adopted preference set rewrites; the write lands on release
- * (or on a keyboard step, which fires `change` already).
- */
-function AmountControl(props: SettingsRowView & {
-  pref: 'wallpaperVisibility' | 'wallpaperBlur' | 'wallpaperVignette' | 'wallpaperGrain' | 'backgroundOpacity'
-  min: number
-  max: number
-  step: number
-  /** The custom property the draft previews through; a control whose preview is more than one property writes nothing here and answers in `onDraft`. */
-  property?: string
-  unit: '' | 'px'
-  format(value: number): string
-  /** Extra preview work a draft carries beyond the custom property — the opacity dial's factor and gate attribute. */
-  onDraft?(value: number): void
-}) {
-  const stored = props.prefs[props.pref]
-  const [draft, setDraft] = React.useState<number | null>(null)
-  React.useEffect(() => setDraft(null), [stored])
-  const shown = draft ?? stored
-  const preview = (value: number) => {
-    setDraft(value)
-    if (props.property !== undefined) document.body.style.setProperty(props.property, `${value}${props.unit}`)
-    props.onDraft?.(value)
-  }
-  return React.createElement(
-    'div',
-    { className: 'dsh-deepcraft-settings-wallpaper-amount' },
-    React.createElement('input', {
-      type: 'range',
-      className: 'dsh-deepcraft-settings-wallpaper-slider',
-      min: props.min,
-      max: props.max,
-      step: props.step,
-      value: shown,
-      disabled: props.disabled,
-      onChange: (event: React.ChangeEvent<HTMLInputElement>) => preview(Number(event.target.value)),
-      onPointerUp: () => {
-        if (draft !== null) props.write({ [props.pref]: draft })
-      },
-      onKeyUp: (event: React.KeyboardEvent<HTMLInputElement>) => {
-        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
-          props.write({ [props.pref]: Number(event.currentTarget.value) })
-        }
-      },
-      onBlur: () => {
-        if (draft !== null) props.write({ [props.pref]: draft })
-      },
-    }),
-    React.createElement('span', { className: 'dsh-deepcraft-settings-wallpaper-value' }, props.format(shown)),
   )
 }
 

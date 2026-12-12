@@ -12,10 +12,39 @@
 export const COMPOSER_SELECTOR = '[data-composer-seat]'
 /** The composer's editable surface (contenteditable); the scheduler reads its content. */
 export const COMPOSER_INPUT_SELECTOR = '[data-composer-input]'
+
+/* ---------- the conversation's flow and its rows ---------- */
+
+/** One flow node's business kind on its wrapper: `user`, `steering`, `assistant-step`, `tool-call`, `context`, `system-prompt`, `command`, `turn-process`, `model-retry`, `turn-error`, `turn-max-tokens` and the rest of the host's keyed renderers. */
+export const CHAT_FLOW_KIND_ATTRIBUTE = 'data-chat-flow-kind'
+/** The process group header's live activity: `thinking`, `read`, `search`, `edit`, `write`, `commands`, `code`, `webSearch`, `webFetch`, `subagents`, `plan`, `questions`, `tools`, `context`. */
+export const PROCESS_ACTIVITY_ATTRIBUTE = 'data-process-activity'
+/** The visible row inside the host's shared disclosure header. */
+export const DISCLOSURE_ROW_SELECTOR = '[data-disclosure-header] > [data-disclosure-row]'
+/** The reasoning disclosure's stateful wrapper within an assistant step. */
+export const REASONING_ROW_SELECTOR = '[data-chat-flow-kind="assistant-step"] [data-variant="think"]'
+/** A tool call's variant and lifecycle wrapper inside a tool flow node. */
+export const TOOL_ROW_SELECTOR = '[data-chat-flow-kind="tool-call"] [data-variant][data-state]'
+/** The wire tool name on the same row. */
+export const TOOL_ROW_NAME_ATTRIBUTE = 'data-tool'
+/** A program call row (one tool call that groups its sub-calls), carrying the wire tool name. */
+export const PROGRAM_CALL_SELECTOR = '[data-program-call][data-state]'
+/** A model retry row: `data-active` while the delay or the retried request runs, `data-failed` once the retries are spent. */
+export const RETRY_ROW_SELECTOR = '[data-retry-row]'
+/** The turn trigger's clickable title or its compact continuation receipt. */
+export const TURN_TRIGGER_SELECTOR = 'section[data-turn-trigger] > button, [data-generation-continuation]'
+/** A context injection row's expanded body, carrying the producer-declared form. */
+export const CONTEXT_INJECTION_BODY_SELECTOR = '[data-context-injection-body]'
+/** A system prompt's expanded body, which shares the context card chrome. */
+export const SYSTEM_PROMPT_BODY_SELECTOR = '[data-system-prompt-body]'
+/** The approval card mounted by the composer takeover. */
+export const APPROVAL_CARD_SELECTOR = '[data-approval-key]'
 /** The card the input sits in. */
 export const COMPOSER_CARD_SELECTOR = '[data-composer-card]'
 /** The host's model selection slot in the composer. */
 export const MODEL_SLOT_SELECTOR = '[data-slot="conversation.input.model"]'
+/** The model slot's interactive trigger inside a composer card. */
+export const MODEL_TRIGGER_SELECTOR = `${MODEL_SLOT_SELECTOR} :is(button, [role="button"])`
 /** The composer's own right-hand list seat, where the subagent model entry stands beside the model slot. */
 export const COMPOSER_RIGHT_SLOT_SELECTOR = '[data-slot="conversation.input.right"]'
 /** The composer's stats dock: the pills under the card (turns, speed, tokens). */

@@ -124,8 +124,8 @@
     "en": "Wallpaper accent"
   },
   "wallpaperAccentDesc": {
-    "zh": "从当前图片壁纸提取主色，供主题样式使用。",
-    "en": "Samples an accent colour from the current image wallpaper for theme styles."
+    "zh": "从图片或视频首帧取色，轻微调节背景遮罩和玻璃面板的色调。强调色保持不变。",
+    "en": "Samples a colour from the image or the video's first frame and gently retunes the veil and the glass panes. The accent colour stays unchanged."
   },
   "wallpaperFilterTitle": {
     "zh": "壁纸滤镜",

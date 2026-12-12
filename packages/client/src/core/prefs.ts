@@ -9,6 +9,13 @@ import { notifyAll } from '@dsh-deepcraft/engine/notify'
 import { createSettingsBinding } from '@dsh-deepcraft/engine/settings-binding'
 import { pageOwner } from '../shared/visual-owner'
 
+/** The paper texture choice the sheets key on (theme/chrome.css), written as the choice's own value. */
+export const PAPER_ATTR = 'data-dsh-deepcraft-paper'
+/** The leaf shadows' switch the sheets and the feature key on (features/sunlight). */
+export const SUNLIGHT_ATTR = 'data-dsh-deepcraft-sunlight'
+/** The leaf shadows' strength reaches the sheet as this custom property on the body. */
+export const SUNLIGHT_STRENGTH_VAR = '--dsh-deepcraft-sunlight-strength'
+
 /**
  * Skin preferences: the host settings namespace is the store, and every
  * value is mirrored onto the document as an attribute so the stylesheet
@@ -82,6 +89,8 @@ const MIRRORS = [
   { key: 'materialAmbient', attr: MATERIAL_AMBIENT_ATTR, value: (prefs: Prefs) => prefs.materialAmbient ? '1' : '' },
   { key: 'wallpaperSource', attr: WALLPAPER_ATTR, value: (prefs: Prefs) => prefs.wallpaperSource },
   { key: 'wallpaperLite', attr: WALLPAPER_LITE_ATTR, value: (prefs: Prefs) => prefs.wallpaperLite ? '1' : '' },
+  { key: 'paperTexture', attr: PAPER_ATTR, value: (prefs: Prefs) => prefs.paperTexture },
+  { key: 'sunlight', attr: SUNLIGHT_ATTR, value: (prefs: Prefs) => prefs.sunlight ? '1' : '' },
 ] as const satisfies readonly PrefMirror[]
 
 /** Every attribute the mirror writes, plus the animation answer `writeMotionAttribute` resolves. */
@@ -100,6 +109,7 @@ export function adoptPrefs(next: Prefs) {
     for (const mirror of MIRRORS) document.body.setAttribute(mirror.attr, mirror.value(next))
     writeFontCustoms(next)
     writeWallpaperNumbers(next)
+    writeSunlightNumbers(next)
     writeBackgroundOpacity(next)
     writeMotionAttribute(next.motion)
   }
@@ -125,6 +135,11 @@ function writeFontCustoms(next: Prefs) {
 function writeWallpaperNumbers(next: Prefs) {
   document.body.style.setProperty('--dsh-deepcraft-wallpaper-visibility', String(next.wallpaperVisibility))
   document.body.style.setProperty('--dsh-deepcraft-wallpaper-blur', `${next.wallpaperBlur}px`)
+}
+
+/** The leaf shadows' strength reaches the sheet as a factor the layer's opacity calc() reads (features/sunlight/sunlight.css). */
+function writeSunlightNumbers(next: Prefs) {
+  document.body.style.setProperty(SUNLIGHT_STRENGTH_VAR, String(next.sunlightStrength))
 }
 
 /**
@@ -156,6 +171,7 @@ export function clearPrefsAttributes() {
   for (const { role } of FONT_CUSTOMS) document.body.style.removeProperty(role.customProperty)
   document.body.style.removeProperty('--dsh-deepcraft-wallpaper-visibility')
   document.body.style.removeProperty('--dsh-deepcraft-wallpaper-blur')
+  document.body.style.removeProperty(SUNLIGHT_STRENGTH_VAR)
   document.body.style.removeProperty(BACKGROUND_OPACITY_VAR)
 }
 

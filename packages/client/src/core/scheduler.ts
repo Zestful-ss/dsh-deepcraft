@@ -23,6 +23,7 @@ export interface Handles {
   wallpaper: FeatureHandle
   dynamicWallpaper: FeatureHandle
   themeFlip: FeatureHandle
+  sunlight: FeatureHandle
 }
 
 export type HandleName = keyof Handles

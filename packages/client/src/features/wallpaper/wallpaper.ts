@@ -1,4 +1,4 @@
-import { PALETTE_ATTR, QUIET_ATTR, WALLPAPER_BUILTIN, WALLPAPER_CUSTOM, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO, WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_MEDIA_ATTR, WALLPAPER_MOUNT_ATTR, WALLPAPER_MOTION_DYNAMIC, WALLPAPER_SHOWN_ATTR } from '../../constants'
+import { BACKGROUND_OPACITY_VAR, PALETTE_ATTR, QUIET_ATTR, WALLPAPER_BUILTIN, WALLPAPER_CUSTOM, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO, WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_MEDIA_ATTR, WALLPAPER_MOUNT_ATTR, WALLPAPER_MOTION_DYNAMIC, WALLPAPER_SHOWN_ATTR } from '../../constants'
 import { PALETTE_HOST, WALLPAPER_GALLERY } from '@dsh-deepcraft/contracts/prefs'
 import { WALLPAPERS } from 'virtual:dsh-deepcraft/generated'
 import { motionReduced, readPrefs, subscribePrefs } from '../../core/prefs'
@@ -6,6 +6,7 @@ import { motionMs } from '../../shared/motion'
 import { loadWallpaper, readWallpaper, readWallpaperStanding, subscribeWallpaper } from '../../shared/custom-wallpaper'
 import { decodeImage } from '../../shared/body-mount'
 import { subscribeMutations } from '@dsh-deepcraft/engine/bus'
+import { DARK_THEME_ATTRIBUTE } from '@dsh-deepcraft/contracts/dom'
 import { createWallpaperTone } from './wallpaper-tone'
 import { createPaintLedger } from './paint-ledger'
 import { createBakeCache } from './bake-cache'
@@ -152,14 +153,31 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
    * same factor the shell's fills take: under a wallpaper the dial is how much
    * of the picture reaches the reader, the way it is how much of the acrylic
    * backdrop reaches them in the bare window.
+   * The ground references the accent symbolically because it resolves on the
+   * document element, where the sample is written: the veil tints the moment
+   * the sample lands, with no repaint, and falls back to the bare canvas
+   * while none stands.
    */
   const veilColor = () => {
     const prefs = readPrefs()
     const canvas = getComputedStyle(document.body).getPropertyValue('--dsh-deepcraft-canvas').trim() || 'transparent'
     const visibility = wallpaperAmount('--dsh-deepcraft-wallpaper-visibility', prefs.wallpaperVisibility)
     const cap = prefs.wallpaperLite ? Math.min(visibility, 0.6) : Math.min(visibility, 1)
-    const opacity = wallpaperAmount('--dsh-deepcraft-background-opacity', prefs.backgroundOpacity / 100)
-    return `color-mix(in srgb, ${canvas} ${(1 - cap) * opacity * 100}%, transparent)`
+    // No variable stands at 100: the missing answer is the dial's full value.
+    const opacity = wallpaperAmount(BACKGROUND_OPACITY_VAR, 1)
+    return `color-mix(in srgb, color-mix(in srgb, ${canvas} 88%, var(--dsh-deepcraft-wallpaper-accent, ${canvas}) 12%) ${(1 - cap) * opacity * 100}%, transparent)`
+  }
+
+  /**
+   * Repaint only the veil of an image the paint ledger says stands: the held
+   * image or one still decoding, never the video branch (a video retires the
+   * ledger). The html background is the one ground tokens cannot repaint on
+   * their own, so a light/dark flip or the opacity dial lands here; the bitmap,
+   * the downloads and the video are untouched.
+   */
+  const refreshVeil = () => {
+    if (paint.standing() === null) return
+    document.documentElement.style.setProperty(VEIL_PROPERTY, veilColor())
   }
 
   const bakeCache = createBakeCache()
@@ -568,20 +586,40 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
   // page must answer the flip the moment the document says "follow the host".
   const offDraft = subscribeMutations(document.body, {
     attributes: true,
-    attributeFilter: ['style', PALETTE_ATTR],
+    attributeFilter: ['style', PALETTE_ATTR, DARK_THEME_ATTRIBUTE],
     attributeOldValue: true,
   }, records => {
     if (records.some(record => record.attributeName === PALETTE_ATTR)) {
       sync()
       return
     }
-    if (records.some(record => {
-      const before = record.oldValue ?? ''
+    // One style snapshot for the batch, and only when the batch carries one:
+    // without a style record there is no before to compare, and the empty
+    // snapshot would read every current custom property as a fresh change.
+    // The earliest record's old value against the document as it stands now
+    // keeps a batch carrying both a theme flip and a blur change on the
+    // re-bake path.
+    const style = records.find(record => record.attributeName === 'style')
+    if (style !== undefined) {
+      const before = style.oldValue ?? ''
       const after = document.body.getAttribute('style') ?? ''
-      const pick = (style: string, name: string) => new RegExp(`${name}\\s*:\\s*([^;]+)`).exec(style)?.[1]?.trim() ?? ''
-      return pick(before, '--dsh-deepcraft-wallpaper-visibility') !== pick(after, '--dsh-deepcraft-wallpaper-visibility')
-        || pick(before, '--dsh-deepcraft-wallpaper-blur') !== pick(after, '--dsh-deepcraft-wallpaper-blur')
-    })) sync()
+      const pick = (text: string, name: string) => new RegExp(`${name}\\s*:\\s*([^;]+)`).exec(text)?.[1]?.trim() ?? ''
+      const changed = (name: string) => pick(before, name) !== pick(after, name)
+      if (changed('--dsh-deepcraft-wallpaper-blur')) {
+        sync()
+        return
+      }
+      // Visibility only feeds the veil's mix (paintImage bakes blur and the
+      // treatment alone), and the opacity dial scales the same mix, so both
+      // repaint the ground without a bitmap, a video or a re-read.
+      if (changed('--dsh-deepcraft-wallpaper-visibility') || changed(BACKGROUND_OPACITY_VAR)) {
+        refreshVeil()
+        return
+      }
+    }
+    // The host's own light/dark flip changes the canvas colour the veil is
+    // mixed from; the stylesheet cannot answer an html background on its own.
+    if (records.some(record => record.attributeName === DARK_THEME_ATTRIBUTE)) refreshVeil()
   })
   sync()
 

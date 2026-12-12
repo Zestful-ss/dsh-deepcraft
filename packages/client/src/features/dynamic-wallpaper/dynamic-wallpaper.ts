@@ -1,6 +1,6 @@
 import { readPrefs, subscribePrefs } from '../../core/prefs'
 import { PALETTE_ATTR, PALETTE_HOST, WALLPAPER_DYNAMIC } from '../../constants'
-import { placeLastOnBody } from '../../shared/body-mount'
+import { buildLayer, placeLastOnBody } from '../../shared/body-mount'
 import { subscribeMutations } from '@dsh-deepcraft/engine/bus'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
@@ -22,25 +22,13 @@ import type manifest from './dynamic-wallpaper.manifest'
 const LAYER_ATTR = 'data-dsh-deepcraft-dynamic-wallpaper'
 /** The theme the layer carries, which is what the stylesheet's three palettes key on. */
 const THEME_ATTR = 'data-dsh-deepcraft-dynamic-theme'
+/** The layer's four bands, in paint order. */
+const BANDS = ['a', 'b', 'c', 'd'] as const
 
 export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   let layer: HTMLElement | null = null
   let theme: string | null = null
   let alive = true
-
-  /** Build the layer's own bands once; each theme is a set of gradients the stylesheet recolours and moves. */
-  function build() {
-    const node = document.createElement('div')
-    node.setAttribute(LAYER_ATTR, '')
-    node.setAttribute('aria-hidden', 'true')
-    node.setAttribute('data-dsh-deepcraft-quiet', '')
-    for (const name of ['a', 'b', 'c', 'd']) {
-      const band = document.createElement('span')
-      band.className = `dsh-deepcraft-dynamic-band dsh-deepcraft-dynamic-band-${name}`
-      node.appendChild(band)
-    }
-    return node
-  }
 
   /**
    * Follow the switch: the layer stands only while the dynamic source is on
@@ -61,7 +49,8 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
       return
     }
     if (layer === null) {
-      layer = build()
+      // Each theme is a set of gradients the stylesheet recolours and moves.
+      layer = buildLayer(LAYER_ATTR, 'dsh-deepcraft-dynamic-band', BANDS)
       document.body.appendChild(layer)
       document.body.setAttribute(LAYER_ATTR, '')
     }
