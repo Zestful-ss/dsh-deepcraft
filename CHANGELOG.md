@@ -4,6 +4,18 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+## [0.52.1] - 2026-12-14
+
+[中文](#cn-0.52.1) | [English](#en-0.52.1)
+
+<h3 id="cn-0.52.1">问题修复</h3>
+
+- 修复长会话里折叠功能因反复重建尺寸观察而放大的测量开销。
+
+<h3 id="en-0.52.1">Bug Fixes</h3>
+
+- Fix the folding's measurement cost inflating on long conversations as its size observation was rebuilt over and over.
+
 ## [0.52.0] - 2026-12-14
 
 [中文](#cn-0.52.0) | [English](#en-0.52.0)
