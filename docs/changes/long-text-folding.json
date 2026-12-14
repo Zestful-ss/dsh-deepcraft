@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-14",
-  "group": "new",
-  "order": 0,
-  "external": false,
-  "zh": "新增长文本交互：折叠过长的已发送用户消息，把长粘贴收成宿主的引用节点；运行 dsh-npie-fold 时由它接管，可在设置的常规页关闭。",
-  "en": "Add long-text interactions: fold oversized sent user messages behind one toggle and turn a long plain-text paste into the host's quote node; a running dsh-npie-fold takes over, and the behavior can be switched off in the settings' General tab."
-}

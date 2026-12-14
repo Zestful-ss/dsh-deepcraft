@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-14",
-  "group": "improvements",
-  "order": 0,
-  "external": false,
-  "zh": "会话行的悬停操作只保留删除、菜单与置顶，静音提醒与归档收进「…」菜单。",
-  "en": "Keep only delete, menu and pin in a session row's hover strip, moving mute alerts and archive into the \"...\" menu."
-}
