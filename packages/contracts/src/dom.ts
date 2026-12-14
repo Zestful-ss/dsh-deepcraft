@@ -17,6 +17,10 @@ export const COMPOSER_INPUT_SELECTOR = '[data-composer-input]'
 
 /** One flow node's business kind on its wrapper: `user`, `steering`, `assistant-step`, `tool-call`, `context`, `system-prompt`, `command`, `turn-process`, `model-retry`, `turn-error`, `turn-max-tokens` and the rest of the host's keyed renderers. */
 export const CHAT_FLOW_KIND_ATTRIBUTE = 'data-chat-flow-kind'
+/** One flow node's stable key on its wrapper (ui-chat's ChatNodeSeat): unique within its conversation column. */
+export const CHAT_FLOW_KEY_ATTRIBUTE = 'data-chat-flow-key'
+/** A user message's text bubble inside its flow node, sibling to the attachments row and the reference summary (ui-chat's UserContent). */
+export const USER_MESSAGE_BUBBLE_SELECTOR = '[data-message-bubble]'
 /** The process group header's live activity: `thinking`, `read`, `search`, `edit`, `write`, `commands`, `code`, `webSearch`, `webFetch`, `subagents`, `plan`, `questions`, `tools`, `context`. */
 export const PROCESS_ACTIVITY_ATTRIBUTE = 'data-process-activity'
 /** The visible row inside the host's shared disclosure header. */
@@ -116,6 +120,11 @@ export const DARK_THEME_ATTRIBUTE = 'data-ds-dark-theme'
 export const SKIN_CENTER_ATTRIBUTE = 'data-dsh-skin'
 /** Every untagged stylesheet in `<head>`: the host's claim sweep would otherwise take a sibling's. */
 export const UNTAGGED_SHEET_SELECTOR = 'style:not([data-plugin])'
+
+/* ---------- dsh-npie-fold (BannyLon/dsh-npie-hostkit) ---------- */
+
+/** The stylesheet dsh-npie-fold writes under `<head>` while its browser half runs and removes when it stops: the mark that it is live on the page (D89). */
+export const NPIE_FOLD_STYLE_SELECTOR = 'style[data-plugin="dsh-npie-fold"]'
 
 /* ---------- ds-bot (Fei2411/DeepSeek-Bot) ---------- */
 

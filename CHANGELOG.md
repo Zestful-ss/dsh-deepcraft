@@ -6,11 +6,19 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 [中文](#cn-unreleased) | [English](#en-unreleased)
 
-<h3 id="cn-unreleased">体验优化</h3>
+<h3 id="cn-unreleased">新增功能</h3>
+
+- 新增长文本交互：折叠过长的已发送用户消息，把长粘贴收成宿主的引用节点；运行 dsh-npie-fold 时由它接管，可在设置的常规页关闭。
+
+### 体验优化
 
 - 会话行的悬停操作只保留删除、菜单与置顶，静音提醒与归档收进「…」菜单。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-unreleased">New Features</h3>
+
+- Add long-text interactions: fold oversized sent user messages behind one toggle and turn a long plain-text paste into the host's quote node; a running dsh-npie-fold takes over, and the behavior can be switched off in the settings' General tab.
+
+### Improvements
 
 - Keep only delete, menu and pin in a session row's hover strip, moving mute alerts and archive into the "..." menu.
 

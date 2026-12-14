@@ -18,7 +18,7 @@ module.exports = {
     const expected = {
       general: { rows: ['recentSessions', 'subagentModelPicker', 'subagentModelChoice', 'restartNow'], disabled: [] },
       appearance: {
-        rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'mascot', 'chatPet', 'mascotScope', 'materialRadius', 'materialShadow', 'materialMotion', 'materialGlass', 'materialAmbient', 'paperTexture', 'sunlight', 'sunlightStrength', 'brandName', 'brandMark', 'brandWordmark', 'brandInk', 'backgroundOpacity', 'wallpaperSource', 'wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'wallpaperFilter', 'wallpaperVignette', 'wallpaperGrain', 'wallpaperDynamicId', 'prismRim', 'smoothCaret'],
+        rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'mascot', 'chatPet', 'mascotScope', 'materialRadius', 'materialShadow', 'materialMotion', 'materialGlass', 'materialAmbient', 'paperTexture', 'sunlight', 'sunlightStrength', 'brandName', 'brandMark', 'brandWordmark', 'brandInk', 'backgroundOpacity', 'wallpaperSource', 'wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'wallpaperFilter', 'wallpaperVignette', 'wallpaperGrain', 'wallpaperDynamicId', 'prismRim', 'smoothCaret', 'longTextFolding'],
         // The shipped source is off (D87: the factory ground carries the
         // paper grain), so every wallpaper child waits for a source; the leaf
         // shadows' strength waits for their switch.

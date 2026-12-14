@@ -63,6 +63,10 @@ Light is a `#F8F4ED` warm paper ground with a `#456A80` accent and buttons and w
 - The pet standing on the input area is one choice, changed by neither palette nor brand: Whaledou by default, or one of the ten island companions shipped with the plugin — Cindy, Annie, Black Cat, Boli, Chaku, Erika, Muffin, Pululu, Tarara and Apple Girl, drawn for the open-source app Cindy (Apache-2.0) — or another character from the Petdex library through "Chat pet package", or off — and it can be kept to the home page.
 - "Chat pet package" in the settings page takes a complete package — a folder, a ZIP or a Petdex link holding `pet.json` and an atlas — keeping the original bytes. The pet art belongs to Petdex and each package's author and is not shipped with this plugin.
 
+### Long text
+
+A long typed message folds behind one toggle once sent — press to read it in full, press again to collapse; each message remembers its own expansion. A plain-text paste longer than 1200 characters or 16 lines enters the host's own quote node: the composer shows the compact chip with a hover preview, and the model receives the body as a Markdown blockquote, line by line. A message that is itself a pasted quote renders as the host's compact chip and takes no fold. While dsh-npie-fold runs on the machine it takes over the whole behavior, and the feature can be switched off in the settings.
+
 ### Subagent models
 
 After enabling the host's subagent model selection and creating a session, the concentric-circle icon beside the model control on the composer opens the subagent route panel. The panel names each route in full and can pick one or several routes for the session; each picked route can also carry its own reasoning effort, which later subagent calls then pass along.

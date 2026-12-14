@@ -12,8 +12,9 @@ const agent = require('./cases/agent.cjs')
 const mascot = require('./cases/mascot.cjs')
 const subagentModel = require('./cases/subagent-model.cjs')
 const peer = require('./cases/peer.cjs')
+const longText = require('./cases/long-text.cjs')
 
-const CASES = { ...shell, ...settings, ...agent, ...mascot, ...subagentModel, ...peer }
+const CASES = { ...shell, ...settings, ...agent, ...mascot, ...subagentModel, ...peer, ...longText }
 
 
 module.exports = { CASES }

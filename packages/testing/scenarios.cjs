@@ -26,6 +26,7 @@ const { recentScenario } = require('./recent.cjs')
 const { petdexScenario } = require('./petdex.cjs')
 const { paletteScenario, legacyScenario } = require('./palette.cjs')
 const { subagentModelScenario } = require('./subagent-model.cjs')
+const { longTextScenario, npieFoldScenario } = require('./long-text.cjs')
 const { workspacePinsScenario } = require('./workspace-pins.cjs')
 const { dsBotScenario } = require('./ds-bot.cjs')
 const { desktopHeaderScenario } = require('./desktop-header.cjs')
@@ -301,6 +302,10 @@ const SCENARIOS = {
   dsBot: dsBotScenario({ check }),
   /** The composer's subagent model entry: one pick, its record, and its reload (packages/testing/subagent-model.cjs). */
   subagentModel: subagentModelScenario({ check }),
+  /** The long user message's fold and the long paste's quote intake against the shipping host (packages/testing/long-text.cjs, D89). */
+  longText: longTextScenario({ check }),
+  /** The peer arbitration: dsh-npie-fold installed, the skin's folding stands down (packages/testing/long-text.cjs, D89). */
+  npieFold: npieFoldScenario({ check }),
   /** The pinned aggregate above every workspace, through the host's own menus (packages/testing/workspace-pins.cjs). */
   workspacePins: workspacePinsScenario({ check }),
   /** Both palettes captured to the run's out directory and swept for personal data. */

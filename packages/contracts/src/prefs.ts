@@ -225,6 +225,12 @@ export const PREFS = {
   prismRim: { type: 'boolean', default: true },
   /** The composer's caret glow: a smooth trailing bar at the text insertion point. */
   smoothCaret: { type: 'boolean', default: true },
+  /**
+   * Long-text interactions (D89): fold long sent user messages behind an
+   * expand/collapse button, and turn a long plain-text paste into the host's
+   * own quote node holding the full body.
+   */
+  longTextFolding: { type: 'boolean', default: true },
   palette: { type: 'choice', values: PALETTES, default: PALETTE_EVERGARDEN },
   fontUi: { type: 'choice', values: FONT_UI_VALUES, default: FONT_UI_HARMONY },
   fontProse: { type: 'choice', values: FONT_PROSE_VALUES, default: FONT_PROSE_GARAMOND },
@@ -304,6 +310,7 @@ export type PrefKey = keyof typeof PREFS
  * this list is read by its feature at the moment it acts.
  */
 export const LIVE_PREFS = [
+  'longTextFolding',
   'mascot',
   'prismRim',
   'smoothCaret',

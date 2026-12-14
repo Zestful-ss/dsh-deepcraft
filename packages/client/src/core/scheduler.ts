@@ -21,6 +21,7 @@ export interface Handles {
   dsBotReturn: FeatureHandle
   prismRim: FeatureHandle
   smoothCaret: FeatureHandle
+  longTextFolding: FeatureHandle
   wallpaper: FeatureHandle
   dynamicWallpaper: FeatureHandle
   themeFlip: FeatureHandle

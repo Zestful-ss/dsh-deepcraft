@@ -27,6 +27,7 @@
 | [D86](D86-recent-delete-admission-and-coverage.md) | 删除会话的准入与覆盖 | D85 |
 | [D87](D87-evergarden-visual-system.md) | 外观收编为 Evergarden 视觉体系 |  |
 | [D88](D88-functional-colors-paper-and-sunlight-independent.md) | 功能色彩、纸感与树影独立于壁纸取色 |  |
+| [D89](D89-long-text-interactions.md) | 长文本交互限定接回 |  |
 
 ## 作废的编号
 
