@@ -56,6 +56,7 @@ Light is a `#F8F4ED` warm paper ground with a `#456A80` accent and buttons and w
 - Back to DS Bot, Remote Workspace and Paper Reader appear as icons in the sidebar footer, with their tooltips available on hover.
 - The sidebar gathers every pinned conversation above the workspaces, most recently pinned first; each row names its workspace and opens, renames, unpins or archives through the host's own session menu, while the host's row stays in its workspace.
 - The very top of the sidebar is "Recent": the conversations touched today, newest first, ten at most, leaving the host's own list and the pinned block untouched. Every sidebar session row carries a delete button (recent block, pinned block and workspace groups): the trash asks first, then removes the stored record on this device and drops it from the pin and archive sets; a running conversation is refused until its turn finishes, and a finished one deletes directly.
+- A session row's hover strip shows only delete, `…` and pin; mute alerts and archive live in that `…` menu with the host's other session actions.
 
 ### Pets
 

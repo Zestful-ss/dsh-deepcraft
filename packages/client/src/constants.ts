@@ -49,6 +49,8 @@ export const BUNDLE_CONFIG_SLOT = 'plugins.bundle.config'
 export const SETTINGS_SECTION_SLOT = 'settings.section'
 /** The sidebar footer's action row, where the host seats plugin buttons above the account row. */
 export const SIDEBAR_FOOTER_ACTION_SLOT = 'sidebar.footer.action'
+/** The session row's hover action list, where the host and its plugins seat row buttons. */
+export const SESSION_ROW_ACTION_SLOT = 'sidebar.workspaces.session.row.action'
 /**
  * The plugin's own repository. The settings page's heading links to it, and
  * the address is read from here rather than written into the component.

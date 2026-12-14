@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">体验优化</h3>
+
+- 会话行的悬停操作只保留删除、菜单与置顶，静音提醒与归档收进「…」菜单。
+
+<h3 id="en-unreleased">Improvements</h3>
+
+- Keep only delete, menu and pin in a session row's hover strip, moving mute alerts and archive into the "..." menu.
+
 ## [0.51.0] - 2026-12-12
 
 [中文](#cn-0.51.0) | [English](#en-0.51.0)

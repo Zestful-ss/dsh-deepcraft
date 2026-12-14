@@ -15,6 +15,7 @@ export interface Handles {
   subagentModel: FeatureHandle
   workspacePins: FeatureHandle
   recent: FeatureHandle
+  rowActions: FeatureHandle
   restartApp: FeatureHandle
   settingsNav: FeatureHandle
   dsBotReturn: FeatureHandle
