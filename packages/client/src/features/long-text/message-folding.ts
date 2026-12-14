@@ -6,7 +6,7 @@
  * text rewrites.
  */
 import { CHAT_FLOW_KEY_ATTRIBUTE, CHAT_FLOW_KIND_ATTRIBUTE, CONVERSATION_SESSION_ATTRIBUTE, USER_MESSAGE_BUBBLE_SELECTOR } from '@dsh-deepcraft/contracts/dom'
-import { observeMatches, observeSize, subscribeMutations } from '@dsh-deepcraft/engine/bus'
+import { observeMatches, subscribeMutations } from '@dsh-deepcraft/engine/bus'
 import { findConversationScroller } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
 import type manifest from './long-text.manifest'
@@ -186,37 +186,42 @@ export function installMessageFolding(ui: FeatureUi<typeof manifest>): () => voi
     })
   }
 
-  // The bubbles are watched as one subscription, re-armed when the set changes:
-  // a width change is a layout change with no mutation to show for it.
-  let stopSizes: (() => void) | null = null
-  let watched: HTMLElement[] = []
+  // The bubbles' boxes are watched by one observer for the feature's whole
+  // life, elements joining and leaving it one at a time: a width change is a
+  // layout change with no mutation to show for it, and re-subscribing the set
+  // would hand every watched element's initial frame back as a size change on
+  // each pass a row joins — an avalanche that multiplies with the transcript.
+  const lastSizes = new Map<HTMLElement, { width: number, height: number, visible: boolean }>()
+  const sizeObserver = new ResizeObserver((entries) => {
+    if (!active) return
+    for (const entry of entries) {
+      const bubble = entry.target as HTMLElement
+      const rect = entry.contentRect
+      const visible = bubble.offsetParent !== null || rect.width !== 0 || rect.height !== 0
+      const before = lastSizes.get(bubble)
+      lastSizes.set(bubble, { width: rect.width, height: rect.height, visible })
+      // An unchanged box changes nothing the fold measures; the same value is not written again.
+      if (before !== undefined && before.width === rect.width && before.height === rect.height && before.visible === visible) continue
+      resized.add(bubble)
+    }
+    if (resized.size > 0) ui.schedule?.()
+  })
   /** Entries whose box changed since the last pass, for re-measuring. */
   const resized = new Set<HTMLElement>()
+  const watchingSizes = new Set<HTMLElement>()
 
   function armSizes() {
-    const current = [...tracked.keys()].filter(bubble => bubble.isConnected)
-    if (current.length === watched.length && current.every((bubble, index) => bubble === watched[index])) return
-    if (stopSizes !== null) {
-      stopSizes()
-      stopSizes = null
+    for (const bubble of [...watchingSizes]) {
+      if (bubble.isConnected) continue
+      sizeObserver.unobserve(bubble)
+      watchingSizes.delete(bubble)
+      lastSizes.delete(bubble)
     }
-    watched = current
-    if (watched.length === 0) return
-    const last = new Map<HTMLElement, { width: number, height: number, visible: boolean }>()
-    stopSizes = observeSize(watched, (entries) => {
-      if (!active) return
-      for (const entry of entries) {
-        const bubble = entry.target as HTMLElement
-        const rect = entry.contentRect
-        const visible = bubble.offsetParent !== null || rect.width !== 0 || rect.height !== 0
-        const before = last.get(bubble)
-        last.set(bubble, { width: rect.width, height: rect.height, visible })
-        // An unchanged box changes nothing the fold measures; the same value is not written again.
-        if (before !== undefined && before.width === rect.width && before.height === rect.height && before.visible === visible) continue
-        resized.add(bubble)
-      }
-      if (resized.size > 0) ui.schedule?.()
-    })
+    for (const bubble of tracked.keys()) {
+      if (!bubble.isConnected || watchingSizes.has(bubble)) continue
+      watchingSizes.add(bubble)
+      sizeObserver.observe(bubble)
+    }
   }
 
   /** The fold threshold for this pass, read once so every bubble of one frame caps at the same height. */
@@ -412,15 +417,16 @@ export function installMessageFolding(ui: FeatureUi<typeof manifest>): () => voi
     active = false
     document.fonts.removeEventListener('loadingdone', onFontsDone)
     if (stopColumn !== null) stopColumn()
-    if (stopSizes !== null) stopSizes()
+    sizeObserver.disconnect()
     stopColumn = null
-    stopSizes = null
     for (const bubble of [...tracked.keys()]) stripBubble(bubble)
     stripToggles()
     tracked.clear()
     expansions.clear()
     invalid.clear()
     resized.clear()
+    watchingSizes.clear()
+    lastSizes.clear()
     verdicts = []
     matches.release()
     delete ui.longTextFolding
