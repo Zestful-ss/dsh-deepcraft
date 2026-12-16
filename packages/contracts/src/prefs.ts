@@ -231,6 +231,13 @@ export const PREFS = {
    * own quote node holding the full body.
    */
   longTextFolding: { type: 'boolean', default: true },
+  /**
+   * Conversation progress aggregation (D90): while a turn runs, keep only the
+   * latest explanation and current action in view; the earlier record stays
+   * behind one reveal button. Off by default, and the host's own three
+   * presentation options are saved only when the reader applies the preset.
+   */
+  conversationProgress: { type: 'boolean', default: false },
   palette: { type: 'choice', values: PALETTES, default: PALETTE_EVERGARDEN },
   fontUi: { type: 'choice', values: FONT_UI_VALUES, default: FONT_UI_HARMONY },
   fontProse: { type: 'choice', values: FONT_PROSE_VALUES, default: FONT_PROSE_GARAMOND },
@@ -311,6 +318,7 @@ export type PrefKey = keyof typeof PREFS
  */
 export const LIVE_PREFS = [
   'longTextFolding',
+  'conversationProgress',
   'mascot',
   'prismRim',
   'smoothCaret',

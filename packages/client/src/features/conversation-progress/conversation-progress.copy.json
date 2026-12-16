@@ -1,0 +1,18 @@
+{
+  "progressTitle": { "zh": "Codex 会话体验", "en": "Codex conversation" },
+  "progressDesc": { "zh": "将 DSH 工作步骤设为标准，回答结束后收起，仅显示最终回答。关闭进度聚合会保留这些设置。", "en": "Set DSH work steps to Standard, fold them when a turn finishes, and show only the final answer. Turning progress grouping off keeps these settings." },
+  "applyPreset": { "zh": "应用 Codex 会话预设", "en": "Apply Codex conversation preset" },
+  "enableProgress": { "zh": "开启进度聚合", "en": "Turn on progress grouping" },
+  "disableProgress": { "zh": "关闭进度聚合", "en": "Turn off progress grouping" },
+  "showEarlier": { "zh": "查看此前过程", "en": "Show earlier work" },
+  "hideEarlier": { "zh": "收起此前过程", "en": "Hide earlier work" },
+  "thinking": { "zh": "正在思考", "en": "Thinking" },
+  "loading": { "zh": "正在加载宿主设置…", "en": "Loading host settings…" },
+  "unavailable": { "zh": "当前宿主不支持此项设置", "en": "This host does not support this setting" },
+  "readOnly": { "zh": "宿主设置当前只读", "en": "Host settings are read-only" },
+  "saving": { "zh": "正在保存…", "en": "Saving…" },
+  "paused": { "zh": "DSH 设置已更改，进度聚合已暂停", "en": "DSH settings changed; progress grouping is paused" },
+  "refused": { "zh": "宿主未接受设置更改", "en": "The host did not accept the change" },
+  "partial": { "zh": "DSH 预设已保存，进度聚合未开启", "en": "DSH preset saved; progress grouping was not turned on" },
+  "saveFailed": { "zh": "插件设置写入失败", "en": "The plugin setting could not be saved" }
+}

@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-16",
+  "group": "new",
+  "order": 0,
+  "external": false,
+  "zh": "新增 Codex 会话体验：在设置常规页显式应用预设后，运行中的一轮只显示最近说明与当前动作，早先过程可在原地展开回看，完成后交还宿主的一行耗时与最终答复；关闭聚合、卸载插件或让位都保留宿主已保存的三个选项。",
+  "en": "Add the Codex conversation experience: after explicitly applying the preset on the settings General tab, a running turn shows only its latest explanation and current action while earlier work opens in place for review, then hands back the host's single-line duration and final answer on completion; turning aggregation off, uninstalling the plugin or yielding keeps the three host options already saved."
+}

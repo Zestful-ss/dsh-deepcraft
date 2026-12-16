@@ -19,6 +19,26 @@ export const COMPOSER_INPUT_SELECTOR = '[data-composer-input]'
 export const CHAT_FLOW_KIND_ATTRIBUTE = 'data-chat-flow-kind'
 /** One flow node's stable key on its wrapper (ui-chat's ChatNodeSeat): unique within its conversation column. */
 export const CHAT_FLOW_KEY_ATTRIBUTE = 'data-chat-flow-key'
+/** The chat flow column that holds the turn rows; checked on the host build 0.3.0-rc.2 (D90). */
+export const CHAT_FLOW_SELECTOR = '[data-chat-flow]'
+/** The running status row at the tail of an open turn (ui-chat's RunningStatus, D90). */
+export const CHAT_RUNNING_SELECTOR = '[data-chat-running]'
+/** On the running status row while its turn stays open after the session stopped running (D90). */
+export const CHAT_HOLDING_ATTRIBUTE = 'data-holding'
+/** The turn number a flow row belongs to; groups and node wrappers carry it (D90). */
+export const CHAT_TURN_ATTRIBUTE = 'data-chat-turn'
+/** `reasoning` or `response` on an assistant-step wrapper, splitting its two rows (D90). */
+export const CHAT_GROUP_PART_ATTRIBUTE = 'data-chat-group-part'
+/** On a process group's root element, marking one step run (D90). */
+export const STEP_PROCESS_ATTRIBUTE = 'data-step-process'
+/** The body a process group's header button controls through `aria-controls` (D90). */
+export const STEP_PROCESS_BODY_SELECTOR = '[data-step-process-body]'
+/** On an assistant response whose text is still arriving (D90). */
+export const CHAT_STREAMING_ATTRIBUTE = 'data-streaming'
+/** On a process group's title while its activity runs; the title's text layer (D90). */
+export const CHAT_SHIMMER_ATTRIBUTE = 'data-shimmer'
+/** The settled turn's completion control showing the real duration (D90). */
+export const TURN_PROCESS_SELECTOR = 'button[data-turn-process]'
 /** A user message's text bubble inside its flow node, sibling to the attachments row and the reference summary (ui-chat's UserContent). */
 export const USER_MESSAGE_BUBBLE_SELECTOR = '[data-message-bubble]'
 /** The process group header's live activity: `thinking`, `read`, `search`, `edit`, `write`, `commands`, `code`, `webSearch`, `webFetch`, `subagents`, `plan`, `questions`, `tools`, `context`. */

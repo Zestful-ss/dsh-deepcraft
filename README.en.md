@@ -67,9 +67,9 @@ Light is a `#F8F4ED` warm paper ground with a `#456A80` accent and buttons and w
 
 A long typed message folds behind one toggle once sent — press to read it in full, press again to collapse; each message remembers its own expansion. A plain-text paste longer than 1200 characters or 16 lines enters the host's own quote node: the composer shows the compact chip with a hover preview, and the model receives the body as a Markdown blockquote, line by line. A message that is itself a pasted quote renders as the host's compact chip and takes no fold. While dsh-npie-fold runs on the machine it takes over the whole behavior, and the feature can be switched off in the settings.
 
-### Subagent models
+### Conversation progress
 
-After enabling the host's subagent model selection and creating a session, the concentric-circle icon beside the model control on the composer opens the subagent route panel. The panel names each route in full and can pick one or several routes for the session; each picked route can also carry its own reasoning effort, which later subagent calls then pass along.
+Under "Settings → DeepCraft → General", pressing "Apply Codex conversation preset" in "Codex conversation" saves the host's work-steps mode as Standard, collapse timing as On completion and replies after collapse as Final answer only in one atomic write, keeping unrelated options; the plugin never rewrites them on its own. A running turn keeps only its latest explanation and current action, with earlier explanations and process groups behind "Show earlier work", toggled with Enter or Space; while thinking, the title reads "Thinking" instead of a reasoning preview. On completion the plugin hands the turn back to the host's single-line duration and final answer, which open for group-by-group review, with no extra model requests. Turning progress grouping off, uninstalling the plugin or yielding the page keeps the three saved host options; when an outside change makes them differ from the preset, grouping pauses and offers to re-apply it.
 
 ## Installation
 

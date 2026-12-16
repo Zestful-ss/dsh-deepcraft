@@ -22,7 +22,7 @@ function RestartNowControl(props: SettingsRowView) {
     'button',
     {
       type: 'button',
-      className: 'dsh-deepcraft-restart-action',
+      className: 'dsh-deepcraft-settings-action dsh-deepcraft-restart-action',
       disabled: props.disabled || dead || capability === 'unknown' || phase === 'busy',
       'data-failed': phase === 'failed' ? '' : undefined,
       title: dead

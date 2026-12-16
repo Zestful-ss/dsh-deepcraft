@@ -116,6 +116,8 @@ const THEME_SHEETS = [
   { file: 'shared/masked.css', rank: 45 },
   // The picker tile grid the palette cards and the wallpaper set share.
   { file: 'shared/picker-tile.css', rank: 48 },
+  // The small action button the settings rows share.
+  { file: 'shared/settings-action.css', rank: 49 },
   { file: 'theme/chrome.css', rank: 50 },
   { file: 'theme/material.css', rank: 55 },
   { file: 'theme/hero.css', rank: 70 },

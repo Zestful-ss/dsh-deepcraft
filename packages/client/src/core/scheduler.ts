@@ -22,6 +22,7 @@ export interface Handles {
   prismRim: FeatureHandle
   smoothCaret: FeatureHandle
   longTextFolding: FeatureHandle
+  conversationProgress: FeatureHandle
   wallpaper: FeatureHandle
   dynamicWallpaper: FeatureHandle
   themeFlip: FeatureHandle

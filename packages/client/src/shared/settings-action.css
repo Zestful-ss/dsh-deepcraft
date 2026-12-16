@@ -1,0 +1,33 @@
+/* Shared small action button for settings rows: the restart row and the
+   conversation preset row both press through this neutral class (D90). */
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--dsw-font-family);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--dsh-deepcraft-timing-feedback), background-color var(--dsh-deepcraft-timing-feedback);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-action:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-action:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-action:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}

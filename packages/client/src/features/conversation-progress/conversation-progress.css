@@ -1,0 +1,96 @@
+/* Conversation progress aggregation (D90): the earlier record folds behind one
+   button, the live thinking title reads a short label, and the settings row
+   carries its actions. Colours come from the existing conversation tokens and
+   only colour transitions use the feedback timing token. */
+
+body[data-dsh-deepcraft] [data-dsh-deepcraft-progress-earlier] {
+  display: none;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-progress-history {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-label-secondary);
+  font-family: inherit;
+  font-weight: inherit;
+  font-size: var(--dsh-content-font-size, 14px);
+  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dsh-deepcraft-timing-feedback);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-progress-history:hover {
+  color: var(--dsw-alias-label-primary);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-progress-history:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary));
+  outline-offset: 2px;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-progress-history::after {
+  content: "";
+  flex: none;
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-progress-history[aria-expanded="true"]::after {
+  transform: rotate(45deg);
+}
+
+body[data-dsh-deepcraft] button[data-dsh-deepcraft-progress-thinking][data-process-activity="thinking"] > [data-shimmer] {
+  display: none;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-progress-label {
+  display: none;
+}
+
+body[data-dsh-deepcraft] button[data-dsh-deepcraft-progress-thinking][data-process-activity="thinking"] > .dsh-deepcraft-progress-label {
+  display: inline-block;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-progress-control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 100%;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-progress-status {
+  max-width: 100%;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: right;
+}

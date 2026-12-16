@@ -1,6 +1,6 @@
 import { COMPOSER_CARD_SELECTOR, COMPOSER_INPUT_SELECTOR, COMPOSER_SELECTOR, COMPOSER_STACK_SELECTOR, CONVERSATION_SCROLL_SELECTOR, CONVERSATION_SESSION_ATTRIBUTE, CONVERSATION_SESSION_SELECTOR, FOOT_AREA_SELECTOR, MENU_ROLE_SELECTOR, PHASE_ATTRIBUTE, SIDEBAR_ROOT_SELECTOR, WORKSPACE_LIST_AREA_SELECTOR, WORKSPACE_SECTION_LABEL_SELECTOR, WORKSPACE_TREE_ROW_SELECTOR } from '@dsh-deepcraft/contracts/dom'
 import { MODEL_SLOT_SELECTOR } from '@dsh-deepcraft/contracts/dom'
-import type { HostAccountService, HostAssistantStep, HostChatSnapshot, HostChatTarget, HostConfigFormsService, HostContextMenusService, HostConversationService, HostLocaleService, HostModelCatalogSnapshot, HostModelDirectoriesService, HostModelDirectory, HostServiceLookup, HostOutlineTurn, HostRunningCall, HostSession, HostSessionsService, HostSessionStatusSnapshot, HostShortcutsService, HostSlotOptions, HostSlotsService, HostSnapshotSource, HostTurn, HostUiConversationService, HostUiSessionService, HostWorkspacesService } from '@dsh-deepcraft/contracts/services'
+import type { HostAccountService, HostAssistantStep, HostChatSnapshot, HostChatTarget, HostConfigForm, HostConfigFormsService, HostContextMenusService, HostConversationService, HostLocaleService, HostModelCatalogSnapshot, HostModelDirectoriesService, HostModelDirectory, HostServiceLookup, HostOutlineTurn, HostRunningCall, HostSession, HostSessionsService, HostSessionStatusSnapshot, HostShortcutsService, HostSlotOptions, HostSlotsService, HostSnapshotSource, HostTurn, HostUiConversationService, HostUiSessionService, HostWorkspacesService } from '@dsh-deepcraft/contracts/services'
 import { observeMatches, subscribeMutations } from './bus'
 import type { MatchList } from './bus'
 import { closestFrom } from './dom'
@@ -453,4 +453,78 @@ export function hostContextMenus(lookup: HostServiceLookup | null | undefined): 
 export function hostConfigForms(lookup: HostServiceLookup | null | undefined): HostConfigFormsService | null {
   const forms = lookup?.get('configForms') as HostConfigFormsService | undefined
   return typeof forms?.get === 'function' ? forms : null
+}
+
+/** The host chat namespace's form (`ui-chat`, D90); null while the host serves none. */
+export function hostChatForm(ctx: HostServiceLookup | null): HostConfigForm | null {
+  return hostConfigForms(ctx)?.get('ui-chat') ?? null
+}
+
+/**
+ * Follow the host chat namespace's form (D90): the service may mount after
+ * this plugin, and a remounted service carries a new form. The callback hears
+ * the form when it attaches and on every snapshot change; a host without
+ * `inject` reads whatever service already stands, once.
+ *
+ * @param ctx - the caller's host context.
+ * @param changed - receives the current form, or null once it goes away.
+ * @returns stops following and releases the scope the service wait opened.
+ */
+export function watchChatForm(ctx: HostContext, changed: (form: HostConfigForm | null) => void): () => void {
+  let active = true
+  let fiber: HostFiber | null = null
+  let attached: HostConfigForm | null = null
+  let stopForm: (() => void) | null = null
+  let delivered = false
+
+  function detach() {
+    if (stopForm !== null) {
+      stopForm()
+      stopForm = null
+    }
+    attached = null
+  }
+
+  function attach(next: HostConfigForm | null) {
+    if (!active) return
+    if (delivered && next === attached) return
+    detach()
+    attached = next
+    delivered = true
+    const subscribe = next?.subscribe
+    if (next !== null && typeof subscribe === 'function') {
+      const form = next
+      stopForm = subscribe.call(form, () => { if (active) changed(form) })
+    }
+    changed(next)
+  }
+
+  function readFrom(lookup: HostContext) {
+    if (!active) return
+    attach(hostChatForm(lookup))
+  }
+
+  if (typeof ctx.inject === 'function') {
+    fiber = ctx.inject(['configForms'], (scope) => {
+      if (!active) return
+      readFrom(scope)
+      scope.effect(() => () => {
+        if (!active) return
+        detach()
+        delivered = true
+        changed(null)
+      }, 'dsh-deepcraft: chat form')
+    })
+  } else {
+    readFrom(ctx)
+  }
+
+  return () => {
+    if (!active) return
+    active = false
+    detach()
+    const held = fiber
+    fiber = null
+    if (held !== null) held.dispose()
+  }
 }
