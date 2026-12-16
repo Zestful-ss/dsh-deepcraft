@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.53.0] - 2026-12-16
 
-<h3 id="cn-unreleased">新增功能</h3>
+[中文](#cn-0.53.0) | [English](#en-0.53.0)
+
+<h3 id="cn-0.53.0">新增功能</h3>
 
 - 新增 Codex 会话体验：在设置常规页显式应用预设后，运行中的一轮只显示最近说明与当前动作，早先过程可在原地展开回看，完成后交还宿主的一行耗时与最终答复；关闭聚合、卸载插件或让位都保留宿主已保存的三个选项。
 
-<h3 id="en-unreleased">New Features</h3>
+<h3 id="en-0.53.0">New Features</h3>
 
 - Add the Codex conversation experience: after explicitly applying the preset on the settings General tab, a running turn shows only its latest explanation and current action while earlier work opens in place for review, then hands back the host's single-line duration and final answer on completion; turning aggregation off, uninstalling the plugin or yielding keeps the three host options already saved.
 
