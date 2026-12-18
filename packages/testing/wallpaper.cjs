@@ -97,10 +97,10 @@ async function pickBuiltin(page, name) {
 }
 
 /** One file sent through the tile's own picker, the way the reader's dialog sends it. */
-async function pickFile(page, file) {
+async function pickFile(page, file, settle = true) {
   await wallpaperRow(page)
   await page.locator('.dsh-deepcraft-settings-wallpaper-buttons input[type="file"]').setInputFiles(file)
-  return confirmPendingUpload(page)
+  return confirmPendingUpload(page, settle)
 }
 
 /**
@@ -347,7 +347,7 @@ function wallpaperScenario({ check }) {
         await page.locator(SETTINGS_PAGE).waitFor({ state: 'hidden' })
         const replacement = await page.request.get(new URL(assetPath, page.url()).href)
         if (!replacement.ok()) throw new Error(`the bundled WebP returned HTTP ${replacement.status()}`)
-        read.pending = await pickFile(page, { name: 'replacement.webp', mimeType: 'image/webp', buffer: await replacement.body() })
+        read.pending = await pickFile(page, { name: 'replacement.webp', mimeType: 'image/webp', buffer: await replacement.body() }, false)
         const whileHeld = (await statusOf(page)).wallpaper?.version
         await reopening.release()
         let replacementVersion

@@ -10,8 +10,8 @@
 const CARD = '.dsh-deepcraft-settings-wallpaper-pending'
 const CONFIRM = /^(确认上传|Upload wallpaper)$/
 
-/** Wait for the picked file's preview to settle, read its facts and confirm it. */
-async function confirmPendingUpload(page) {
+/** Wait for the picked file's preview to settle, read its facts and confirm it; settle=false leaves a queued upload for the caller. */
+async function confirmPendingUpload(page, settle = true) {
   const pending = page.locator(CARD)
   await pending.waitFor({ state: 'visible', timeout: 10000 })
   const confirm = pending.locator('button').filter({ hasText: CONFIRM })
@@ -27,7 +27,7 @@ async function confirmPendingUpload(page) {
     confirmDisabled: await confirm.isDisabled(),
   }
   await confirm.click()
-  await pending.waitFor({ state: 'detached', timeout: 20000 })
+  if (settle) await pending.waitFor({ state: 'detached', timeout: 20000 })
   await page.waitForTimeout(300)
   return reading
 }
