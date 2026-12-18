@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-18",
-  "group": "new",
-  "order": 4,
-  "external": false,
-  "zh": "上传壁纸前显示文件名、尺寸、比例、体积与画面预览，并在浏览器端拦截超限文件后再确认上传。",
-  "en": "Show a picked wallpaper's name, dimensions, aspect ratio, size and picture preview before upload, rejecting oversized files in the browser and confirming the upload before sending."
-}

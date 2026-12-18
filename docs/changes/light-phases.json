@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-18",
-  "group": "new",
-  "order": 3,
-  "external": false,
-  "zh": "新增动态壁纸随机起始相位与树影光影时段（正午、晨光、暮色或随机）。",
-  "en": "Add a random starting phase for dynamic wallpapers and a light time choice for sunlit leaf shadows: noon, morning, dusk or random."
-}
