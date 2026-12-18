@@ -39,6 +39,11 @@ function petdexChecks(r, label, { palette, id }) {
       !!p.typing && p.typing.animation === 'typing' && p.typing.action === 'running' &&
       !!p.notification && p.notification.animation === 'notification' && p.notification.action === 'waiting',
     JSON.stringify({ thinking: p.thinking, typing: p.typing, waiting: p.notification }))
+  check(`${label}: running a command and a desktop action name their own bubble and clear after`,
+    /^(Running a command|运行命令)$/.test(p.commandBubble?.bubble ?? '') &&
+      /^(Using the desktop|操作电脑)$/.test(p.computerBubble?.bubble ?? '') &&
+      p.afterTool?.bubble === '',
+    JSON.stringify({ command: p.commandBubble?.bubble, computer: p.computerBubble?.bubble, after: p.afterTool?.bubble })),
   check(`${label}: a compaction runs, its end waves, and a failed tool shakes`,
     !!p.compacting && p.compacting.action === 'running' &&
       !!p.celebrating && p.celebrating.animation === 'happy' && p.celebrating.action === 'waving' &&

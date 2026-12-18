@@ -194,8 +194,12 @@ of the derivation, though it may share the glass material bed.
 
 Two atmosphere preferences stand orthogonal to the wallpaper (D88).
 
-**Paper texture** offers off, rice paper (the default), cotton and fine grain.
-The light theme's rice paper keeps wearing its grain over the bare canvas as
+**Paper texture** offers off, rice paper (the default), cotton and fine grain,
+with a strength from 50% to 150%. The default 100% paints the shipped tile
+unchanged; lower values cross-fade the tile toward transparent and higher
+values cross-fade a 1.5× alpha derivative of the same tile, so the default
+paint keeps its exact computed value and browsers without `-webkit-cross-fade`
+stay on the shipped tile. The light theme's rice paper keeps wearing its grain over the bare canvas as
 before; in dark the texture adapts to the dark ground, pressed low enough not
 to glare; and under a wallpaper the grain no longer drops out. There it is
 drawn exactly once, as a single tile layer above the wallpaper's veil and
@@ -206,9 +210,10 @@ opacity it yields to the body's shared background pass like everything else.
 The rice-paper tile remains the licensed HanaAgent grain (Apache-2.0); the
 cotton and fine-grain tiles are this package's own artwork.
 
-**Sunlit tree shadows** is an off-by-default ambience switch with a strength
-between 0 and 1: a self-made shadow layer cast over the window, independent of
-any wallpaper and yielding with the host's own hiding. Its cycle reads the
+**Sunlit tree shadows** is an off-by-default ambience switch with a light
+time (noon, morning, dusk or a random pick per mount) and a strength between
+0 and 1: a self-made shadow layer cast over the window, independent of any
+wallpaper and yielding with the host's own hiding. Its cycle reads the
 dedicated duration token, and the Reduced animation choice stills it.
 
 **Surface opacity** (Appearance) applies one factor to the fixed background

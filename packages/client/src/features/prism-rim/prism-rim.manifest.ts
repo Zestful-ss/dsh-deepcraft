@@ -8,7 +8,7 @@ export default {
   stylesheets: [{ file: 'prism-rim.css', rank: 371 }],
   settingsRows: [{
     tab: 'appearance',
-    rank: 71,
+    rank: 72,
     pref: 'prismRim',
     title: 'prismRimTitle',
     desc: 'prismRimDesc',

@@ -1,5 +1,5 @@
 import { BACKGROUND_OPACITY_ATTR, BACKGROUND_OPACITY_VAR, FONT_CODE_ATTR, FONT_PROSE_ATTR, FONT_UI_ATTR, MASCOT_ATTR, MASCOT_BRAND, MASCOT_PETDEX, MATERIAL_AMBIENT_ATTR, MATERIAL_GLASS_ATTR, MATERIAL_MOTION_ATTR, MATERIAL_RADIUS_ATTR, MATERIAL_SHADOW_ATTR, MOTION_ATTR, MOTION_FULL, MOTION_REDUCED, PACKAGE_NAME, PALETTE_ATTR, SAVING_ATTR, SETTINGS_ENTRY_FALLBACK, WALLPAPER_ATTR, WALLPAPER_LITE_ATTR } from '../constants'
-import { FONT_CUSTOM } from '@dsh-deepcraft/contracts/prefs'
+import { FONT_CUSTOM, PAPER_OFF, PAPER_STRENGTH_MAX } from '@dsh-deepcraft/contracts/prefs'
 import { FONT_ROLES } from '../theme/fonts'
 import { customFontStack } from '../shared/fonts'
 import type { PrefKey, Prefs } from '../constants'
@@ -11,6 +11,15 @@ import { pageOwner } from '../shared/visual-owner'
 
 /** The paper texture choice the sheets key on (theme/chrome.css), written as the choice's own value. */
 export const PAPER_ATTR = 'data-dsh-deepcraft-paper'
+/**
+ * The paper strength above or below the factory tile: `low` scales the shipped
+ * tile down with the cross-fade in theme/chrome.css, `high` scales the 1.5×
+ * derived tile; the attribute is absent at the default 1× so the computed
+ * paint stays the shipped tile itself. The fade is the cross-fade's transparent
+ * share, written by applyPaperStrength.
+ */
+export const PAPER_STRENGTH_ATTR = 'data-dsh-deepcraft-paper-strength'
+export const PAPER_FADE_VAR = '--dsh-deepcraft-paper-fade'
 /** The leaf shadows' switch the sheets and the feature key on (features/sunlight). */
 export const SUNLIGHT_ATTR = 'data-dsh-deepcraft-sunlight'
 /** The leaf shadows' strength reaches the sheet as this custom property on the body. */
@@ -109,6 +118,7 @@ export function adoptPrefs(next: Prefs) {
     for (const mirror of MIRRORS) document.body.setAttribute(mirror.attr, mirror.value(next))
     writeFontCustoms(next)
     writeWallpaperNumbers(next)
+    writePaperNumbers(next)
     writeSunlightNumbers(next)
     writeBackgroundOpacity(next)
     writeMotionAttribute(next.motion)
@@ -135,6 +145,29 @@ function writeFontCustoms(next: Prefs) {
 function writeWallpaperNumbers(next: Prefs) {
   document.body.style.setProperty('--dsh-deepcraft-wallpaper-visibility', String(next.wallpaperVisibility))
   document.body.style.setProperty('--dsh-deepcraft-wallpaper-blur', `${next.wallpaperBlur}px`)
+}
+
+/**
+ * Scale the paper tile through the cross-fade in theme/chrome.css. At the
+ * factory 1×, or while the texture is off, neither the strength attribute nor
+ * the fade stands, so the sheet paints its shipped tile through the normal
+ * fallback rather than a cross-fade of it.
+ */
+export function applyPaperStrength(strength: number, texture: string) {
+  if (texture === PAPER_OFF || strength === 1) {
+    document.body.removeAttribute(PAPER_STRENGTH_ATTR)
+    document.body.style.removeProperty(PAPER_FADE_VAR)
+    return
+  }
+  const high = strength > 1
+  document.body.setAttribute(PAPER_STRENGTH_ATTR, high ? 'high' : 'low')
+  const fade = high ? (PAPER_STRENGTH_MAX - strength) / PAPER_STRENGTH_MAX : 1 - strength
+  document.body.style.setProperty(PAPER_FADE_VAR, `${(fade * 100).toFixed(4)}%`)
+}
+
+/** The paper strength preference reaches the sheet through applyPaperStrength. */
+function writePaperNumbers(next: Prefs) {
+  applyPaperStrength(next.paperStrength, next.paperTexture)
 }
 
 /** The leaf shadows' strength reaches the sheet as a factor the layer's opacity calc() reads (features/sunlight/sunlight.css). */
@@ -168,9 +201,11 @@ export function clearPrefsAttributes() {
   saving = { count: 0 }
   document.body.removeAttribute(SAVING_ATTR)
   document.body.removeAttribute(BACKGROUND_OPACITY_ATTR)
+  document.body.removeAttribute(PAPER_STRENGTH_ATTR)
   for (const { role } of FONT_CUSTOMS) document.body.style.removeProperty(role.customProperty)
   document.body.style.removeProperty('--dsh-deepcraft-wallpaper-visibility')
   document.body.style.removeProperty('--dsh-deepcraft-wallpaper-blur')
+  document.body.style.removeProperty(PAPER_FADE_VAR)
   document.body.style.removeProperty(SUNLIGHT_STRENGTH_VAR)
   document.body.style.removeProperty(BACKGROUND_OPACITY_VAR)
 }

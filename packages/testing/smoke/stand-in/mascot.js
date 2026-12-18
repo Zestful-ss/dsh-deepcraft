@@ -41,6 +41,12 @@
         status.set(id, Object.assign({ running: false, pendingInteraction: undefined, completionUnread: false }, entry))
         notify(statusListeners)
       },
+      /** A running tool call on the open turn, without a streaming assistant step. */
+      setTool: function (name) {
+        var turn = { turn: 1, status: 'open', steps: [] }
+        snapshot = { timeline: { turnOrder: [1], turns: new Map([[1, turn]]) }, legacy: { runningCalls: name === null ? [] : [{ turn: 1, name: String(name), argsRaw: '' }] } }
+        notify(chatListeners)
+      },
       /** The open turn: `newest` is its streaming step's newest block kind, or null for a closed turn. */
       setTurn: function (newest) {
         var steps = newest === undefined ? [] : [{ step: 1, data: { get: function (kind) {

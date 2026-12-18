@@ -5,5 +5,10 @@
   "mascotOff": { "zh": "关闭", "en": "Off" },
   "mascotScopeTitle": { "zh": "出现位置", "en": "Where it appears" },
   "mascotScopeHome": { "zh": "首页", "en": "Home" },
-  "mascotScopeAll": { "zh": "首页与对话", "en": "Home and conversation" }
+  "mascotScopeAll": { "zh": "首页与对话", "en": "Home and conversation" },
+  "mascotToolCommand": { "zh": "运行命令", "en": "Running a command" },
+  "mascotToolComputer": { "zh": "操作电脑", "en": "Using the desktop" },
+  "mascotToolEdit": { "zh": "编辑文件", "en": "Editing files" },
+  "mascotToolSearch": { "zh": "查找资料", "en": "Searching" },
+  "mascotToolRead": { "zh": "读取文件", "en": "Reading files" }
 }

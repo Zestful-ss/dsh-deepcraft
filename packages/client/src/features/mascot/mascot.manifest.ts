@@ -9,6 +9,7 @@ export default {
   pref: 'mascot',
   prefValues: [MASCOT_BRAND],
   stylesheets: [
+    { file: 'mascot-bubble.css', rank: 364 },
     { file: 'petdex.css', rank: 365 },
     { file: 'island.css', rank: 366 },
   ],

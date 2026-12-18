@@ -4,6 +4,24 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">新增功能</h3>
+
+- 内置壁纸新增 Evergarden 自由诗第 01 期的四张公开许可静态预览，并附 CC BY-SA 4.0 署名与修改说明。
+- 宠物识别终端命令、电脑操作、文件编辑、搜索与读取等运行中工具，并在旁边显示对应状态气泡。
+- 新增纸张质感强度滑块，可在 50% 到 150% 之间调节宣纸、棉纸与细颗粒的浓淡。
+- 新增动态壁纸随机起始相位与树影光影时段（正午、晨光、暮色或随机）。
+- 上传壁纸前显示文件名、尺寸、比例、体积与画面预览，并在浏览器端拦截超限文件后再确认上传。
+
+<h3 id="en-unreleased">New Features</h3>
+
+- Add the four openly licensed Free Verse Issue 01 static previews from Evergarden to the bundled wallpapers, with CC BY-SA 4.0 attribution and modification notes.
+- Let the pet recognise running terminal commands, desktop actions, file edits, searches and reads, and name the active tool in a status bubble.
+- Add a Paper texture strength slider that scales the rice, cotton and fine grain textures from 50% to 150%.
+- Add a random starting phase for dynamic wallpapers and a light time choice for sunlit leaf shadows: noon, morning, dusk or random.
+- Show a picked wallpaper's name, dimensions, aspect ratio, size and picture preview before upload, rejecting oversized files in the browser and confirming the upload before sending.
+
 ## [0.53.0] - 2026-12-16
 
 [中文](#cn-0.53.0) | [English](#en-0.53.0)

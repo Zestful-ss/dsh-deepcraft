@@ -8,7 +8,7 @@ export default {
   stylesheets: [{ file: 'smooth-caret.css', rank: 372 }],
   settingsRows: [{
     tab: 'appearance',
-    rank: 72,
+    rank: 73,
     pref: 'smoothCaret',
     title: 'smoothCaretTitle',
     desc: 'smoothCaretDesc',

@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-18",
+  "group": "new",
+  "order": 2,
+  "external": false,
+  "zh": "新增纸张质感强度滑块，可在 50% 到 150% 之间调节宣纸、棉纸与细颗粒的浓淡。",
+  "en": "Add a Paper texture strength slider that scales the rice, cotton and fine grain textures from 50% to 150%."
+}

@@ -245,7 +245,7 @@ export function brandRows(view: SettingsView): SettingsRow[] {
   ]
   return [
     {
-      rank: 50,
+      rank: 51,
       node: controls.row(
         'brandName',
         copy('brandNameTitle'),
@@ -254,7 +254,7 @@ export function brandRows(view: SettingsView): SettingsRow[] {
       ),
     },
     {
-      rank: 51,
+      rank: 52,
       node: controls.row(
         'brandMark',
         copy('brandMarkTitle'),
@@ -263,7 +263,7 @@ export function brandRows(view: SettingsView): SettingsRow[] {
       ),
     },
     {
-      rank: 52,
+      rank: 53,
       node: controls.row(
         'brandWordmark',
         copy('brandWordmarkTitle'),
@@ -272,7 +272,7 @@ export function brandRows(view: SettingsView): SettingsRow[] {
       ),
     },
     {
-      rank: 53,
+      rank: 54,
       node: controls.row(
         'brandInk',
         copy('brandInkTitle'),

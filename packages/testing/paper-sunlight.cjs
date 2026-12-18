@@ -19,7 +19,12 @@ const label = ({ zh, en }) => new RegExp(`^(?:${[zh, en].map(text => text.replac
 const SKIN = {
   appearance: label(settingsCopy.tabAppearance),
   paper: label(settingsCopy.paperTextureTitle),
+  paperStrength: label(settingsCopy.paperStrengthTitle),
   sunlight: label(sunlightCopy.sunlightTitle),
+  time: label(sunlightCopy.sunlightTimeTitle),
+  noon: label(sunlightCopy.sunlightTimeNoon),
+  morning: label(sunlightCopy.sunlightTimeMorning),
+  dusk: label(sunlightCopy.sunlightTimeDusk),
   strength: label(sunlightCopy.sunlightStrengthTitle),
   animation: label(settingsCopy.motionTitle),
   reduced: label(settingsCopy.motionReduced),
@@ -46,6 +51,7 @@ function readSurface() {
     const style = getComputedStyle(span)
     return {
       image: style.backgroundImage !== 'none' || style.maskImage !== 'none',
+      background: style.backgroundImage,
       animation: style.animationName,
       duration: style.animationDuration,
       delay: style.animationDelay,
@@ -54,6 +60,8 @@ function readSurface() {
   })
   return {
     paper: document.body.getAttribute('data-dsh-deepcraft-paper'),
+    paperStrength: document.body.getAttribute('data-dsh-deepcraft-paper-strength'),
+    paperFade: document.body.style.getPropertyValue('--dsh-deepcraft-paper-fade').trim(),
     palette: document.body.getAttribute('data-dsh-deepcraft-palette'),
     dark: document.body.hasAttribute('data-ds-dark-theme'),
     root: rootStyle?.backgroundImage ?? null,
@@ -69,6 +77,7 @@ function readSurface() {
     media: document.body.getAttribute('data-dsh-deepcraft-wallpaper-media'),
     dynamic: document.body.hasAttribute('data-dsh-deepcraft-dynamic-wallpaper'),
     sunlight: document.body.getAttribute('data-dsh-deepcraft-sunlight'),
+    sunlightTime: layer === null ? null : layer.getAttribute('data-dsh-deepcraft-sunlight-time'),
     layer: layer !== null,
     layerBehindShell: layer !== null && root !== null && layer.parentElement === root &&
       rootStyle.isolation === 'isolate' && getComputedStyle(layer).zIndex === '-1',
@@ -150,11 +159,31 @@ function paperSunlightScenario({ check }) {
         read.grades[value] = await page.evaluate(readSurface)
       }
 
+      read.paperDefault = await page.evaluate(readSurface)
+      await setAmount(page, SKIN.paperStrength, 0.5)
+      read.paperLow = await page.evaluate(readSurface)
+      await setAmount(page, SKIN.paperStrength, 1.5)
+      read.paperHigh = await page.evaluate(readSurface)
+      await setAmount(page, SKIN.paperStrength, 1)
+      read.paperRestored = await page.evaluate(readSurface)
+
       read.sunlightOff = await page.evaluate(readSurface)
       await pickMotion(page, SKIN.always)
       await setSunlight(page, true)
       read.sunlightOn = await page.evaluate(readSurface)
       read.sway = await recordSway(page)
+      await rowTitled(page, SKIN.time).getByRole('button', { name: SKIN.morning }).click()
+      await waitSaved(page)
+      await page.waitForTimeout(200)
+      read.sunlightMorning = await page.evaluate(readSurface)
+      await rowTitled(page, SKIN.time).getByRole('button', { name: SKIN.dusk }).click()
+      await waitSaved(page)
+      await page.waitForTimeout(200)
+      read.sunlightDusk = await page.evaluate(readSurface)
+      await rowTitled(page, SKIN.time).getByRole('button', { name: SKIN.noon }).click()
+      await waitSaved(page)
+      await page.waitForTimeout(200)
+      read.sunlightNoon = await page.evaluate(readSurface)
 
       const slider = rowTitled(page, SKIN.strength).locator('input[type="range"]')
       const initialStrength = Number(await slider.inputValue())
@@ -256,6 +285,14 @@ function paperSunlightScenario({ check }) {
         grades.off?.paper === 'off' && noTexture(grades.off?.root) && noTexture(grades.off?.column) &&
           !texture(grades.off?.before.image),
         JSON.stringify({ root: grades.off?.root, column: grades.off?.column, before: grades.off?.before })))
+      checks.push(check('纸感强度 50% 与 150% 通过交叉淡出缩放，100% 回到原纹理',
+        read.paperDefault?.paperStrength === null && read.paperDefault?.root === read.factory?.root &&
+          read.paperLow?.paperStrength === 'low' && read.paperLow?.paperFade === '50.0000%' &&
+          read.paperLow?.root?.includes('cross-fade') === true &&
+          read.paperHigh?.paperStrength === 'high' && read.paperHigh?.paperFade === '0.0000%' &&
+          read.paperHigh?.root?.includes('cross-fade') === true && read.paperHigh?.root !== read.factory?.root &&
+          read.paperRestored?.paperStrength === null && read.paperRestored?.root === read.factory?.root,
+        JSON.stringify({ low: read.paperLow?.paperFade, high: read.paperHigh?.paperFade, default: read.paperDefault?.paperStrength })))
       const overWallpaper = (reading) => reading?.layerBehindShell === true && texture(reading.root) &&
         noTexture(reading.column) && !reading.before.drawn
       checks.push(check('浅色静态壁纸上纸纹只在页面根绘制，树影位于内容下方',
@@ -289,6 +326,13 @@ function paperSunlightScenario({ check }) {
         sharedGround(read.sunlightOn, 1) && sharedGround(read.sunlightWithOpacity, 0.55),
         JSON.stringify({ full: read.sunlightOn, partial: read.sunlightWithOpacity })))
       const dapples = read.sunlightOn?.dapples ?? []
+      checks.push(check('树影时段切换落角与位移，正午恢复默认',
+        read.sunlightOn?.sunlightTime === 'noon' && read.sunlightMorning?.sunlightTime === 'morning' &&
+          read.sunlightDusk?.sunlightTime === 'dusk' && read.sunlightNoon?.sunlightTime === 'noon' &&
+          new Set(read.sunlightOn?.dapples?.map(d => d.background)).size === 3 &&
+          read.sunlightMorning?.dapples?.every((d, i) => d.background !== read.sunlightOn?.dapples?.[i]?.background) === true &&
+          read.sunlightDusk?.dapples?.every((d, i) => d.background !== read.sunlightMorning?.dapples?.[i]?.background) === true,
+        JSON.stringify({ times: [read.sunlightOn?.sunlightTime, read.sunlightMorning?.sunlightTime, read.sunlightDusk?.sunlightTime, read.sunlightNoon?.sunlightTime] })))
       checks.push(check('树影开启后绘制三片错相摆动的光斑',
         read.sunlightOn?.layerBehindShell === true && dapples.length === 3 &&
           dapples.every(d => d.image && /^dsh-deepcraft-sunlight-sway-/.test(d.animation) && d.duration !== '0s') &&

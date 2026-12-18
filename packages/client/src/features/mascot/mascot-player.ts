@@ -1,9 +1,11 @@
 import { COMPOSER_STACK, conversationSessionId, findComposerCard, findComposerSeat, findConversationSession, findHeroRoot } from '@dsh-deepcraft/engine/host'
 import { CHAIN_OVERLAY_FALLBACK_ATTRIBUTE, PHASE_ATTRIBUTE } from '@dsh-deepcraft/contracts/dom'
 import { motionReduced, readPrefs } from '../../core/prefs'
+import { featureCopy } from '../../core/i18n'
 import { createMascotSignals } from './mascot-signals'
+import COPY from './mascot.copy.json'
 import type { PetdexState } from '@dsh-deepcraft/contracts/pets'
-import type { MascotMoment } from './mascot-signals'
+import type { MascotMoment, MascotToolKind } from './mascot-signals'
 import { decideStage, finishStage, freshStage, nextDecisionAt, switchSettles, takeMoment } from './mascot-stage'
 import { playPetSound, soundOfMoment } from './pet-sound'
 import type { MascotPick, PlayMode } from './mascot-stage'
@@ -132,11 +134,19 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
   const SHEETS = character.sheets
   /** CSS pixels per atlas pixel: a Petdex atlas is drawn to the composer's own size. */
   const UNIT = character.scale
+  const TOOL_COPY: Readonly<Record<MascotToolKind, keyof typeof COPY>> = {
+    command: 'mascotToolCommand',
+    computer: 'mascotToolComputer',
+    edit: 'mascotToolEdit',
+    search: 'mascotToolSearch',
+    read: 'mascotToolRead',
+  }
 
   /** The nodes the mascot is drawn with, built once per generation. */
   let root: HTMLElement | null = null
   let sprite: HTMLElement | null = null
   let strip: HTMLElement | null = null
+  let bubble: HTMLElement | null = null
   /** The signal reader, created when the mascot first stands somewhere. */
   let signals: ReturnType<typeof createMascotSignals> | null = null
 
@@ -176,6 +186,8 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
     sprite.appendChild(strip)
     character.decorate?.(sprite, strip)
     built.appendChild(sprite)
+    bubble = buildElement('span', 'dsh-deepcraft-mascot-bubble')
+    built.appendChild(bubble)
     const hit = buildElement('span', `${PREFIX}-hit`)
     hit.addEventListener('pointerdown', onPressStart)
     hit.addEventListener('pointermove', onPressMove)
@@ -378,7 +390,18 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
         }
       }
     }
+    updateBubble()
     schedule(now, switching && !settled)
+  }
+
+  /** Name the running tool family while the working level itself is the state on screen. */
+  function updateBubble() {
+    if (bubble === null) return
+    const level = stage.level
+    const tool = level?.state === 'working' && level.tool !== undefined && stage.current !== null && stage.current.priority === level.priority
+      ? level.tool
+      : null
+    bubble.textContent = tool === null ? '' : featureCopy(COPY, TOOL_COPY[tool])
   }
 
   function show(root: HTMLElement, strip: HTMLElement, next: MascotPick, now: number) {
@@ -513,6 +536,7 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
     root = null
     sprite = null
     strip = null
+    bubble = null
   }
 
   return { sync, release, onActivity, dispose }

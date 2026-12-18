@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { mascotLevel } from './mascot-signals'
+import { mascotLevel, toolKindOf } from './mascot-signals'
 import type { MascotReading } from './mascot-signals'
 import type { HostSessionListSnapshot } from '@dsh-deepcraft/contracts/services'
 
@@ -21,6 +21,7 @@ function reading(fields: Partial<MascotReading> & { statuses?: Record<string, St
     list: fields.list ?? null,
     compacting: fields.compacting ?? false,
     phase: fields.phase ?? null,
+    tool: fields.tool ?? null,
   }
 }
 
@@ -57,6 +58,21 @@ test('the turn\'s phase decides between work and thought; a running session with
   expect(mascotLevel(reading({ sessionId: 'a', list: sessions, phase: 'thinking' })).state).toBe('thinking')
   expect(mascotLevel(reading({ sessionId: 'a', list: sessions })).state).toBe('thinking')
   expect(mascotLevel(reading({ sessionId: 'a', list: list([{ id: 'a' }]) })).state).toBe('idle')
+})
+
+test('a running tool call names its family while the working level stands', () => {
+  expect(toolKindOf('bash')).toBe('command')
+  expect(toolKindOf('terminal_send')).toBe('command')
+  expect(toolKindOf('cua_run_code')).toBe('computer')
+  expect(toolKindOf('apply_patch')).toBe('edit')
+  expect(toolKindOf('web_search')).toBe('search')
+  expect(toolKindOf('read_image')).toBe('read')
+  expect(toolKindOf('todo_write')).toBeNull()
+  expect(toolKindOf(undefined)).toBeNull()
+  const sessions = list([{ id: 'a', running: true }])
+  expect(mascotLevel(reading({ sessionId: 'a', list: sessions, phase: 'working', tool: 'command' }))).toMatchObject({
+    state: 'working', animation: 'typing', priority: 3, tool: 'command',
+  })
 })
 
 test('the live status outranks the list\'s summary of whether a session runs', () => {

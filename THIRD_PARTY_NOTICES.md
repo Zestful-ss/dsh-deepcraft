@@ -72,13 +72,27 @@ with `cindy-` are Cindy's own artwork (`makecindy/cindy`), Apache-2.0.
 
 Source: <https://github.com/makecindy/cindy>
 
+## Evergarden Free Verse wallpapers
+
+The four bundled wallpapers with ids `freeverse-aerial-sea-waves`,
+`freeverse-lagodekhi-falls`, `freeverse-rehberge-snow` and
+`freeverse-svartifoss-falls` are static previews derived from the "Free Verse
+— Issue 01 · Nature Soundscapes" entries published by Evergarden
+(`Evergarden Free Verse`, <https://evergarden.day>). The source previews are
+licensed CC BY-SA 4.0; these WebP copies were converted from the official
+1280×720 JPEG thumbnails for static use and remain under CC BY-SA 4.0. The
+original scene packages, audio and application runtime are not included.
+
+License: <https://creativecommons.org/licenses/by-sa/4.0/>
+
 ## HanaAgent design values
 
 The `evergarden` palette's light-theme colours — the warm paper ground,
 seal-blue accent and warm-ink borders — and the paper grain tile under
 `packages/assets/src/theme/paper-texture.png` carry the visual system of
 HanaAgent (`liliMozi/openhanako`), Apache-2.0, as ported from its
-historical CSS. The dark theme's values instead reference measurements taken
+historical CSS. `packages/assets/src/theme/paper-texture-strong.png` is a 1.5×
+alpha derivative of that tile used by the paper strength control. The dark theme's values instead reference measurements taken
 of the system's newer release, cross-checked against Evergarden 1.3.41's
 midnight, whose values agree; neither application is distributed here and
 nothing here relicenses them. The cotton and fine-grain

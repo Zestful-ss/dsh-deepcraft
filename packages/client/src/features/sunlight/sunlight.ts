@@ -1,7 +1,8 @@
 import { readPrefs, subscribePrefs } from '../../core/prefs'
-import { PALETTE_ATTR, PALETTE_HOST } from '../../constants'
+import { PALETTE_ATTR, PALETTE_HOST, SUNLIGHT_TIME_DUSK, SUNLIGHT_TIME_MORNING, SUNLIGHT_TIME_NOON, SUNLIGHT_TIME_RANDOM } from '../../constants'
 import { buildLayer } from '../../shared/body-mount'
 import { subscribeMutations } from '@dsh-deepcraft/engine/bus'
+import { setAttributeIfChanged } from '@dsh-deepcraft/engine/dom'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { FeatureUi } from '../../core/feature'
 import type manifest from './sunlight.manifest'
@@ -21,11 +22,17 @@ import type manifest from './sunlight.manifest'
  */
 const LAYER_ATTR = 'data-dsh-deepcraft-sunlight-layer'
 const SHOWN_ATTR = 'data-dsh-deepcraft-sunlight-shown'
+/** The light time the layer carries; the stylesheet keys its angle and offset on it. */
+const TIME_ATTR = 'data-dsh-deepcraft-sunlight-time'
 /** The layer's three drawings, from near to faint. */
 const DAPPLES = ['a', 'b', 'c'] as const
+/** The three fixed light times a random choice selects between. */
+const LIGHT_TIMES = [SUNLIGHT_TIME_NOON, SUNLIGHT_TIME_MORNING, SUNLIGHT_TIME_DUSK] as const
 
 export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   let layer: HTMLElement | null = null
+  let chosenFor: string | null = null
+  let chosenTime: string = SUNLIGHT_TIME_NOON
   let alive = true
 
   /**
@@ -52,12 +59,20 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
       root.appendChild(layer)
       document.body.setAttribute(SHOWN_ATTR, '')
     }
+    if (prefs.sunlightTime !== chosenFor) {
+      chosenFor = prefs.sunlightTime
+      chosenTime = prefs.sunlightTime === SUNLIGHT_TIME_RANDOM
+        ? LIGHT_TIMES[Math.floor(Math.random() * LIGHT_TIMES.length)]
+        : prefs.sunlightTime
+    }
+    setAttributeIfChanged(layer, TIME_ATTR, chosenTime)
   }
 
   function remove() {
     if (layer === null) return
     layer.remove()
     layer = null
+    chosenFor = null
     document.body.removeAttribute(SHOWN_ATTR)
   }
 

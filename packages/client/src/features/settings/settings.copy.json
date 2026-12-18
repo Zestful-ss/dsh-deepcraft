@@ -211,6 +211,18 @@
     "zh": "细颗粒",
     "en": "Fine grain"
   },
+  "paperStrengthTitle": {
+    "zh": "纸张质感强度",
+    "en": "Paper texture strength"
+  },
+  "paperStrengthDesc": {
+    "zh": "在选定纸感上调节纹理的浓淡，50% 到 150%。",
+    "en": "How strongly the chosen paper grain reads, from 50% to 150%."
+  },
+  "paperStrengthPercent": {
+    "zh": "{value}%",
+    "en": "{value}%"
+  },
   "unavailable": {
     "zh": "ERROR : 设置存储服务异常，改动不会被保存。",
     "en": "The settings store is unavailable, so changes will not be saved."

@@ -29,6 +29,7 @@
 | [D88](D88-functional-colors-paper-and-sunlight-independent.md) | 功能色彩、纸感与树影独立于壁纸取色 |  |
 | [D89](D89-long-text-interactions.md) | 长文本交互限定接回 |  |
 | [D90](D90-conversation-progress.md) | 会话过程显示限定接回 |  |
+| [D91](D91-free-verse-wallpapers.md) | 自由诗壁纸以公开许可静态预览进入内置壁纸 |  |
 
 ## 作废的编号
 

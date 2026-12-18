@@ -7,7 +7,12 @@ export interface MascotLevel {
   state: string
   animation: string
   priority: number
+  /** The running tool family the bubble names while the working state stands. */
+  tool?: MascotToolKind
 }
+
+/** The tool families the mascot names in its status bubble. */
+export type MascotToolKind = 'command' | 'computer' | 'edit' | 'search' | 'read'
 
 /** A one-off moment that ends a piece of work. */
 export type MascotMoment = 'error' | 'attention'
@@ -25,6 +30,8 @@ export interface MascotReading {
   compacting: boolean
   /** The followed session's open turn; null when none is open or nothing is followed. */
   phase: MascotTurnPhase | null
+  /** The running tool family while the open turn waits on a tool call. */
+  tool?: MascotToolKind | null
 }
 
 const IDLE: MascotLevel = { state: 'idle', animation: 'idle', priority: 1 }
@@ -55,9 +62,38 @@ function subagentsOf(id: string, list: HostSessionListSnapshot | null): HostSuba
   return Array.isArray(catalog) ? catalog as HostSubagentEntry[] : []
 }
 
-/** One working animation per crowd size. */
-function working(busy: number): MascotLevel {
-  return { state: 'working', animation: busy >= 3 ? 'building' : busy === 2 ? 'music' : 'typing', priority: 3 }
+/** One working animation per crowd size, carrying the running tool family when one is known. */
+function working(busy: number, tool?: MascotToolKind | null): MascotLevel {
+  return {
+    state: 'working',
+    animation: busy >= 3 ? 'building' : busy === 2 ? 'music' : 'typing',
+    priority: 3,
+    ...(tool === undefined || tool === null ? {} : { tool }),
+  }
+}
+
+/** The shell, terminal and PTY wire names the host registers. */
+const COMMAND_TOOLS = ['bash', 'pwsh', 'shell', 'exec', 'run_command'] as const
+/** The edit family, including the editor tool's own name. */
+const EDIT_TOOLS = ['write', 'edit', 'apply_patch', 'str_replace_editor'] as const
+/** The search family, local and web. */
+const SEARCH_TOOLS = ['glob', 'grep', 'web_search', 'web_fetch'] as const
+/** The read family. */
+const READ_TOOLS = ['read', 'read_image', 'document_render'] as const
+
+/**
+ * What kind of work a running wire tool name names; null for a tool outside
+ * the named families, which keeps the generic working animation and no bubble.
+ */
+export function toolKindOf(name: string | undefined): MascotToolKind | null {
+  if (name === undefined || name === '') return null
+  const tool = name.toLowerCase()
+  if (tool.startsWith('terminal_') || COMMAND_TOOLS.some(entry => tool === entry || tool.endsWith(`_${entry}`))) return 'command'
+  if (tool === 'cua' || tool.startsWith('cua_') || /(^|_)computer(_|$)/.test(tool)) return 'computer'
+  if (EDIT_TOOLS.some(entry => tool === entry) || tool.endsWith('_apply_patch') || tool.endsWith('_str_replace_editor')) return 'edit'
+  if (SEARCH_TOOLS.some(entry => tool === entry)) return 'search'
+  if (READ_TOOLS.some(entry => tool === entry)) return 'read'
+  return null
 }
 
 /**
@@ -91,7 +127,7 @@ export function mascotLevel(reading: MascotReading): MascotLevel {
     if (isRunning(subagents[i].id, status, list)) juggling++
   }
   if (juggling > 0) return { state: 'juggling', animation: juggling >= 2 ? 'conducting' : 'music', priority: 4 }
-  if (reading.phase === 'working') return working(Math.max(1, busy))
+  if (reading.phase === 'working') return working(Math.max(1, busy), reading.tool)
   if (reading.phase === 'thinking' || isRunning(sessionId, status, list)) return THINKING
   return IDLE
 }
@@ -170,16 +206,17 @@ export function createMascotSignals(ctx: HostContext, onMoment: (moment: MascotM
   /**
    * What the open turn is doing: `thinking` while the model reasons or has
    * not answered yet, `working` while it writes an answer or a tool call
-   * and while its tool calls run; null when no turn is open.
+   * and while its tool calls run; null when no turn is open. A running tool
+   * call also names its family for the mascot's status bubble.
    */
-  function turnPhase(snapshot: HostChatSnapshot): MascotTurnPhase | null {
+  function turnActivity(snapshot: HostChatSnapshot): { phase: MascotTurnPhase, tool: MascotToolKind | null } | null {
     const order = snapshot.timeline.turnOrder
     const turn = order.length === 0 ? undefined : snapshot.timeline.turns.get(order[order.length - 1])
     if (turn === undefined || turn.status !== 'open') return null
     const activity = readTurnActivity(snapshot, turn)
-    if (activity === null) return 'thinking'
-    if (activity.kind === 'tools') return 'working'
-    return activity.newest === null || activity.newest === 'reasoning' ? 'thinking' : 'working'
+    if (activity === null) return { phase: 'thinking', tool: null }
+    if (activity.kind === 'tools') return { phase: 'working', tool: toolKindOf(activity.call.name) }
+    return { phase: activity.newest === null || activity.newest === 'reasoning' ? 'thinking' : 'working', tool: null }
   }
 
   /**
@@ -190,12 +227,14 @@ export function createMascotSignals(ctx: HostContext, onMoment: (moment: MascotM
    */
   function read(sessionId: string | null): MascotLevel {
     const snapshot = sessionId === null ? null : chatSnapshot()
+    const turn = snapshot === null ? null : turnActivity(snapshot)
     return mascotLevel({
       sessionId,
       status: statusOf(),
       list: listOf(),
       compacting: compactions.size > 0,
-      phase: snapshot === null ? null : turnPhase(snapshot),
+      phase: turn === null ? null : turn.phase,
+      tool: turn === null ? null : turn.tool,
     })
   }
 

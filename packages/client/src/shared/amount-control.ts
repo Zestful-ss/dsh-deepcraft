@@ -7,7 +7,7 @@ import type { SettingsRowView } from '../core/feature'
  * the view's write lands on release or a keyboard step.
  */
 export function AmountControl(props: SettingsRowView & {
-  pref: 'wallpaperVisibility' | 'wallpaperBlur' | 'wallpaperVignette' | 'wallpaperGrain' | 'backgroundOpacity' | 'sunlightStrength'
+  pref: 'wallpaperVisibility' | 'wallpaperBlur' | 'wallpaperVignette' | 'wallpaperGrain' | 'backgroundOpacity' | 'paperStrength' | 'sunlightStrength'
   min: number
   max: number
   step: number

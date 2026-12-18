@@ -121,6 +121,7 @@
       place: node.parentElement === null ? null : node.parentElement.getAttribute('data-dsh-deepcraft-' + name + '-anchor'),
       frame: offsets === null ? '0px 0px' : offsets[1] + 'px ' + offsets[2] + 'px',
       sheet: getComputedStyle(strip).backgroundImage,
+      bubble: (node.querySelector('.dsh-deepcraft-mascot-bubble') || {}).textContent || '',
     }
   }
 

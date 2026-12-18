@@ -90,6 +90,11 @@ test('the paper texture and the leaf shadows clamp to their tables', () => {
   expect(normalizePrefs({ sunlightStrength: -1 }).sunlightStrength).toBe(0)
   expect(normalizePrefs({ sunlightStrength: 0.37 }).sunlightStrength).toBe(0.35)
   expect(normalizePrefs({ sunlightStrength: 'high' }).sunlightStrength).toBe(0.35)
+  expect(defaults.paperStrength).toBe(1)
+  expect(normalizePrefs({ paperStrength: 2 }).paperStrength).toBe(1.5)
+  expect(normalizePrefs({ paperStrength: 0.4 }).paperStrength).toBe(0.5)
+  expect(normalizePrefs({ paperStrength: 0.75 }).paperStrength).toBe(0.75)
+  expect(normalizePrefs({ paperStrength: 'strong' }).paperStrength).toBe(1)
 })
 
 test('"follow the theme" resolves to the Petdex guest, off leaves the chat place, and the retired characters fall back to Petdex', () => {

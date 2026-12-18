@@ -5,9 +5,11 @@ import {
   FONT_UI_ANTHROPIC, FONT_UI_ATKINSON, FONT_UI_FIXEL, FONT_UI_GEIST, FONT_UI_HARMONY, FONT_UI_INTER,
   MOTION_FULL, MOTION_REDUCED, MOTION_SYSTEM,
   MATERIAL_HOST, MATERIAL_REFERENCE, MATERIAL_SHADOWS_FLAT,
-  PAPER_COTTON, PAPER_FINE, PAPER_OFF, PAPER_RICE,
+  PAPER_COTTON, PAPER_FINE, PAPER_OFF, PAPER_RICE, PAPER_STRENGTH_MAX, PAPER_STRENGTH_MIN, PAPER_STRENGTH_STEP,
   PALETTE_ATTR, PALETTE_HOST, SKIN_PALETTES,
 } from '../../constants'
+import { applyPaperStrength } from '../../core/prefs'
+import { AmountControl } from '../../shared/amount-control'
 import { accentRow, brandRows } from './settings-brand'
 import { PALETTE_SWATCHES } from 'virtual:dsh-deepcraft/generated'
 import { copy } from './copy'
@@ -261,6 +263,21 @@ export function createSettingsAppearanceTab(): SettingsTab {
       {
         rank: 46,
         node: controls.row('paperTexture', copy('paperTextureTitle'), copy('paperTextureDesc'), controls.segment(paperOptions, prefs.paperTexture, value => { write({ paperTexture: value }) })),
+      },
+      {
+        rank: 47,
+        node: controls.subRow('paperStrength', copy('paperStrengthTitle'), copy('paperStrengthDesc'), React.createElement(AmountControl, {
+          prefs,
+          write,
+          disabled: prefs.paperTexture === PAPER_OFF,
+          pref: 'paperStrength',
+          min: PAPER_STRENGTH_MIN,
+          max: PAPER_STRENGTH_MAX,
+          step: PAPER_STRENGTH_STEP,
+          unit: '',
+          format: value => copy('paperStrengthPercent', { value: Math.round(value * 100) }),
+          onDraft: value => applyPaperStrength(value, prefs.paperTexture),
+        }), prefs.paperTexture !== PAPER_OFF),
       },
       ...brandRows(view),
     ]

@@ -36,6 +36,7 @@ const { setOpacity } = require('./surface-opacity.cjs')
 const { walkTint, tintChecks } = require('./wallpaper-tint.cjs')
 const { PNG_BASE64, uploadPng } = require('./media-fixture.cjs')
 const { builtinAssetPath, holdRoute, isSourceWrite, putFile, requestVersion, sendStaleWrite, until, versionIs, waitFor, waitResponse, waitSaved, withOpenWallpaperVideo, withWallpaperDeletionFault } = require('./wallpaper-routes.cjs')
+const { confirmPendingUpload, pendingPreviewCheck } = require('./wallpaper-pending.cjs')
 
 /** The routes under test (packages/contracts/src/routes.ts). */
 const ROUTES = { status: '/dsh-deepcraft/wallpaper', file: '/dsh-deepcraft/wallpaper/file', mutate: '/api/settings/mutate' }
@@ -99,7 +100,7 @@ async function pickBuiltin(page, name) {
 async function pickFile(page, file) {
   await wallpaperRow(page)
   await page.locator('.dsh-deepcraft-settings-wallpaper-buttons input[type="file"]').setInputFiles(file)
-  await page.waitForTimeout(600)
+  return confirmPendingUpload(page)
 }
 
 /**
@@ -118,6 +119,7 @@ async function pickBundledVideo(page, asset) {
     input.files = transfer.files
     input.dispatchEvent(new Event('change', { bubbles: true }))
   }, asset)
+  await confirmPendingUpload(page)
   let version
   await until(async () => {
     const file = (await statusOf(page)).wallpaper
@@ -345,7 +347,7 @@ function wallpaperScenario({ check }) {
         await page.locator(SETTINGS_PAGE).waitFor({ state: 'hidden' })
         const replacement = await page.request.get(new URL(assetPath, page.url()).href)
         if (!replacement.ok()) throw new Error(`the bundled WebP returned HTTP ${replacement.status()}`)
-        await pickFile(page, { name: 'replacement.webp', mimeType: 'image/webp', buffer: await replacement.body() })
+        read.pending = await pickFile(page, { name: 'replacement.webp', mimeType: 'image/webp', buffer: await replacement.body() })
         const whileHeld = (await statusOf(page)).wallpaper?.version
         await reopening.release()
         let replacementVersion
@@ -613,6 +615,7 @@ function wallpaperScenario({ check }) {
         check('文件按自己的类型存进宿主半边，状态里带类型与版本',
           read.upload.status === 200 && read.status?.wallpaper?.type === 'image/png' && typeof read.status?.wallpaper?.version === 'string',
           JSON.stringify({ upload: read.upload.status, status: read.status })),
+        pendingPreviewCheck(check, read.pending),
         check('来源开到自定义后，画布底层画的是这份文件',
           read.on?.attribute === 'custom' && read.on?.mount === 'image' && (read.on?.image ?? '').includes(ROUTES.file) && (read.on?.painted ?? 'none') !== 'none',
           JSON.stringify(read.on)),

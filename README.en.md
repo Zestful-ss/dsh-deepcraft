@@ -19,15 +19,15 @@ The palette comes from the Evergarden visual system. Light is a `#F8F4ED` warm p
 
 The functional colours cover the model, thinking, tool, subagent, context, authorization, task and warning states and stay independent of a custom accent. In the conversation the assistant's prose, quotes, tool cards and code blocks each keep their own layer, and the code keeps syntax highlighting.
 
-A wallpaper can be one of the bundled stills and videos or an image or video of your own, with visibility, blur, playback, filter, vignette and grain all adjustable. "Wallpaper accent" only retunes the backdrop veil and the glass panes. User bubbles have their own base colour that follows a custom accent, and changing the wallpaper does not change what that colour is based on.
+A wallpaper can be one of the bundled stills and videos or an image or video of your own, with visibility, blur, playback, filter, vignette and grain all adjustable. The bundled set includes the four openly licensed Free Verse Issue 01 previews from Evergarden (CC BY-SA 4.0); picking your own file first shows its name, dimensions, aspect ratio, size and a picture preview. Dynamic wallpapers offer aurora drift, nebula flow and lumen lattice, with an option to randomise each starting phase. "Wallpaper accent" only retunes the backdrop veil and the glass panes. User bubbles have their own base colour that follows a custom accent, and changing the wallpaper does not change what that colour is based on.
 
 The Appearance tab also carries a material layer independent of the palette, the soft 4 / 6 / 8 / 12 / 14px corners, paper shadows or flat strokes, 150 / 200 / 250ms motion, glass panes and ambient light, each able to fall back to the host.
 
 The same tab takes your own mark, wordmark, accent colour and pet, and the mark and the pet keep their identity under every palette.
 
-Under "Settings → DeepCraft → Appearance" the atmosphere preferences sit together. "Paper texture" offers off, rice paper, cotton and fine grain and can layer over a wallpaper.
+Under "Settings → DeepCraft → Appearance" the atmosphere preferences sit together. "Paper texture" offers off, rice paper, cotton and fine grain and can layer over a wallpaper, with "Paper texture strength" scaling the grain from 50% to 150%.
 
-"Sunlit leaf shadows" is off by default, "Shadow strength" starts at 35%, and the reduced animation choice holds it still.
+"Sunlit leaf shadows" is off by default; "Light time" offers noon, morning, dusk or random for the angle and direction of the dapples; "Shadow strength" starts at 35% and the reduced animation choice holds it still.
 
 "Surface opacity" fades the canvas, paper grain and ambient light when no wallpaper is set and adjusts the veil and glass under a wallpaper. The composer adds a prism rim and a smooth caret.
 
@@ -60,7 +60,7 @@ Light is a `#F8F4ED` warm paper ground with a `#456A80` accent and buttons and w
 
 ### Pets
 
-- The pet standing on the input area is one choice, changed by neither palette nor brand: Whaledou by default, or one of the ten island companions shipped with the plugin — Cindy, Annie, Black Cat, Boli, Chaku, Erika, Muffin, Pululu, Tarara and Apple Girl, drawn for the open-source app Cindy (Apache-2.0) — or another character from the Petdex library through "Chat pet package", or off — and it can be kept to the home page.
+- The pet standing on the input area is one choice, changed by neither palette nor brand: Whaledou by default, or one of the ten island companions shipped with the plugin — Cindy, Annie, Black Cat, Boli, Chaku, Erika, Muffin, Pululu, Tarara and Apple Girl, drawn for the open-source app Cindy (Apache-2.0) — or another character from the Petdex library through "Chat pet package", or off — and it can be kept to the home page. While working it recognises terminal commands, desktop actions, file edits, searches and reads and names them in a small status bubble beside the pet.
 - "Chat pet package" in the settings page takes a complete package — a folder, a ZIP or a Petdex link holding `pet.json` and an atlas — keeping the original bytes. The pet art belongs to Petdex and each package's author and is not shipped with this plugin.
 
 ### Long text

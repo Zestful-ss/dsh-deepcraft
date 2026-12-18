@@ -51,7 +51,28 @@ import type { SettingsRowView } from '../../core/feature'
  */
 
 /** One line of this feature's own interface copy. */
-const copy = (key: keyof typeof COPY, params?: { value?: string | number }) => featureCopy(COPY, key, params)
+const copy = (key: keyof typeof COPY, params?: Record<string, string | number>) => featureCopy(COPY, key, params)
+
+/** The picked file waiting for the reader's upload confirmation, with its own object URL. */
+interface PendingWallpaper {
+  file: File
+  url: string
+  video: boolean
+  width: number | null
+  height: number | null
+  settled: boolean
+}
+
+function totalBytes(bytes: number) {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(bytes >= 10 * 1024 * 1024 ? 1 : 2)} MB`
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`
+}
+
+function aspectRatio(width: number, height: number) {
+  const divisor = (a: number, b: number): number => (b === 0 ? a : divisor(b, a % b))
+  const common = divisor(width, height)
+  return `${width / common}:${height / common}`
+}
 
 /** The tile follows the last confirmed file and the latest read failure, including while settings are open. */
 function useWallpaperFile() {
@@ -85,7 +106,45 @@ function WallpaperSourceControl(props: SettingsRowView) {
   const { file, readError } = useWallpaperFile()
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
+  const [pending, setPending] = React.useState<PendingWallpaper | null>(null)
   const picker = React.useRef<HTMLInputElement>(null)
+  React.useEffect(() => {
+    const url = pending?.url
+    return () => { if (url !== undefined) URL.revokeObjectURL(url) }
+  }, [pending?.url])
+  React.useEffect(() => {
+    if (pending === null || pending.settled) return
+    const { url, video } = pending
+    let cancelled = false
+    const settle = (width: number | null, height: number | null) => {
+      if (cancelled) return
+      setPending(previous => previous !== null && previous.url === url
+        ? { ...previous, width: width === 0 ? null : width, height: height === 0 ? null : height, settled: true }
+        : previous)
+    }
+    if (video) {
+      const element = document.createElement('video')
+      element.preload = 'metadata'
+      element.muted = true
+      element.addEventListener('loadedmetadata', () => settle(element.videoWidth, element.videoHeight), { once: true })
+      element.addEventListener('error', () => settle(null, null), { once: true })
+      element.src = url
+      element.load()
+      return () => {
+        cancelled = true
+        element.removeAttribute('src')
+        element.load()
+      }
+    }
+    const image = new Image()
+    image.onload = () => settle(image.naturalWidth, image.naturalHeight)
+    image.onerror = () => settle(null, null)
+    image.src = url
+    return () => {
+      cancelled = true
+      image.src = ''
+    }
+  }, [pending?.url, pending?.settled])
   const run = (pending: Promise<unknown>) => {
     setBusy(true)
     setError(null)
@@ -106,12 +165,25 @@ function WallpaperSourceControl(props: SettingsRowView) {
       setError(copy('wallpaperSize'))
       return
     }
+    setError(null)
+    setPending({
+      file: picked,
+      url: URL.createObjectURL(picked),
+      video: WALLPAPER_TYPES[picked.type] === 'mp4',
+      width: null,
+      height: null,
+      settled: false,
+    })
+  }
+  const confirmUpload = () => {
+    if (pending === null) return
+    const picked = pending.file
     // The pick is the reader's answer from this moment on, not from the
     // moment its settings write lands: a removal still in flight must not
     // close the source over a file the reader is already replacing.
     noteWallpaperAnswer()
     if (props.prefs.wallpaperSource !== WALLPAPER_CUSTOM) props.write({ wallpaperSource: WALLPAPER_CUSTOM })
-    run(uploadWallpaper(picked))
+    run(uploadWallpaper(picked).then(() => { setPending(null) }))
   }
   const source = props.prefs.wallpaperSource
   const builtin = source === WALLPAPER_BUILTIN
@@ -134,6 +206,7 @@ function WallpaperSourceControl(props: SettingsRowView) {
           'aria-pressed': source === value,
           onClick: () => {
             if (source === value) return
+            setPending(null)
             noteWallpaperAnswer()
             props.write({ wallpaperSource: value })
           },
@@ -203,6 +276,48 @@ function WallpaperSourceControl(props: SettingsRowView) {
         }, copy('wallpaperRemove')),
       ),
     ),
+    pending === null ? null : React.createElement(
+      'div',
+      { className: 'dsh-deepcraft-settings-wallpaper-pending' },
+      React.createElement(
+        'div',
+        { className: 'dsh-deepcraft-settings-wallpaper-pending-preview' },
+        pending.video
+          ? React.createElement('video', { src: pending.url, muted: true, playsInline: true, preload: 'metadata' })
+          : React.createElement('img', { src: pending.url, alt: '' }),
+      ),
+      React.createElement(
+        'div',
+        { className: 'dsh-deepcraft-settings-wallpaper-pending-body' },
+        React.createElement('span', { className: 'dsh-deepcraft-settings-wallpaper-pending-name', title: pending.file.name }, pending.file.name),
+        React.createElement('span', { className: 'dsh-deepcraft-settings-wallpaper-pending-info' },
+          !pending.settled
+            ? copy('wallpaperPendingReading')
+            : pending.width !== null && pending.height !== null
+              ? copy('wallpaperPendingMeta', {
+                dimensions: `${pending.width} × ${pending.height}`,
+                ratio: aspectRatio(pending.width, pending.height),
+                size: totalBytes(pending.file.size),
+              })
+              : copy('wallpaperPendingUnknown', { size: totalBytes(pending.file.size) })),
+        React.createElement(
+          'div',
+          { className: 'dsh-deepcraft-settings-wallpaper-pending-actions' },
+          React.createElement('button', {
+            type: 'button',
+            className: 'dsh-deepcraft-settings-wallpaper-button',
+            disabled: busy || props.disabled || !pending.settled,
+            onClick: confirmUpload,
+          }, copy('wallpaperUploadConfirm')),
+          React.createElement('button', {
+            type: 'button',
+            className: 'dsh-deepcraft-settings-wallpaper-button',
+            disabled: busy || props.disabled,
+            onClick: () => setPending(null),
+          }, copy('wallpaperUploadCancel')),
+        ),
+      ),
+    ),
     error !== null || readError !== null
       ? React.createElement('div', { className: 'dsh-deepcraft-settings-wallpaper-error', role: 'alert' }, error ?? readError)
       : null,
@@ -227,6 +342,10 @@ const BUILTIN_WALLPAPERS = [
   'planet-dawn',
   'rose-quartz',
   'silent-orbits',
+  'freeverse-aerial-sea-waves',
+  'freeverse-lagodekhi-falls',
+  'freeverse-rehberge-snow',
+  'freeverse-svartifoss-falls',
 ] as const
 
 /** A selected tile and its source are written together, including during a pending upload removal. */

@@ -160,11 +160,22 @@ export const PAPER_RICE = 'rice'
 export const PAPER_COTTON = 'cotton'
 export const PAPER_FINE = 'fine'
 export const PAPER_TEXTURES = [PAPER_OFF, PAPER_RICE, PAPER_COTTON, PAPER_FINE] as const
+/** How strongly the chosen paper tile reads, from half to one and a half times its shipped strength. */
+export const PAPER_STRENGTH_MIN = 0.5
+export const PAPER_STRENGTH_MAX = 1.5
+export const PAPER_STRENGTH_STEP = 0.25
 
 /** The leaf shadows' strength over the canvas, as an amount from 0 to 1. */
 export const SUNLIGHT_STRENGTH_MIN = 0
 export const SUNLIGHT_STRENGTH_MAX = 1
 export const SUNLIGHT_STRENGTH_STEP = 0.05
+
+/** The light time a sunlit shadow layer reads: a fixed time, or one picked each time it mounts. */
+export const SUNLIGHT_TIME_NOON = 'noon'
+export const SUNLIGHT_TIME_MORNING = 'morning'
+export const SUNLIGHT_TIME_DUSK = 'dusk'
+export const SUNLIGHT_TIME_RANDOM = 'random'
+export const SUNLIGHT_TIMES = [SUNLIGHT_TIME_NOON, SUNLIGHT_TIME_MORNING, SUNLIGHT_TIME_DUSK, SUNLIGHT_TIME_RANDOM] as const
 
 /**
  * The shell's surface opacity toward what stands behind the window, as a
@@ -272,6 +283,8 @@ export const PREFS = {
   wallpaperGalleryId: { type: 'text', default: '', max: 512 },
   /** The canvas theme the `dynamic` source paints. */
   wallpaperDynamicId: { type: 'choice', values: DYNAMIC_WALLPAPERS, default: DYNAMIC_WALLPAPER_AURORA },
+  /** Whether each dynamic wallpaper pass starts at a random phase, or at the fixed start. */
+  wallpaperDynamicRandom: { type: 'boolean', default: false },
   /** Whether to publish the image wallpaper's sampled accent colour. */
   wallpaperAccent: { type: 'boolean', default: true },
   /** The colour treatment baked into an image wallpaper. */
@@ -302,8 +315,12 @@ export const PREFS = {
   recentSessions: { type: 'boolean', default: true },
   /** The paper texture over the canvas; `rice` is the texture the ground has always carried. */
   paperTexture: { type: 'choice', values: PAPER_TEXTURES, default: PAPER_RICE },
+  /** How strongly the chosen paper texture reads; the value reaches the sheet through its own soft and strong tile. */
+  paperStrength: { type: 'number', default: 1, min: PAPER_STRENGTH_MIN, max: PAPER_STRENGTH_MAX, step: PAPER_STRENGTH_STEP },
   /** Sunlit leaf shadows drifting over the window, as a clear day's light through branches. */
   sunlight: { type: 'boolean', default: false },
+  /** The light time that places the leaf shadows, or a random pick each time they mount. */
+  sunlightTime: { type: 'choice', values: SUNLIGHT_TIMES, default: SUNLIGHT_TIME_NOON },
   /** How strongly the leaf shadows read; the value reaches the sheet as `--dsh-deepcraft-sunlight-strength`. */
   sunlightStrength: { type: 'number', default: 0.35, min: SUNLIGHT_STRENGTH_MIN, max: SUNLIGHT_STRENGTH_MAX, step: SUNLIGHT_STRENGTH_STEP },
 } as const satisfies Record<string, PrefSpec>

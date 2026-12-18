@@ -3,7 +3,7 @@
 ## 出处
 
 - **树影**（`sunlight.css`）：本项目自制的三张 SVG 线稿，以蒙版形式内嵌在样式表里，不引用任何第三方素材，也不分发上游光影资产。
-- **纸纹**：浅色宣纸沿用已授权的第三方纸张噪点（HanaAgent `paper-texture.png`，Apache-2.0，见 D87 与 `THIRD_PARTY_NOTICES.md`）；棉纸、细颗粒与深色宣纸纹均为本项目自制的 SVG 纹理。
+- **纸纹**：浅色宣纸沿用已授权的第三方纸张噪点（HanaAgent `paper-texture.png`，Apache-2.0，见 D87 与 `THIRD_PARTY_NOTICES.md`）；`paper-texture-strong.png` 是该纹理透明度放大 1.5 倍的派生档，供纸张质感强度的高档使用；棉纸、细颗粒与深色宣纸纹均为本项目自制的 SVG 纹理。
 
 ## 原理
 

@@ -18,11 +18,11 @@ module.exports = {
     const expected = {
       general: { rows: ['recentSessions', 'subagentModelPicker', 'subagentModelChoice', 'conversationProgress', 'restartNow'], disabled: [] },
       appearance: {
-        rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'mascot', 'chatPet', 'mascotScope', 'materialRadius', 'materialShadow', 'materialMotion', 'materialGlass', 'materialAmbient', 'paperTexture', 'sunlight', 'sunlightStrength', 'brandName', 'brandMark', 'brandWordmark', 'brandInk', 'backgroundOpacity', 'wallpaperSource', 'wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'wallpaperFilter', 'wallpaperVignette', 'wallpaperGrain', 'wallpaperDynamicId', 'prismRim', 'smoothCaret', 'longTextFolding'],
+        rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'mascot', 'chatPet', 'mascotScope', 'materialRadius', 'materialShadow', 'materialMotion', 'materialGlass', 'materialAmbient', 'paperTexture', 'paperStrength', 'sunlight', 'sunlightTime', 'sunlightStrength', 'brandName', 'brandMark', 'brandWordmark', 'brandInk', 'backgroundOpacity', 'wallpaperSource', 'wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'wallpaperFilter', 'wallpaperVignette', 'wallpaperGrain', 'wallpaperDynamicId', 'wallpaperDynamicRandom', 'prismRim', 'smoothCaret', 'longTextFolding'],
         // The shipped source is off (D87: the factory ground carries the
         // paper grain), so every wallpaper child waits for a source; the leaf
-        // shadows' strength waits for their switch.
-        disabled: ['sunlightStrength', 'wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'wallpaperFilter', 'wallpaperVignette', 'wallpaperGrain', 'wallpaperDynamicId'],
+        // shadows' time and strength wait for their switch.
+        disabled: ['sunlightTime', 'sunlightStrength', 'wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'wallpaperFilter', 'wallpaperVignette', 'wallpaperGrain', 'wallpaperDynamicId', 'wallpaperDynamicRandom'],
       },
     }
     check("the restart button registers with the sidebar footer action row", r.restartFooterSlot === true, JSON.stringify(r.restartFooterSlot))
@@ -37,8 +37,8 @@ module.exports = {
         JSON.stringify(page))
     }
     const off = settings.parentsOff || {}
-    check('a sub-row greys out while its parent is off: the accent, the pet, its scope, the leaf shadows\' strength and the wallpaper controls',
-      !!off.appearance && JSON.stringify(off.appearance.disabled) === '["brandAccent","chatPet","mascotScope","sunlightStrength","wallpaperVisibility","wallpaperBuiltinId","wallpaperBlur","wallpaperMotion","wallpaperLite","wallpaperAccent","wallpaperFilter","wallpaperVignette","wallpaperGrain","wallpaperDynamicId"]',
+    check('a sub-row greys out while its parent is off: the accent, the pet, its scope, the leaf shadows\' time and strength and the wallpaper controls',
+      !!off.appearance && JSON.stringify(off.appearance.disabled) === '["brandAccent","chatPet","mascotScope","sunlightTime","sunlightStrength","wallpaperVisibility","wallpaperBuiltinId","wallpaperBlur","wallpaperMotion","wallpaperLite","wallpaperAccent","wallpaperFilter","wallpaperVignette","wallpaperGrain","wallpaperDynamicId","wallpaperDynamicRandom"]',
       JSON.stringify(off))
     const link = settings.link || {}
     const mark = settings.mark || {}

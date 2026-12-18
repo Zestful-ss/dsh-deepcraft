@@ -1,0 +1,23 @@
+/* The pet's status bubble: a quiet paper chip beside the sprite naming the
+   tool family that is running. Empty text hides it; it takes no pointer. */
+body[data-dsh-deepcraft] .dsh-deepcraft-mascot-bubble {
+  position: absolute;
+  right: calc(100% + 4px);
+  bottom: 30px;
+  z-index: 1;
+  max-width: 160px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-overlay, #fff);
+  color: var(--dsw-alias-label-primary, #141413);
+  font-family: var(--dsw-font-family);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-mascot-bubble:empty {
+  display: none;
+}

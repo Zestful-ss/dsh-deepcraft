@@ -18,5 +18,13 @@
   "dynamicWallpaperLattice": {
     "zh": "光格雨",
     "en": "Lumen lattice"
+  },
+  "dynamicWallpaperRandomTitle": {
+    "zh": "随机起始相位",
+    "en": "Random starting phase"
+  },
+  "dynamicWallpaperRandomDesc": {
+    "zh": "每次开启时让极光、星云与光柱从不同位置开始；关闭时从固定相位开始。",
+    "en": "Offset the aurora, nebula and light columns each time the wallpaper starts; off starts from the fixed phase."
   }
 }

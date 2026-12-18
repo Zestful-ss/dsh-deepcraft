@@ -129,6 +129,26 @@
       } catch (error) {
         throw new Error(error.message + ' — ' + JSON.stringify({ now: read(), status: document.body.getAttribute('data-dsh-deepcraft-mascot') }))
       }
+      var waitBubble = async function (pattern, what) {
+        await probe.until(read, function (readings) {
+          var now = readings[readings.length - 1]
+          return now !== null && pattern.test(now.bubble)
+        }, what)
+        return read()
+      }
+      driver.setTool('bash')
+      probe.wakePass()
+      r.petdex.commandBubble = await waitBubble(/^(Running a command|运行命令)$/, 'the command status bubble')
+      driver.setTool('cua_run_code')
+      probe.wakePass()
+      r.petdex.computerBubble = await waitBubble(/^(Using the desktop|操作电脑)$/, 'the computer-use status bubble')
+      driver.setTurn('text')
+      probe.wakePass()
+      await probe.until(read, function (readings) {
+        var now = readings[readings.length - 1]
+        return now !== null && now.bubble === ''
+      }, 'the bubble to clear when the tool finishes')
+      r.petdex.afterTool = read()
       // An approval: the host hides the composer and mounts its panel after it.
       var panel = document.createElement('div')
       panel.setAttribute('data-approval-key', 'smoke')

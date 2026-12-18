@@ -67,6 +67,26 @@
     "zh": "文件超过 100 MB。",
     "en": "The file is larger than 100 MB."
   },
+  "wallpaperPendingReading": {
+    "zh": "正在读取尺寸…",
+    "en": "Reading dimensions…"
+  },
+  "wallpaperPendingMeta": {
+    "zh": "{dimensions} · {ratio} · {size}",
+    "en": "{dimensions} · {ratio} · {size}"
+  },
+  "wallpaperPendingUnknown": {
+    "zh": "尺寸未知 · {size}",
+    "en": "Dimensions unavailable · {size}"
+  },
+  "wallpaperUploadConfirm": {
+    "zh": "确认上传",
+    "en": "Upload wallpaper"
+  },
+  "wallpaperUploadCancel": {
+    "zh": "取消",
+    "en": "Cancel"
+  },
   "wallpaperFailed": {
     "zh": "保存失败：{value}",
     "en": "Saving failed: {value}"
@@ -250,6 +270,22 @@
   "wallpaperBuiltin_silent-orbits": {
     "zh": "Silent Orbits",
     "en": "Silent Orbits"
+  },
+  "wallpaperBuiltin_freeverse-aerial-sea-waves": {
+    "zh": "碧海白浪",
+    "en": "Turquoise Surf"
+  },
+  "wallpaperBuiltin_freeverse-lagodekhi-falls": {
+    "zh": "绿谷林瀑",
+    "en": "Emerald Gorge Cascade"
+  },
+  "wallpaperBuiltin_freeverse-rehberge-snow": {
+    "zh": "松林落雪",
+    "en": "Snowfall in Pine Woods"
+  },
+  "wallpaperBuiltin_freeverse-svartifoss-falls": {
+    "zh": "斯瓦蒂黑岩瀑",
+    "en": "Svartifoss Basalt Falls"
   },
   "backgroundOpacityTitle": {
     "zh": "表面不透明度",

@@ -7,6 +7,30 @@
     "zh": "晴天枝叶间漏下的光斑与影子落在窗内，随微风轻摆；减少动态效果时静止。",
     "en": "Dappled light and shadows from a clear day's branches fall across the window, swaying in a light breeze; the reduced animation choice holds them still."
   },
+  "sunlightTimeTitle": {
+    "zh": "光影时段",
+    "en": "Light time"
+  },
+  "sunlightTimeDesc": {
+    "zh": "光斑落下的角度与方向；随机每次开启或回到外观时重新选择。",
+    "en": "The angle and direction the dapples fall from; random picks again each time the shadows mount."
+  },
+  "sunlightTimeNoon": {
+    "zh": "正午",
+    "en": "Noon"
+  },
+  "sunlightTimeMorning": {
+    "zh": "晨光",
+    "en": "Morning"
+  },
+  "sunlightTimeDusk": {
+    "zh": "暮色",
+    "en": "Dusk"
+  },
+  "sunlightTimeRandom": {
+    "zh": "随机",
+    "en": "Random"
+  },
   "sunlightStrengthTitle": {
     "zh": "树影强度",
     "en": "Shadow strength"

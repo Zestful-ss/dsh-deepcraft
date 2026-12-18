@@ -21,6 +21,13 @@ export default {
       'nebula-flow': 'dynamicWallpaperNebula',
       'lumen-lattice': 'dynamicWallpaperLattice',
     },
+  }, {
+    tab: 'appearance',
+    rank: 71,
+    pref: 'wallpaperDynamicRandom',
+    parent: 'wallpaperSource',
+    title: 'dynamicWallpaperRandomTitle',
+    desc: 'dynamicWallpaperRandomDesc',
   }],
   cases: [],
 } satisfies FeatureManifest

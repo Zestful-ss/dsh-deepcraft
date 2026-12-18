@@ -10,13 +10,26 @@ export default {
   ],
   settingsRows: [{
     tab: 'appearance',
-    rank: 47,
+    rank: 48,
     pref: 'sunlight',
     title: 'sunlightTitle',
     desc: 'sunlightDesc',
   }, {
     tab: 'appearance',
-    rank: 48,
+    rank: 49,
+    pref: 'sunlightTime',
+    parent: 'sunlight',
+    title: 'sunlightTimeTitle',
+    desc: 'sunlightTimeDesc',
+    choiceLabels: {
+      noon: 'sunlightTimeNoon',
+      morning: 'sunlightTimeMorning',
+      dusk: 'sunlightTimeDusk',
+      random: 'sunlightTimeRandom',
+    },
+  }, {
+    tab: 'appearance',
+    rank: 50,
     pref: 'sunlightStrength',
     parent: 'sunlight',
     control: 'sunlightStrength',
