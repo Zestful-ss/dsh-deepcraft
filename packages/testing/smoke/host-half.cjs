@@ -337,9 +337,12 @@ async function hostHalf() {
     const gallery = '/dsh-deepcraft/wallpaper/gallery'
     const album = path.join(scratchHome, 'dsh-deepcraft', 'wallpapers', 'Photos')
     const evergardenHome = path.join(scratchHome, 'evergarden-home')
+    const evergardenCacheHome = path.join(scratchHome, 'evergarden-cache')
     const previousEvergardenHome = process.env.EVERGARDEN_HOME
+    const previousEvergardenCacheHome = process.env.EVERGARDEN_CACHE_HOME
     // Keep the smoke away from the machine's real Evergarden library until its own fixtures exist.
     process.env.EVERGARDEN_HOME = evergardenHome
+    process.env.EVERGARDEN_CACHE_HOME = evergardenCacheHome
     fs.mkdirSync(album, { recursive: true })
     fs.copyFileSync(path.join(__dirname, 'fixtures', 'skin-64.png'), path.join(album, 'one.png'))
     const original = `${gallery}?id=Photos%2Fone.png`
@@ -368,26 +371,41 @@ async function hostHalf() {
     fs.writeFileSync(path.join(evergardenItems, 'sha256.txt'), 'not an image')
     fs.copyFileSync(path.join(__dirname, 'fixtures', 'skin-64.png'), path.join(journalItem, 'preview.jpg'))
     fs.writeFileSync(path.join(journalItem, 'evergarden.json'), JSON.stringify({ title: '赶稿' }))
+    const previewHash = 'a'.repeat(64)
+    const starlight = path.join(evergardenCacheHome, 'journal', 'extra', 'starlight')
+    const starlightCatalog = path.join(starlight, 'sources', 'journal-starlight', '_')
+    const starlightObject = path.join(starlight, 'objects', previewHash.slice(0, 2))
+    fs.mkdirSync(starlightCatalog, { recursive: true })
+    fs.mkdirSync(starlightObject, { recursive: true })
+    fs.copyFileSync(path.join(__dirname, 'fixtures', 'skin-64.png'), path.join(starlightObject, previewHash))
+    fs.writeFileSync(path.join(starlightCatalog, 'catalog.json'), JSON.stringify({
+      source: { id: 'starlight', name: { en: 'Starlight' } },
+      items: [{ id: 'evergarden-solar', title: { en: 'Starmap' }, thumb: { sha256: previewHash, type: 'image/png' } }],
+    }))
     const withEvergarden = await request(host, gallery, 'GET', '', browser)
     const evergardenList = JSON.parse(withEvergarden.body)
     const builtinHead = await request(host, `${gallery}?id=${encodeURIComponent('evergarden:builtin:aurora-castle.png')}`, 'HEAD', '', browser)
     const journalHead = await request(host, `${gallery}?id=${encodeURIComponent('evergarden:journal:late-desk-cat')}`, 'HEAD', '', browser)
-    for (const id of ['evergarden:builtin:../secret.png', 'evergarden:builtin:sha256.txt', 'evergarden:journal:../late-desk-cat', 'evergarden:journal:missing', 'anything:else']) {
+    const previewHead = await request(host, `${gallery}?id=${encodeURIComponent(`evergarden:preview:${previewHash}`)}`, 'HEAD', '', browser)
+    for (const id of ['evergarden:builtin:../secret.png', 'evergarden:builtin:sha256.txt', 'evergarden:journal:../late-desk-cat', 'evergarden:journal:missing', 'evergarden:preview:short', 'evergarden:preview:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', 'anything:else']) {
       const invalid = await request(host, `${gallery}?id=${encodeURIComponent(id)}`, 'HEAD', '', browser)
       check(`an Evergarden gallery id only reaches its fixed preview: ${id}`, invalid.status === 404, `HTTP ${invalid.status}`)
     }
     const noThumb = await request(host, `${gallery}?id=${encodeURIComponent('evergarden:builtin:aurora-castle.png')}&thumbnail=1`, 'HEAD', '', browser)
     check('the local Evergarden library appears beside the reader\'s albums without copying paths or foreign files',
-      withEvergarden.status === 200 && same(evergardenList.map(entry => entry.id), ['Photos/one.png', 'evergarden:builtin:aurora-castle.png', 'evergarden:journal:late-desk-cat']) &&
+      withEvergarden.status === 200 && same(evergardenList.map(entry => entry.id), ['Photos/one.png', 'evergarden:builtin:aurora-castle.png', 'evergarden:journal:late-desk-cat', `evergarden:preview:${previewHash}`]) &&
         same(evergardenList.slice(1).map(entry => [entry.album, entry.title, entry.type]), [
           ['Evergarden built-in', 'Aurora Castle', 'image/png'],
           ['Evergarden Journal', '赶稿', 'image/jpeg'],
+          ['Evergarden previews', 'Starmap', 'image/png'],
         ]) &&
         !withEvergarden.body.includes(scratchHome) && !withEvergarden.body.includes(evergardenHome) &&
-        builtinHead.status === 200 && journalHead.status === 200 && noThumb.status === 404,
+        builtinHead.status === 200 && journalHead.status === 200 && previewHead.status === 200 && noThumb.status === 404,
       JSON.stringify({ list: evergardenList, builtinHead: builtinHead.status, journalHead: journalHead.status, noThumb: noThumb.status }))
     if (previousEvergardenHome === undefined) delete process.env.EVERGARDEN_HOME
     else process.env.EVERGARDEN_HOME = previousEvergardenHome
+    if (previousEvergardenCacheHome === undefined) delete process.env.EVERGARDEN_CACHE_HOME
+    else process.env.EVERGARDEN_CACHE_HOME = previousEvergardenCacheHome
 
     // Restart: the route answers its capability and nothing more on this
     // harness — the smoke runs as plain node, so no desktop-shell identity

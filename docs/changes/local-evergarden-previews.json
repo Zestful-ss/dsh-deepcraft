@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-21",
+  "group": "improvements",
+  "order": 10,
+  "external": false,
+  "zh": "把本机 Evergarden 缓存中已有的目录缩略图纳入本地图库的 Evergarden previews 相册，让尚未下载的 Starlight Starmap 等条目也能作为静态预览选用。",
+  "en": "Include cached Evergarden catalog thumbnails in the Local gallery's Evergarden previews album, so issues not downloaded yet such as Starlight Starmap are available as static previews."
+}

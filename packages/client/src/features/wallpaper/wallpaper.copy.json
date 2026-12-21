@@ -20,8 +20,8 @@
     "en": "Loading local albums…"
   },
   "wallpaperGalleryEmpty": {
-    "zh": "将 JPEG、PNG 或 WebP 图片放入 $DSH_HOME/dsh-deepcraft/wallpapers/ 下的相册文件夹，或在本机安装 Evergarden 后刷新图库。本机 Evergarden 的内置图与园刊预览会被只读列出，不会复制到插件里。",
-    "en": "Place JPEG, PNG or WebP images in an album folder inside $DSH_HOME/dsh-deepcraft/wallpapers/, or install Evergarden locally and refresh. Images already in the local Evergarden built-in library and journal previews are listed read-only and never copied into the plugin."
+    "zh": "将 JPEG、PNG 或 WebP 图片放入 $DSH_HOME/dsh-deepcraft/wallpapers/ 下的相册文件夹，或在本机安装 Evergarden 后刷新图库。本机 Evergarden 的内置图、园刊预览与已缓存目录预览会被只读列出，不会复制到插件里。",
+    "en": "Place JPEG, PNG or WebP images in an album folder inside $DSH_HOME/dsh-deepcraft/wallpapers/, or install Evergarden locally and refresh. The local Evergarden built-in library, journal previews and cached catalog previews are listed read-only and never copied into the plugin."
   },
   "wallpaperGalleryMissing": {
     "zh": "找不到上次选择的图片。请重新选择，或恢复文件后刷新图库。",
