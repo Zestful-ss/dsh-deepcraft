@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.57.0] - 2026-12-21
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.57.0) | [English](#en-0.57.0)
+
+<h3 id="cn-0.57.0">体验优化</h3>
 
 - 把本机 Evergarden 缓存中已有的目录缩略图纳入本地图库的 Evergarden previews 相册，让尚未下载的 Starlight Starmap 等条目也能作为静态预览选用。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.57.0">Improvements</h3>
 
 - Include cached Evergarden catalog thumbnails in the Local gallery's Evergarden previews album, so issues not downloaded yet such as Starlight Starmap are available as static previews.
 
