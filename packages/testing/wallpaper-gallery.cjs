@@ -17,6 +17,10 @@ const GARDEN = '花园 相册'
 const FIELD = '野径 #1'
 const TREE = 'x+y (1).png'
 const DAWN = '太阳 花.JPG'
+const BUILTIN_ALBUM = 'Evergarden built-in'
+const JOURNAL_ALBUM = 'Evergarden Journal'
+const EVERGARDEN_BUILTIN = 'evergarden:builtin:aurora-castle.jpg'
+const EVERGARDEN_JOURNAL = 'evergarden:journal:late-desk-cat'
 const gardenTree = `${GARDEN}/${TREE}`
 const fieldTree = `${FIELD}/${TREE}`
 const dawn = `${GARDEN}/${DAWN}`
@@ -47,6 +51,17 @@ async function plantGallery(page, home) {
   write(`${FIELD}/thumbnails/${TREE}`, small)
   write(`${FIELD}/notes.txt`, 'album notes')
   write(`${FIELD}/bird.mp4`, Buffer.from('ftypisom'))
+  // The local Evergarden library sits in the reader's home, which the host
+  // process inherits from its scratch profile (D93); nothing is under DSH_HOME.
+  const evergarden = path.join(home, 'user', '.evergarden')
+  const builtinDir = path.join(evergarden, 'builtin', 'items')
+  const journalDir = path.join(evergarden, 'journal', 'items', 'late-desk-cat')
+  fs.mkdirSync(builtinDir, { recursive: true })
+  fs.mkdirSync(journalDir, { recursive: true })
+  fs.writeFileSync(path.join(builtinDir, 'aurora-castle.jpg'), Buffer.from(original, 'base64'))
+  fs.writeFileSync(path.join(builtinDir, 'notes.txt'), 'ignored')
+  fs.writeFileSync(path.join(journalDir, 'preview.jpg'), Buffer.from(thumbnail, 'base64'))
+  fs.writeFileSync(path.join(journalDir, 'evergarden.json'), JSON.stringify({ id: 'late-desk-cat', title: '赶稿', preview: 'preview.jpg' }))
   return { tree, original, thumbnail, large }
 }
 
@@ -103,11 +118,14 @@ function wallpaperGalleryScenario({ check }) {
       await status.filter({ hasText: 'wallpapers/' }).waitFor()
       read.empty = await readPage(page)
       const files = await plantGallery(page, home)
-      await refresh(3)
+      await refresh(5)
       read.list = await listing(page)
       const byId = new Map(read.list.map(entry => [entry.id, entry]))
       const sun = byId.get(dawn)
       const tree = byId.get(fieldTree)
+      const evergardenBuiltin = byId.get(EVERGARDEN_BUILTIN)
+      const evergardenJournal = byId.get(EVERGARDEN_JOURNAL)
+      read.evergardenEntries = { builtin: evergardenBuiltin, journal: evergardenJournal, serialized: JSON.stringify(read.list) }
       const flower = tile(page, GARDEN, '太阳 花')
       const other = tile(page, GARDEN, 'x+y (1)')
       const target = tile(page, FIELD, 'x+y (1)')
@@ -119,12 +137,12 @@ function wallpaperGalleryScenario({ check }) {
       read.large = (await bytesAt(page, imageUrl(sun))).equals(Buffer.from(files.original, 'base64'))
       await closeSettings(page)
       await wallpaperRow(page)
-      await waitTiles(page, 3)
+      await waitTiles(page, 5)
       read.reopened = await active(page)
       await select(SKIN.off, 'off')
       await waitBare(page)
       read.off = await readPage(page)
-      await gallery(3)
+      await gallery(5)
       read.returned = await painted(page, sun)
       await other.click()
       await painted(page, byId.get(gardenTree))
@@ -140,7 +158,7 @@ function wallpaperGalleryScenario({ check }) {
       await dismissOverlays(page)
       read.reloaded = await painted(page, tree)
       await wallpaperRow(page)
-      await waitTiles(page, 3)
+      await waitTiles(page, 5)
       read.selected = await active(page)
       read.beforeUpload = await statusOf(page)
       read.upload = await uploadPng(page, UPLOAD)
@@ -155,23 +173,32 @@ function wallpaperGalleryScenario({ check }) {
       await waitSaved(page)
       await waitShown(page)
       read.builtin = await readPage(page)
-      await gallery(3)
+      await gallery(5)
       read.back = await painted(page, tree)
       read.uploadKept = (await statusOf(page)).wallpaper?.version === version
 
       fs.unlinkSync(files.tree)
-      await refresh(2)
+      await refresh(4)
       await waitBare(page)
       read.removed = { page: await readPage(page), gone: await target.count() === 0, message: await status.innerText() }
       await select(SKIN.off, 'off')
-      await gallery(2)
+      await gallery(4)
       await status.filter({ hasText: /找不到|missing/i }).waitFor()
       read.missing = await readPage(page)
       fs.writeFileSync(files.tree, files.large)
-      await refresh(3)
+      await refresh(5)
       const restored = (await listing(page)).find(entry => entry.id === fieldTree)
       read.restored = await painted(page, restored)
       read.restoredActive = await active(page)
+      const builtinTile = tile(page, BUILTIN_ALBUM, 'Aurora Castle')
+      const journalTile = tile(page, JOURNAL_ALBUM, '赶稿')
+      read.evergardenTiles = [await builtinTile.count(), await journalTile.count()]
+      await builtinTile.click()
+      read.evergardenBuiltin = await painted(page, evergardenBuiltin)
+      read.evergardenBuiltinBytes = (await bytesAt(page, imageUrl(evergardenBuiltin))).equals(Buffer.from(files.original, 'base64'))
+      await journalTile.click()
+      read.evergardenJournal = await painted(page, evergardenJournal)
+      read.evergardenJournalBytes = (await bytesAt(page, imageUrl(evergardenJournal))).equals(Buffer.from(files.thumbnail, 'base64'))
       await select(SKIN.off, 'off')
       await waitBare(page)
       await closeSettings(page)
@@ -184,10 +211,17 @@ function wallpaperGalleryScenario({ check }) {
       const problems = session.problems.filter(line => !line.includes('Failed to load resource'))
       return [
         check('空图库显示相册目录提示，画布保持原样', read.empty.attribute === 'gallery' && bare(read.empty), JSON.stringify(read.empty)),
-        check('图库只列出相册原图，识别大写扩展名与同名文件', read.list.length === 3 &&
+        check('图库只列出相册原图，识别大写扩展名与同名文件', read.list.length === 5 &&
           read.list.some(entry => entry.id === dawn && entry.title === '太阳 花' && entry.type === 'image/jpeg') &&
           read.list.some(entry => entry.id === gardenTree && entry.thumbnailVersion === undefined) &&
           read.list.some(entry => entry.id === fieldTree && entry.album === FIELD), JSON.stringify(read.list)),
+        check('本机 Evergarden 的内置图与园刊预览自动进入本地图库，标题来自文件名与本地清单',
+          read.evergardenEntries?.builtin?.album === BUILTIN_ALBUM && read.evergardenEntries.builtin.title === 'Aurora Castle' &&
+            read.evergardenEntries.builtin.type === 'image/jpeg' && typeof read.evergardenEntries.builtin.version === 'string' &&
+            read.evergardenEntries.journal?.album === JOURNAL_ALBUM && read.evergardenEntries.journal.title === '赶稿' &&
+            read.evergardenEntries.journal.type === 'image/jpeg' && read.evergardenEntries.journal.thumbnailVersion === undefined &&
+            !read.evergardenEntries.serialized.includes('.evergarden') && !read.evergardenEntries.serialized.includes('preview.jpg'),
+          JSON.stringify(read.evergardenEntries)),
         check('预览按相册使用同名缩略图，缺少缩略图时使用原图，保留中文与特殊字符',
           read.small && read.previews.every((src, index) => src === read.expected[index]), JSON.stringify(read.previews)),
         check('选图后画布使用原图，重新进入设置后保留选中标记', original(read.dawn) && read.large &&
@@ -202,6 +236,10 @@ function wallpaperGalleryScenario({ check }) {
         check('移走原图后刷新，缩略图退出列表，重新进入图库仍提示缺失且画布清空',
           read.removed.gone && /找不到|missing/i.test(read.removed.message) && bare(read.removed.page) && bare(read.missing), JSON.stringify(read.removed)),
         check('放回原图后刷新，恢复同一相册中的选图', original(read.restored) && oneTree(read.restoredActive), JSON.stringify(read.restoredActive)),
+        check('选择本机 Evergarden 内置图与园刊预览后直接读取原文件，画布显示对应图片',
+          JSON.stringify(read.evergardenTiles) === '[1,1]' && original(read.evergardenBuiltin) && read.evergardenBuiltinBytes &&
+            original(read.evergardenJournal) && read.evergardenJournalBytes,
+          JSON.stringify({ tiles: read.evergardenTiles, builtin: read.evergardenBuiltin, journal: read.evergardenJournal, bytes: [read.evergardenBuiltinBytes, read.evergardenJournalBytes] })),
         check('控制台没有异常', problems.length === 0, problems.slice(0, 3).join(' | ')),
       ]
     },

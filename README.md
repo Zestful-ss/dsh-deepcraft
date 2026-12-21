@@ -33,7 +33,7 @@
 
 「表面不透明度」在关闭壁纸时让画布与纸纹一起淡出，透出桌面端的亚克力背景，开启壁纸时改为调节薄纱与玻璃的厚薄。
 
-**本地图库**　把 JPEG、PNG 或 WebP 图片放进 `$DSH_HOME/dsh-deepcraft/wallpapers/相册名/`（默认位于 `~/.dsh/` 下），打开「设置 → DeepCraft → 背景 → 壁纸 → 本地图库」，点击缩略图即可使用原图。每个文件夹对应一个相册，单张图片上限为 100 MB。可在相册的 `thumbnails/` 子目录放同名缩略图。增删文件后点击「刷新图库」。插件分别记住图库和内置壁纸的选择，单独上传的文件也会保留。通过同一 DSH 实例访问的已授权页面可以查看这些相册。
+**本地图库**　把 JPEG、PNG 或 WebP 图片放进 `$DSH_HOME/dsh-deepcraft/wallpapers/相册名/`（默认位于 `~/.dsh/` 下），打开「设置 → DeepCraft → 背景 → 壁纸 → 本地图库」，点击缩略图即可使用原图。每个文件夹对应一个相册，单张图片上限为 100 MB。可在相册的 `thumbnails/` 子目录放同名缩略图。增删文件后点击「刷新图库」。插件分别记住图库和内置壁纸的选择，单独上传的文件也会保留。通过同一 DSH 实例访问的已授权页面可以查看这些相册。本机安装过 Evergarden 时，图库还会只读列出 `~/.evergarden/builtin/items/` 的内置图与 `~/.evergarden/journal/items/` 的园刊预览，分别归入 `Evergarden built-in` 与 `Evergarden Journal` 相册；图片留在 Evergarden 自己的目录，不复制进插件或 DSH 存储。非默认位置可设置 `EVERGARDEN_HOME`。
 
 ### Evergarden（默认）
 

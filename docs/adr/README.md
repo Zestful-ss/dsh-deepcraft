@@ -31,6 +31,7 @@
 | [D90](D90-conversation-progress.md) | 会话过程显示限定接回 |  |
 | [D91](D91-free-verse-wallpapers.md) | 自由诗壁纸以公开许可静态预览进入内置壁纸 |  |
 | [D92](D92-six-settings-tabs-and-trimmed-appearance.md) | 设置页分为六类，外观只留下 Evergarden 的材质 |  |
+| [D93](D93-local-evergarden-gallery.md) | 本机 Evergarden 图库只读进入本地图库 |  |
 
 ## 作废的编号
 

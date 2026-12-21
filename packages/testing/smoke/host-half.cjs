@@ -336,6 +336,10 @@ async function hostHalf() {
 
     const gallery = '/dsh-deepcraft/wallpaper/gallery'
     const album = path.join(scratchHome, 'dsh-deepcraft', 'wallpapers', 'Photos')
+    const evergardenHome = path.join(scratchHome, 'evergarden-home')
+    const previousEvergardenHome = process.env.EVERGARDEN_HOME
+    // Keep the smoke away from the machine's real Evergarden library until its own fixtures exist.
+    process.env.EVERGARDEN_HOME = evergardenHome
     fs.mkdirSync(album, { recursive: true })
     fs.copyFileSync(path.join(__dirname, 'fixtures', 'skin-64.png'), path.join(album, 'one.png'))
     const original = `${gallery}?id=Photos%2Fone.png`
@@ -354,6 +358,36 @@ async function hostHalf() {
       const invalid = await request(host, `${gallery}?id=${encodeURIComponent(id)}`, 'HEAD', '', browser)
       check('only images directly inside an album can be read', invalid.status === 404, `${id} HTTP ${invalid.status}`)
     }
+    // The local Evergarden library joins the same read-only gallery, from its
+    // own fixed roots (D93). The override keeps the smoke away from the machine's real home.
+    const evergardenItems = path.join(evergardenHome, 'builtin', 'items')
+    const journalItem = path.join(evergardenHome, 'journal', 'items', 'late-desk-cat')
+    fs.mkdirSync(evergardenItems, { recursive: true })
+    fs.mkdirSync(journalItem, { recursive: true })
+    fs.copyFileSync(path.join(__dirname, 'fixtures', 'skin-64.png'), path.join(evergardenItems, 'aurora-castle.png'))
+    fs.writeFileSync(path.join(evergardenItems, 'sha256.txt'), 'not an image')
+    fs.copyFileSync(path.join(__dirname, 'fixtures', 'skin-64.png'), path.join(journalItem, 'preview.jpg'))
+    fs.writeFileSync(path.join(journalItem, 'evergarden.json'), JSON.stringify({ title: '赶稿' }))
+    const withEvergarden = await request(host, gallery, 'GET', '', browser)
+    const evergardenList = JSON.parse(withEvergarden.body)
+    const builtinHead = await request(host, `${gallery}?id=${encodeURIComponent('evergarden:builtin:aurora-castle.png')}`, 'HEAD', '', browser)
+    const journalHead = await request(host, `${gallery}?id=${encodeURIComponent('evergarden:journal:late-desk-cat')}`, 'HEAD', '', browser)
+    for (const id of ['evergarden:builtin:../secret.png', 'evergarden:builtin:sha256.txt', 'evergarden:journal:../late-desk-cat', 'evergarden:journal:missing', 'anything:else']) {
+      const invalid = await request(host, `${gallery}?id=${encodeURIComponent(id)}`, 'HEAD', '', browser)
+      check(`an Evergarden gallery id only reaches its fixed preview: ${id}`, invalid.status === 404, `HTTP ${invalid.status}`)
+    }
+    const noThumb = await request(host, `${gallery}?id=${encodeURIComponent('evergarden:builtin:aurora-castle.png')}&thumbnail=1`, 'HEAD', '', browser)
+    check('the local Evergarden library appears beside the reader\'s albums without copying paths or foreign files',
+      withEvergarden.status === 200 && same(evergardenList.map(entry => entry.id), ['Photos/one.png', 'evergarden:builtin:aurora-castle.png', 'evergarden:journal:late-desk-cat']) &&
+        same(evergardenList.slice(1).map(entry => [entry.album, entry.title, entry.type]), [
+          ['Evergarden built-in', 'Aurora Castle', 'image/png'],
+          ['Evergarden Journal', '赶稿', 'image/jpeg'],
+        ]) &&
+        !withEvergarden.body.includes(scratchHome) && !withEvergarden.body.includes(evergardenHome) &&
+        builtinHead.status === 200 && journalHead.status === 200 && noThumb.status === 404,
+      JSON.stringify({ list: evergardenList, builtinHead: builtinHead.status, journalHead: journalHead.status, noThumb: noThumb.status }))
+    if (previousEvergardenHome === undefined) delete process.env.EVERGARDEN_HOME
+    else process.env.EVERGARDEN_HOME = previousEvergardenHome
 
     // Restart: the route answers its capability and nothing more on this
     // harness — the smoke runs as plain node, so no desktop-shell identity

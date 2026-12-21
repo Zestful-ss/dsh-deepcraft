@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">体验优化</h3>
+
+- 让本地图库只读列出本机 Evergarden 的内置图与园刊预览，不复制图片，也不把未授权素材带进发布包。
+
+<h3 id="en-unreleased">Improvements</h3>
+
+- List the local Evergarden built-in library and journal previews in the Local gallery read-only, without copying images or adding unlicensed assets to the package.
+
 ## [0.55.0] - 2026-12-21
 
 [中文](#cn-0.55.0) | [English](#en-0.55.0)
