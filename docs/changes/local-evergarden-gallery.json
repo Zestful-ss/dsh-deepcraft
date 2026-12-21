@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-21",
-  "group": "improvements",
-  "order": 20,
-  "external": false,
-  "zh": "让本地图库只读列出本机 Evergarden 的内置图与园刊预览，不复制图片，也不把未授权素材带进发布包。",
-  "en": "List the local Evergarden built-in library and journal previews in the Local gallery read-only, without copying images or adding unlicensed assets to the package."
-}
