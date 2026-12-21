@@ -4,9 +4,11 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.55.0] - 2026-12-21
 
-<h3 id="cn-unreleased">新增功能</h3>
+[中文](#cn-0.55.0) | [English](#en-0.55.0)
+
+<h3 id="cn-0.55.0">新增功能</h3>
 
 - 重绘插件标志为原创的折纸鲸矢量图形，并统一用于插件卡片、设置导航与默认侧栏标识。
 
@@ -18,7 +20,7 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 - 移除环境光、动效节奏、纸张质感强度、棉纸与细颗粒、壁纸暗角与颗粒、棱镜边框和平滑光标；保留晴天树影、壁纸取色、壁纸滤镜与视频壁纸低功耗。
 
-<h3 id="en-unreleased">New Features</h3>
+<h3 id="en-0.55.0">New Features</h3>
 
 - Redraw the plugin mark as an original folded-paper whale vector and use it across the plugin card, settings navigation and default sidebar identity.
 

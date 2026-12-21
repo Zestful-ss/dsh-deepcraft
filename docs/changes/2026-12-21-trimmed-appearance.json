@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-21",
-  "group": "removals",
-  "order": 10,
-  "external": false,
-  "zh": "移除环境光、动效节奏、纸张质感强度、棉纸与细颗粒、壁纸暗角与颗粒、棱镜边框和平滑光标；保留晴天树影、壁纸取色、壁纸滤镜与视频壁纸低功耗。",
-  "en": "Remove ambient light, motion timing, paper texture strength, cotton and fine grain textures, wallpaper vignette and grain, the prism rim and the smooth caret, while keeping sunlit leaf shadows, wallpaper accent, wallpaper filter and video wallpaper low power."
-}
