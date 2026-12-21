@@ -12,12 +12,6 @@ import {
   WALLPAPER_OFF,
   WALLPAPER_GALLERY,
   WALLPAPER_SOURCES,
-  WALLPAPER_GRAIN_MAX,
-  WALLPAPER_GRAIN_MIN,
-  WALLPAPER_GRAIN_STEP,
-  WALLPAPER_VIGNETTE_MAX,
-  WALLPAPER_VIGNETTE_MIN,
-  WALLPAPER_VIGNETTE_STEP,
   WALLPAPER_VISIBILITY_MAX,
   WALLPAPER_VISIBILITY_MIN,
   WALLPAPER_VISIBILITY_STEP,
@@ -47,7 +41,7 @@ import type { SettingsRowView } from '../../core/feature'
  * The Appearance tab's wallpaper controls (D72): the file picker under the
  * source row, and the amount sliders that follow it. The values are previewed
  * on the document while the handle moves and written when it lands, so the
- * page in front shows the veil, the blur and the tone as the reader judges them.
+ * page in front shows the veil, the blur and the sampled accent as the reader judges them.
  */
 
 /** One line of this feature's own interface copy. */
@@ -447,26 +441,6 @@ export const controls = {
     property: '--dsh-deepcraft-wallpaper-blur',
     unit: 'px',
     format: value => copy('wallpaperPixels', { value }),
-  }),
-  wallpaperVignette: (props: SettingsRowView) => React.createElement(AmountControl, {
-    ...props,
-    pref: 'wallpaperVignette',
-    min: WALLPAPER_VIGNETTE_MIN,
-    max: WALLPAPER_VIGNETTE_MAX,
-    step: WALLPAPER_VIGNETTE_STEP,
-    property: '--dsh-deepcraft-wallpaper-vignette',
-    unit: '',
-    format: value => copy('wallpaperPercent', { value: Math.round(value * 100) }),
-  }),
-  wallpaperGrain: (props: SettingsRowView) => React.createElement(AmountControl, {
-    ...props,
-    pref: 'wallpaperGrain',
-    min: WALLPAPER_GRAIN_MIN,
-    max: WALLPAPER_GRAIN_MAX,
-    step: WALLPAPER_GRAIN_STEP,
-    property: '--dsh-deepcraft-wallpaper-grain',
-    unit: '',
-    format: value => copy('wallpaperPercent', { value: Math.round(value * 100) }),
   }),
   /**
    * The surface opacity dial: the percentage is the stored preference, while

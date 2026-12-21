@@ -1,6 +1,6 @@
 /**
  * The image paint the wallpaper surfaces belong to (features/wallpaper/wallpaper.ts):
- * the mount, the shown marker and the tone over them are one paint's at a time.
+ * the mount, the shown marker and the sampled accent are one paint's at a time.
  * A key names the bitmap a paint is about to put up, so a repaint of the same
  * key settles against the same answer; the sequence retires every paint a newer
  * one has replaced, whichever way that paint ends. A failure arriving from a

@@ -1,9 +1,8 @@
-/* The material layer (D84): the reference theme's shape language as its own
-   option, orthogonal to the palette. Each aspect answers to one preference
-   attribute — corners, shadows, durations, the sidebar's glass and the ambient
-   light — so any palette can carry it and every aspect can go back to the
-   host's value on its own. It changes no host structure, inserts no control and
-   leaves the sidebar's collapse geometry to the host. */
+/* The material layer (D84, narrowed by D92): the reference theme's shape
+   language as its own option, orthogonal to the palette. Corners, shadows and
+   the sidebar's glass answer to their own preference attributes; the
+   reference timings always ride the layer. It changes no host structure,
+   inserts no control and leaves the sidebar's collapse geometry to the host. */
 
 /* Reference corners: the reference theme's soft corner scale — controls at
    6–8px, cards at 12px and the wide panels a step further, so a surface reads
@@ -48,7 +47,7 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette][data-dsh-deepcraft-material
   --dsw-elevation-soft: var(--dsw-elevation-stroke);
 }
 
-body[data-dsh-deepcraft][data-dsh-deepcraft-palette][data-dsh-deepcraft-material-motion="reference"] {
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette] {
   --ds-transition-duration-fast: var(--dsh-deepcraft-duration-material-fast);
   --ds-transition-duration: var(--dsh-deepcraft-duration-material-base);
   --ds-transition-duration-slow: var(--dsh-deepcraft-duration-material-slow);
@@ -63,24 +62,6 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette][data-dsh-deepcraft-material
    cascade and lay a second slate pane over the picture. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-material-glass="1"][data-dsh-deepcraft-background-opacity]:not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-part~="sidebar-column"] {
   background-color: color-mix(in srgb, var(--dsw-specific-sidebar-fill) calc(62% * var(--dsh-deepcraft-background-opacity, 1)), transparent);
-}
-
-/* The body wears the ambient light directly. The opacity rule moves these
-   washes into the same fixed background as the canvas fill and paper grain. */
-body[data-dsh-deepcraft][data-dsh-deepcraft-material-ambient="1"] {
-  --dsh-deepcraft-ambient-washes:
-    radial-gradient(38% 40% at 0% 0%, rgba(224, 204, 176, 0.85), transparent 72%),
-    radial-gradient(34% 36% at -2% 50%, rgba(168, 186, 200, 0.75), transparent 74%),
-    radial-gradient(32% 32% at 2% 100%, rgba(212, 178, 182, 0.70), transparent 72%);
-  background-image: var(--dsh-deepcraft-ambient-washes);
-  background-attachment: fixed;
-}
-
-body[data-dsh-deepcraft][data-dsh-deepcraft-material-ambient="1"][data-ds-dark-theme] {
-  --dsh-deepcraft-ambient-washes:
-    radial-gradient(38% 40% at 0% 0%, rgba(148, 172, 192, 0.30), transparent 72%),
-    radial-gradient(34% 36% at -2% 50%, rgba(120, 148, 172, 0.28), transparent 74%),
-    radial-gradient(32% 32% at 2% 100%, rgba(201, 154, 175, 0.24), transparent 72%);
 }
 
 /* The sidebar is a pane of liquid glass: the frame and the sidebar's own inner

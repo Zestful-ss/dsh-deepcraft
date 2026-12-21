@@ -16,8 +16,8 @@ export default {
   pref: 'longTextFolding',
   stylesheets: [{ file: 'long-text.css', rank: 376 }],
   settingsRows: [{
-    tab: 'appearance',
-    rank: 80,
+    tab: 'conversation',
+    rank: 20,
     pref: 'longTextFolding',
     title: 'longTextTitle',
     desc: 'longTextDesc',

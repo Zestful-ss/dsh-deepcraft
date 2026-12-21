@@ -51,7 +51,6 @@ export const MATERIAL_HOST = 'host'
 export const MATERIAL_RADII = [MATERIAL_REFERENCE, MATERIAL_HOST] as const
 export const MATERIAL_SHADOWS_FLAT = 'flat'
 export const MATERIAL_SHADOWS = [MATERIAL_REFERENCE, MATERIAL_SHADOWS_FLAT, MATERIAL_HOST] as const
-export const MATERIAL_MOTIONS = [MATERIAL_REFERENCE, MATERIAL_HOST] as const
 /** Who sets each type role: the host's own face, one of the skin's, or a family list the reader types. */
 export const FONT_HOST = 'host'
 export const FONT_FOLLOW = 'follow'
@@ -139,31 +138,13 @@ export const WALLPAPER_FILTER_COOL = 'cool'
 export const WALLPAPER_FILTER_MONO = 'mono'
 export const WALLPAPER_FILTERS = [WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, WALLPAPER_FILTER_COOL, WALLPAPER_FILTER_MONO] as const
 
-/** The darkening at the edges of the wallpaper, as an amount from 0 to 1. */
-export const WALLPAPER_VIGNETTE_MIN = 0
-export const WALLPAPER_VIGNETTE_MAX = 1
-export const WALLPAPER_VIGNETTE_STEP = 0.05
-/** The grain over the wallpaper, as an amount from 0 to 1. */
-export const WALLPAPER_GRAIN_MIN = 0
-export const WALLPAPER_GRAIN_MAX = 1
-export const WALLPAPER_GRAIN_STEP = 0.02
-
 /**
  * The paper texture the canvas carries: `off` leaves the ground bare, the
- * other three are grain scales — rice paper (the texture the warm-paper
- * ground ships with), cotton paper's broader fibre and a fine grain. It is
- * independent of the wallpaper's film grain, which is baked into the
- * picture itself.
+ * other is rice paper (the texture the warm-paper ground ships with).
  */
 export const PAPER_OFF = 'off'
 export const PAPER_RICE = 'rice'
-export const PAPER_COTTON = 'cotton'
-export const PAPER_FINE = 'fine'
-export const PAPER_TEXTURES = [PAPER_OFF, PAPER_RICE, PAPER_COTTON, PAPER_FINE] as const
-/** How strongly the chosen paper tile reads, from half to one and a half times its shipped strength. */
-export const PAPER_STRENGTH_MIN = 0.5
-export const PAPER_STRENGTH_MAX = 1.5
-export const PAPER_STRENGTH_STEP = 0.25
+export const PAPER_TEXTURES = [PAPER_OFF, PAPER_RICE] as const
 
 /** The leaf shadows' strength over the canvas, as an amount from 0 to 1. */
 export const SUNLIGHT_STRENGTH_MIN = 0
@@ -222,20 +203,12 @@ export const PREFS = {
   materialRadius: { type: 'choice', values: MATERIAL_RADII, default: MATERIAL_REFERENCE },
   /** Its shadows: the reference theme's three levels, flat (levels off, elevation drawn as a stroke), or the host's. */
   materialShadow: { type: 'choice', values: MATERIAL_SHADOWS, default: MATERIAL_REFERENCE },
-  /** Its durations: the reference theme's 150/200/250ms, or the host's. */
-  materialMotion: { type: 'choice', values: MATERIAL_MOTIONS, default: MATERIAL_REFERENCE },
   /** The sidebar's liquid glass: a translucent tint, a blur and an inner hairline. */
   materialGlass: { type: 'boolean', default: true },
-  /** The ambient light behind the whole shell: three soft radial washes. */
-  materialAmbient: { type: 'boolean', default: false },
   /** The session must name a subagent model rather than inherit the parent route. */
   subagentModelChoice: { type: 'boolean', default: false },
   /** The composer's own entry for the routes one session delegates on. */
   subagentModelPicker: { type: 'boolean', default: true },
-  /** The composer's prism rim: a pointer-following iridescent edge over the card. */
-  prismRim: { type: 'boolean', default: true },
-  /** The composer's caret glow: a smooth trailing bar at the text insertion point. */
-  smoothCaret: { type: 'boolean', default: true },
   /**
    * Long-text interactions (D89): fold long sent user messages behind an
    * expand/collapse button, and turn a long plain-text paste into the host's
@@ -289,10 +262,6 @@ export const PREFS = {
   wallpaperAccent: { type: 'boolean', default: true },
   /** The colour treatment baked into an image wallpaper. */
   wallpaperFilter: { type: 'choice', values: WALLPAPER_FILTERS, default: WALLPAPER_FILTER_NONE },
-  /** How strongly the wallpaper darkens toward its edges. */
-  wallpaperVignette: { type: 'number', default: 0.35, min: WALLPAPER_VIGNETTE_MIN, max: WALLPAPER_VIGNETTE_MAX, step: WALLPAPER_VIGNETTE_STEP },
-  /** How much grain the wallpaper carries. */
-  wallpaperGrain: { type: 'number', default: 0.18, min: WALLPAPER_GRAIN_MIN, max: WALLPAPER_GRAIN_MAX, step: WALLPAPER_GRAIN_STEP },
   /** How much of it shows through the canvas veil; the value reaches the sheet as `--dsh-deepcraft-wallpaper-visibility`. */
   wallpaperVisibility: { type: 'number', default: 0.4, min: WALLPAPER_VISIBILITY_MIN, max: WALLPAPER_VISIBILITY_MAX, step: WALLPAPER_VISIBILITY_STEP },
   /** The blur over it, in CSS pixels; the value reaches the sheet as `--dsh-deepcraft-wallpaper-blur`. */
@@ -315,8 +284,6 @@ export const PREFS = {
   recentSessions: { type: 'boolean', default: true },
   /** The paper texture over the canvas; `rice` is the texture the ground has always carried. */
   paperTexture: { type: 'choice', values: PAPER_TEXTURES, default: PAPER_RICE },
-  /** How strongly the chosen paper texture reads; the value reaches the sheet through its own soft and strong tile. */
-  paperStrength: { type: 'number', default: 1, min: PAPER_STRENGTH_MIN, max: PAPER_STRENGTH_MAX, step: PAPER_STRENGTH_STEP },
   /** Sunlit leaf shadows drifting over the window, as a clear day's light through branches. */
   sunlight: { type: 'boolean', default: false },
   /** The light time that places the leaf shadows, or a random pick each time they mount. */
@@ -337,8 +304,6 @@ export const LIVE_PREFS = [
   'longTextFolding',
   'conversationProgress',
   'mascot',
-  'prismRim',
-  'smoothCaret',
   'subagentModelPicker',
   'wallpaperSource',
   'recentSessions',

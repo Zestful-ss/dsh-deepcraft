@@ -57,8 +57,8 @@ const FILTER_CSS: Record<string, string> = {
  * and `data-dsh-deepcraft-wallpaper-media="video"` gates the stylesheet's
  * body::after veil to it alone, so an image is never dimmed twice.
  *
- * The tone layer (`wallpaper-tone.ts`) supplies the vignette and grain and
- * publishes the sampled image colour while `wallpaperAccent` is on.
+ * The tone sampler (`wallpaper-tone.ts`) publishes the sampled image colour
+ * while `wallpaperAccent` is on.
  *
  * The manifest installs this renderer for uploaded, bundled and local files.
  * A missing pick and the host palette both leave the canvas bare.
@@ -75,7 +75,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
   /** The custom source waits for its own fresh status, since the cached file may have changed on the Host. */
   let statusFlight: Promise<WallpaperFile | null> | null = null
   let paintedUrl: string | null = null
-  /** Which paint owns the surfaces: the mount, the marker and the tone answer to the standing key alone. */
+  /** Which paint owns the surfaces: the mount, the marker and the sampled accent answer to the standing key alone. */
   const paint = createPaintLedger()
   /**
    * Whether the layer holds the video right now. An event of a video the page
@@ -277,7 +277,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     }).finished.then(done, done)
   }
 
-  /** Take both wallpaper surfaces down: the html canvas, the body's layer and the tone over them. */
+  /** Take both wallpaper surfaces down: the html canvas, the body's layer and the sampled accent. */
   const clearSurfaces = () => {
     // An image paint can still be decoding when the surfaces come down, and a
     // video can still be playing out its first frame: their settles and events
@@ -324,7 +324,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
    * before the page is marked as showing it — the bare handover includes it —
    * so a file that cannot be decoded never carries the shown marker the canvas
    * gates read. One ownership answer serves both settles: the mount, the marker
-   * and the tone belong to the paint that is current, and a paint the page has
+   * and the sampled accent belong to the paint that is current, and a paint the page has
    * already left settles nothing however it ends (D12).
    */
   const paintImage = (file: WallpaperFile) => {
@@ -355,13 +355,10 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
         // The shell's gates read what the page actually shows (D84): the
         // preference's source alone lies whenever a file is missing, a bake
         // fails, or the palette follows the host, and the canvas rules would
-        // stand down over a bare picture that never came. The tone layer is
-        // this paint's as well: a video taken down for it left the layer
-        // clear, and the vignette returns with the picture it lies over. The
-        // commit reads the preferences as they stand now rather than the ones
-        // the paint started with: a vignette, grain or accent change mid-decode
-        // leaves the bitmap's key unchanged, and the answer that lands must be
-        // the current one.
+        // stand down over a bare picture that never came. The commit reads the
+        // preferences as they stand now rather than the ones the paint started
+        // with: an accent change mid-decode leaves the bitmap's key unchanged,
+        // and the answer that lands must be the current one.
         const settled = readPrefs()
         tone.sync(settled)
         document.body.setAttribute(WALLPAPER_SHOWN_ATTR, '')
@@ -373,7 +370,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
         // (D12). The same ownership answers here as on success: a late
         // failure of a picture the page has already left — a filter switched
         // away and back, a source that moved to another file — must neither
-        // clear the marker nor drop the tone of what stands in its place.
+        // clear the marker nor the sampled accent of what stands in its place.
         if (!owns()) return
         paint.retire()
         if (paintedUrl !== null) {
@@ -419,10 +416,9 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       element.addEventListener('loadeddata', () => {
         if (dead || video !== element || !videoLive || effectivePalette() === PALETTE_HOST) return
         if (element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return
-        // The first frame is what the tone layer mounts on: its vignette and
-        // grain belong over actual media, never over the bare canvas the
-        // video's wait still shows. The layer is already mounted under the
-        // tone root, so this sync only ever brings the tone back over it.
+        // The first frame is what the accent sampler reads from, so the
+        // sampled colour belongs to actual media rather than the bare canvas
+        // the video's wait still shows.
         tone.sync(readPrefs())
         document.body.setAttribute(WALLPAPER_SHOWN_ATTR, '')
         tone.extractFromVideo(element)
@@ -458,12 +454,12 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
     const element = video
     document.body.setAttribute(WALLPAPER_MEDIA_ATTR, 'video')
     videoLive = true
-    // Video and tone share a z-index. Mount the video first so the tone lies over it.
+    // Mount the video before setting the marker for the frame it brings.
     mountLayer()
     if (element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
       // The frame is already there — a palette preview put the layer aside and
       // brought it back — so the marker returns at once and the sampled colour
-      // is read again, since the tone went down with the surfaces.
+      // is read again, since clearing the surfaces took the sampled accent down too.
       if (!document.body.hasAttribute(WALLPAPER_SHOWN_ATTR)) {
         tone.sync(prefs)
         tone.extractFromVideo(element)
@@ -483,7 +479,7 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
 
   /**
    * The image branch. A video standing on the page leaves before the still is
-   * decoded: the marker, the media gate, the ghost canvas and the tone are
+   * decoded: the marker, the media gate, the ghost canvas and the sampled accent are
    * taken down together, so the wait for a bitmap — decoding, a filter bake, a
    * file the host half is still answering for — shows the ordinary canvas
    * rather than a veil over a picture that is not there.
@@ -559,10 +555,9 @@ export function install(_ctx: HostContext, _ui: FeatureUi<typeof manifest>) {
       clearSurfaces()
       return
     }
-    // The tone answers the amounts wherever they change, but its layer mounts
-    // only over actual media (the shown marker): before the first frame of a
-    // video the canvas is the ordinary one, and the vignette has nothing to
-    // lie over.
+    // The accent sampler answers wherever the preference changes, but only
+    // picks up a colour once actual media stands on the page (the shown
+    // marker); before the first frame of a video the canvas is the ordinary one.
     if (document.body.hasAttribute(WALLPAPER_SHOWN_ATTR)) tone.sync(prefs)
     if (current.state.video === true) syncVideo(current, prefs)
     else syncImage(current)

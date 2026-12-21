@@ -1,6 +1,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
-const { openSkinSettings, openHostSettingsDialog } = require('./settings-route.cjs')
+const { openSkinSettings, openSettingsTab, openHostSettingsDialog } = require('./settings-route.cjs')
 const { MESSAGES_PATH } = require('./mock-llm.cjs')
 
 const GATE_TIMEOUT_MS = 20000
@@ -371,6 +371,7 @@ async function openSkinSettingsNarrow(page) {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.waitForTimeout(150)
   await openSkinSettings(page)
+  await openSettingsTab(page, 'conversation')
   await page.setViewportSize({ width: 390, height: 640 })
   await page.waitForTimeout(150)
 }
@@ -491,4 +492,3 @@ module.exports = {
   waitForLiveAction,
   waitForTurnControl,
 }
-

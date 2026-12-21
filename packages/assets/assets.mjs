@@ -18,8 +18,8 @@
  * decompresses it for one that does not, so the package carries the sheets
  * once, small.
  *
- * The whale's sheets are drawn as SVG at build time by packages/assets/whale.mjs;
- * this module only plans their delivery, like every other image.
+ * This module plans the delivery of every image, the authored brand marks
+ * included.
  *
  * The manifest is also the gate: a file under `packages/assets/src/` that no table or
  * token claims fails the build, so an image added for one run cannot ship

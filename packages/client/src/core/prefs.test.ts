@@ -35,17 +35,15 @@ test('a stored palette this build knows wins; the older brand ids and retired pa
   expect(normalizePrefs({}).palette).toBe('evergarden')
 })
 
-test('the material layer defaults to the reference theme and answers each aspect on its own (D84)', () => {
+test('the material layer defaults to the reference theme and answers corners, shadows and glass on their own (D84, D92)', () => {
   const defaults = normalizePrefs({})
   expect(defaults.materialRadius).toBe('reference')
   expect(defaults.materialShadow).toBe('reference')
-  expect(defaults.materialMotion).toBe('reference')
   expect(defaults.materialGlass).toBe(true)
-  expect(defaults.materialAmbient).toBe(false)
-  expect(normalizePrefs({ materialRadius: 'host', materialShadow: 'host', materialMotion: 'host' })).toMatchObject({
-    materialRadius: 'host', materialShadow: 'host', materialMotion: 'host',
+  expect(normalizePrefs({ materialRadius: 'host', materialShadow: 'host' })).toMatchObject({
+    materialRadius: 'host', materialShadow: 'host',
   })
-  expect(normalizePrefs({ materialGlass: false, materialAmbient: false })).toMatchObject({ materialGlass: false, materialAmbient: false })
+  expect(normalizePrefs({ materialGlass: false })).toMatchObject({ materialGlass: false })
   expect(normalizePrefs({ materialRadius: 'rounded' }).materialRadius).toBe('reference')
   expect(normalizePrefs({ materialShadow: 'flat' }).materialShadow).toBe('flat')
   expect(normalizePrefs({ materialShadow: 'soft' }).materialShadow).toBe('reference')
@@ -79,22 +77,35 @@ test('the chat pet is one choice and the older per-theme fields move into it (D8
   expect(normalizePrefs({ brand: 'claude', palette: 'ocean', chatPet: 'new-pet' }).chatPet).toBe('new-pet')
 })
 
-test('the paper texture and the leaf shadows clamp to their tables', () => {
+test('the paper texture keeps off and rice, and the leaf shadows clamp to their tables', () => {
   const defaults = normalizePrefs({})
   expect(defaults.paperTexture).toBe('rice')
   expect(defaults.sunlight).toBe(false)
   expect(defaults.sunlightStrength).toBe(0.35)
-  expect(normalizePrefs({ paperTexture: 'cotton' }).paperTexture).toBe('cotton')
+  expect(normalizePrefs({ paperTexture: 'cotton' }).paperTexture).toBe('rice')
+  expect(normalizePrefs({ paperTexture: 'fine' }).paperTexture).toBe('rice')
   expect(normalizePrefs({ paperTexture: 'linen' }).paperTexture).toBe('rice')
   expect(normalizePrefs({ sunlightStrength: 2 }).sunlightStrength).toBe(1)
   expect(normalizePrefs({ sunlightStrength: -1 }).sunlightStrength).toBe(0)
   expect(normalizePrefs({ sunlightStrength: 0.37 }).sunlightStrength).toBe(0.35)
   expect(normalizePrefs({ sunlightStrength: 'high' }).sunlightStrength).toBe(0.35)
-  expect(defaults.paperStrength).toBe(1)
-  expect(normalizePrefs({ paperStrength: 2 }).paperStrength).toBe(1.5)
-  expect(normalizePrefs({ paperStrength: 0.4 }).paperStrength).toBe(0.5)
-  expect(normalizePrefs({ paperStrength: 0.75 }).paperStrength).toBe(0.75)
-  expect(normalizePrefs({ paperStrength: 'strong' }).paperStrength).toBe(1)
+})
+
+test('retired appearance settings are ignored while the remaining values still read', () => {
+  const next = normalizePrefs({
+    materialMotion: 'host',
+    materialAmbient: true,
+    paperStrength: 1.5,
+    wallpaperVignette: 0.8,
+    wallpaperGrain: 0.6,
+    prismRim: false,
+    smoothCaret: false,
+    materialRadius: 'host',
+  })
+  for (const key of ['materialMotion', 'materialAmbient', 'paperStrength', 'wallpaperVignette', 'wallpaperGrain', 'prismRim', 'smoothCaret']) {
+    expect(key in next).toBe(false)
+  }
+  expect(next.materialRadius).toBe('host')
 })
 
 test('"follow the theme" resolves to the Petdex guest, off leaves the chat place, and the retired characters fall back to Petdex', () => {

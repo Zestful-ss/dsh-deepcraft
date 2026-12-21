@@ -1,6 +1,6 @@
 /* ---------- Amount controls: the shared dial ---------- */
 /* One amount: a range input with its readout beside it — the wallpaper's
-   opacity, blur, vignette and grain dials and the sunlight strength. Each
+   visibility and blur dials, the surface opacity and the sunlight strength. Each
    feature builds its own markup and decides what a draft previews and when
    its write lands; the box, the groove and the readout are this sheet's. */
 

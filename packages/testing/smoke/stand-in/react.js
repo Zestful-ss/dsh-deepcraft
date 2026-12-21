@@ -11,6 +11,7 @@
   var react = {
     rendering: false,
     states: null,
+    nextId: 0,
     createElement: function (type, props) {
       if (!react.rendering) return null
       // As React does, children passed as arguments replace props.children; with none passed, props.children stands.
@@ -33,6 +34,7 @@
     useCallback: function (fn) { return fn },
     useRef: function (v) { return { current: v } },
     useLayoutEffect: function () {},
+    useId: function () { react.nextId += 1; return 'probe-' + react.nextId },
     // The file-change row reads its file's other rows through a registry the
     // probe never fills: one read of the snapshot is what a page that does not
     // re-render would do, so the row draws its own call alone.

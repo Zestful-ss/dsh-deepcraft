@@ -1,5 +1,6 @@
 import type * as React from 'react'
 import type { Prefs } from '../constants'
+import type { SettingsGroupId, SettingsTabId } from '@dsh-deepcraft/contracts/settings'
 import type { HostContext } from '@dsh-deepcraft/engine/host'
 import type { CopyEntries } from './i18n'
 import type { SchedulerCalls } from '@dsh-deepcraft/engine/scheduler'
@@ -76,10 +77,15 @@ export interface FeatureStylesheetFile {
   rank: number
 }
 
+export type { SettingsTabId, SettingsGroupId } from '@dsh-deepcraft/contracts/settings'
+
 /**
- * The settings tabs, by id (packages/client/src/features/settings/settings-tab-*.ts).
+ * One condition under which a row is drawn: the preference or document
+ * attribute must hold one of the listed values (contracts/settings.ts, D92).
  */
-export type SettingsTabId = 'general' | 'appearance'
+export type SettingsRowCondition =
+  | { pref: keyof Prefs; values: readonly (string | boolean | number)[] }
+  | { attribute: string; values: readonly (string | null)[] }
 
 /**
  * One settings row a feature owns (D72). The control follows the preference's
@@ -89,6 +95,10 @@ export type SettingsTabId = 'general' | 'appearance'
  */
 export interface FeatureSettingsRow {
   tab: SettingsTabId
+  /** The group the tab shows this row under; required when the tab declares groups. */
+  group?: SettingsGroupId
+  /** All conditions must hold; a row with none is always drawn. */
+  visibleWhen?: readonly SettingsRowCondition[]
   /** Position among the tab's rows, shared with the rows the settings feature writes itself. */
   rank: number
   /** The preference the row writes; a row whose own control acts without writing
@@ -188,5 +198,4 @@ export function settingsRowsOf(tab: SettingsTabId) {
   }
   return out
 }
-
 

@@ -11,7 +11,7 @@
 'use strict'
 const { sendPrompt, waitForTurn } = require('./prompt.cjs')
 const { MESSAGES_PATH } = require('./mock-llm.cjs')
-const { openSkinSettings, setAccentColor } = require('./settings-route.cjs')
+const { openSettingsTab, openSkinSettings, setAccentColor } = require('./settings-route.cjs')
 
 /**
  * The model requests the mock received from `from` on, parsed. The caller
@@ -607,7 +607,7 @@ function subagentModelScenario({ check }) {
       // the host's accent when following the host, and the subagent half is
       // the agent ink in the first case and the host's own entry ink after.
       await openSkinSettings(page)
-      await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: /^(外观|Appearance)$/ }).first().click()
+      await openSettingsTab(page, 'appearance')
       // The readings are of resting controls: a pointer left on the capsule
       // would put its hover ink over the entry's own.
       await page.mouse.move(4, 4)

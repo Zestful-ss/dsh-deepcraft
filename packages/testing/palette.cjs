@@ -23,7 +23,7 @@
  * itself reads, so the migration is exercised where it happens.
  */
 'use strict'
-const { openSkinSettings, setAccentColor } = require('./settings-route.cjs')
+const { openSettingsTab, openSkinSettings, setAccentColor } = require('./settings-route.cjs')
 const { contrast, compositeOver, FUNCTIONAL_HOSTS, readTokens, readHostTokens } = require('./contrast.cjs')
 const { readPaints } = require('./paint.cjs')
 const { EVERGARDEN } = require('./palette-pins.cjs')
@@ -31,7 +31,6 @@ const { waitForSkin, dismissOverlays } = require('./dsh-web.cjs')
 const { packageZip, upload, waitForGuest } = require('./petdex.cjs')
 
 const SKIN = {
-  appearance: /^(外观|Appearance)$/,
   palette: '.dsh-deepcraft-palette-card',
   brandName: '.dsh-deepcraft-settings-input',
   accent: '.dsh-deepcraft-settings-color',
@@ -45,7 +44,6 @@ const FUNCTIONAL_NAMES = Object.keys(FUNCTIONAL_HOSTS)
 const PAINT_SELECTORS = {
   disabledDesc: '.dsh-deepcraft-settings-row-sub[data-disabled] .dsh-deepcraft-settings-row-desc',
   enabledDesc: '.dsh-deepcraft-settings-row:not(.dsh-deepcraft-settings-row-sub) .dsh-deepcraft-settings-row-desc',
-  sliderValue: '.dsh-deepcraft-settings-row-sub[data-disabled] .dsh-deepcraft-amount-value',
 }
 
 /** One palette's computed colours and the identity the page paints. */
@@ -110,8 +108,8 @@ async function waitForSaved(page) {
 
 /** Open the Appearance tab, press one palette's card and wait for the write to settle. */
 async function pickPalette(page, id) {
-  await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearance }).first().click()
-  await page.waitForTimeout(200)
+  if (await page.locator('.dsh-deepcraft-settings').count() === 0) await openSkinSettings(page)
+  await openSettingsTab(page, 'appearance')
   await page.locator(`.dsh-deepcraft-palette-card[data-palette="${id}"]`).click()
   await page.waitForFunction((wanted) => document.body.getAttribute('data-dsh-deepcraft-palette') === wanted, id, { timeout: 15000 })
   await waitForSaved(page)
@@ -134,9 +132,10 @@ function paletteScenario({ check }) {
     async beforeSend({ page, url }) {
       read.palettes = {}
       await openSkinSettings(page)
-      await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearance }).first().click()
+      await openSettingsTab(page, 'companion')
       read.mascotChoices = await page.locator('.dsh-deepcraft-settings-row').filter({ has: page.locator('.dsh-deepcraft-settings-row-title').filter({ hasText: /^(聊天框宠物|Chat pet)$/ }) }).first()
         .getByRole('button').allTextContents()
+      await openSettingsTab(page, 'brand')
       // The reader's own name.
       const name = page.locator(SKIN.brandName).first()
       await name.fill('Acme')
@@ -166,7 +165,16 @@ function paletteScenario({ check }) {
       await page.reload({ waitUntil: 'domcontentloaded' })
       await waitForSkin(page)
       await openSkinSettings(page)
-      await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearance }).first().click()
+      // The disabled sub-row now lives under the pet switch (D92): read its
+      // description on the real Companion tab, then hand the switch back.
+      await openSettingsTab(page, 'companion')
+      const petRow = page.locator('.dsh-deepcraft-settings-row').filter({ has: page.locator('.dsh-deepcraft-settings-row-title').filter({ hasText: /^(聊天框宠物|Chat pet)$/ }) }).first()
+      await petRow.getByRole('button', { name: /^(关闭|Off)$/ }).click()
+      await waitForSaved(page)
+      await openSettingsTab(page, 'companion')
+      read.disabled = await readBoth(page)
+      await petRow.getByRole('button', { name: /^(Petdex 宠物|Petdex pet)$/ }).click()
+      await waitForSaved(page)
       for (const id of ['evergarden']) {
         await pickPalette(page, id)
         read.palettes[id] = await readBoth(page)
@@ -265,24 +273,13 @@ function paletteScenario({ check }) {
           JSON.stringify({ lightDesc: lightDesc?.toFixed(2), darkDesc: darkDesc?.toFixed(2) })))
         // The row's own opacity, not only the colour token: a control that
         // dims as a whole multiplies the description's colour away.
-        const lightDisabled = readContrast(palettes.evergarden?.light, 'disabledDesc')
-        const darkDisabled = readContrast(palettes.evergarden?.dark, 'disabledDesc')
+        const lightDisabled = readContrast(read.disabled?.light, 'disabledDesc')
+        const darkDisabled = readContrast(read.disabled?.dark, 'disabledDesc')
         checks.push(check(`${id}：禁用子行的说明文字按控件祖先的不透明度合成后仍不低于 4.5:1`,
           lightDisabled !== null && darkDisabled !== null && lightDisabled >= 4.5 && darkDisabled >= 4.5,
           JSON.stringify({
             lightDisabled: lightDisabled?.toFixed(2),
             darkDisabled: darkDisabled?.toFixed(2),
-          })))
-        // A disabled control's dimming belongs to what refuses input; the
-        // slider's readout is information the row still owes the reader, so
-        // it answers at full strength over the same real ground.
-        const lightSliderValue = readContrast(palettes.evergarden?.light, 'sliderValue')
-        const darkSliderValue = readContrast(palettes.evergarden?.dark, 'sliderValue')
-        checks.push(check(`${id}：禁用滑块的数值读数不被控件的变暗拖下去，对比度不低于 4.5:1`,
-          lightSliderValue !== null && darkSliderValue !== null && lightSliderValue >= 4.5 && darkSliderValue >= 4.5,
-          JSON.stringify({
-            lightSliderValue: lightSliderValue?.toFixed(2),
-            darkSliderValue: darkSliderValue?.toFixed(2),
           })))
         // The semantic tokens the skin owns (D88): every one resolves on both
         // halves of the palette, the foregrounds read over the canvas at the
@@ -405,8 +402,9 @@ function legacyScenario(name, { check }) {
       await page.reload({ waitUntil: 'domcontentloaded' })
       await waitForSkin(page)
       await openSkinSettings(page)
-      await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearance }).first().click()
+      await openSettingsTab(page, 'companion')
       read.paletteAttr = await page.evaluate(() => document.body.getAttribute('data-dsh-deepcraft-palette'))
+      await page.waitForFunction((id) => [...document.querySelectorAll('.dsh-deepcraft-settings-pet-select option')].some((option) => option.value === id), spec.id, { timeout: 15000 })
       read.pet = await page.locator('.dsh-deepcraft-settings-row .dsh-deepcraft-settings-pet-select').first().inputValue()
       await page.keyboard.press('Escape')
       await page.waitForTimeout(300)

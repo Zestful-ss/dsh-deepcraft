@@ -50,6 +50,25 @@ async function openSkinSettings(page) {
 }
 
 /**
+ * Open one of the skin's six settings tabs by its stable data-tab id. The
+ * visible label follows the shell language, so tests never locate a tab by its
+ * translated text or its position in the strip (D92).
+ */
+async function openSettingsTab(page, id) {
+  const tab = page.locator(`.dsh-deepcraft-settings-tabs [role="tab"][data-tab="${id}"]`).first()
+  // The host can replace its dialog while a settings write settles; reopen it
+  // through the same entry before looking for the tab.
+  if (await tab.count() === 0) {
+    await openSkinSettings(page)
+    return openSettingsTab(page, id)
+  }
+  if (await tab.getAttribute('aria-selected') === 'true') return
+  await tab.click()
+  await page.waitForFunction((wanted) => document.querySelector(`.dsh-deepcraft-settings-tabs [role="tab"][data-tab="${wanted}"]`)?.getAttribute('aria-selected') === 'true', id, { timeout: SETTINGS_WAIT_MS })
+  await page.waitForTimeout(400)
+}
+
+/**
  * Write the reader's custom accent through the colour well. React reads the
  * native setter's write; a plain `value =` update is invisible to it.
  *
@@ -66,4 +85,4 @@ async function setAccentColor(page, value) {
   }, value)
 }
 
-module.exports = { openHostSettingsDialog, openSkinSettings, setAccentColor, SETTINGS_PAGE }
+module.exports = { openHostSettingsDialog, openSkinSettings, openSettingsTab, setAccentColor, SETTINGS_PAGE }

@@ -45,10 +45,6 @@
         r.palettes[id] = Object.assign(light, { dark: Object.assign(dark, { raised: raised }) })
       }
       canvasBox.remove()
-      // The ambient light asks to be on for its reading: it ships off with the
-      // evergarden default, and this case proves the layer's own value resolves.
-      window.__pushForm({ palette: 'evergarden', materialAmbient: true })
-      await sleep(150)
       // The material layer's defaults, then every aspect back to the host's
       // value on its own (D84). The column is a stand-in for the host's own
       // sidebar part, so the glass rule paints its ::before.
@@ -65,7 +61,6 @@
         shadow: getComputedStyle(document.body).getPropertyValue('--dsw-shadow-lv1').trim(),
         fast: getComputedStyle(document.body).getPropertyValue('--ds-transition-duration-fast').trim(),
         glass: getComputedStyle(column, '::before').backdropFilter,
-        ambient: getComputedStyle(document.body).backgroundImage,
         switchTrack: getComputedStyle(activeSwitch).backgroundColor,
       }
       document.body.setAttribute('data-ds-dark-theme', '')
@@ -80,7 +75,7 @@
         elevation: getComputedStyle(document.body).getPropertyValue('--dsw-elevation-panel').trim(),
       }
       document.documentElement.style.removeProperty('--dsw-elevation-stroke')
-      window.__pushForm({ materialRadius: 'host', materialShadow: 'host', materialMotion: 'host', materialGlass: false, materialAmbient: false })
+      window.__pushForm({ materialRadius: 'host', materialShadow: 'host', materialGlass: false })
       await sleep(250)
       r.materialOff = {
         radius: getComputedStyle(document.body).getPropertyValue('--dsw-radius-md').trim(),
@@ -88,11 +83,10 @@
         shadow: getComputedStyle(document.body).getPropertyValue('--dsw-shadow-lv1').trim(),
         shadowLv2: getComputedStyle(document.body).getPropertyValue('--dsw-shadow-lv2').trim(),
         glass: getComputedStyle(column, '::before').backdropFilter,
-        ambient: getComputedStyle(document.body).backgroundImage,
       }
       column.remove()
       activeSwitch.remove()
-      window.__pushForm({ materialRadius: 'reference', materialShadow: 'reference', materialMotion: 'reference', materialGlass: true, materialAmbient: true })
+      window.__pushForm({ materialRadius: 'reference', materialShadow: 'reference', materialGlass: true })
       await sleep(150)
     })
   })

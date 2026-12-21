@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-21",
+  "group": "improvements",
+  "order": 10,
+  "external": false,
+  "zh": "把设置页分为通用、外观、对话、背景、品牌与伙伴六个分类，外观只留配色、字体与材质三组，壁纸设置随所选来源与媒体类型显示。",
+  "en": "Divide settings into General, Appearance, Conversation, Background, Brand and Companion, keep only colours, typefaces and material in Appearance, and show wallpaper settings for the chosen source and media kind."
+}

@@ -82,18 +82,18 @@ module.exports = {
     const material = r.material || {}
     const off = r.materialOff || {}
     const flat = r.materialFlat || {}
-    check('the material layer answers its own values: the circular corners, the reference shadows, the fast step, the glass sidebar, the accent switch track and the ambient light (D84)',
+    check('the material layer answers its own values: the circular corners, the reference shadows, the fast step, the glass sidebar and the accent switch track (D84, D92)',
       material.radius === '8px' && material.cornerShape === 'round' &&
         /^0 1px 2px rgba\(59, 61, 63, 0?\.09\)$/.test(material.shadow) &&
         sameColour(material.darkGlass, 'rgba(49, 54, 58, 0.62)') &&
         material.switchTrack === 'rgb(69, 106, 128)' &&
-        /^(150ms|\.15s)$/.test(material.fast) && /blur\(42px\)/.test(material.glass || '') && /radial-gradient/.test(material.ambient || ''),
+        /^(150ms|\.15s)$/.test(material.fast) && /blur\(42px\)/.test(material.glass || ''),
       JSON.stringify(material))
     check('flat shadows drop all elevation levels even under the skin palette',
       flat.shadow === 'none' && flat.shadowLv2 === 'none' && /rgba\(0, 0, 0, 0?\.1\)/.test(flat.elevation),
       JSON.stringify(flat))
     check('every material aspect returns to the host on its own, with no palette involved (D84)',
-      off.radius === '' && off.cornerShape === '' && off.shadow === '' && off.shadowLv2 === '' && off.glass === 'none' && !/radial-gradient/.test(off.ambient || ''),
+      off.radius === '' && off.cornerShape === '' && off.shadow === '' && off.shadowLv2 === '' && off.glass === 'none',
       JSON.stringify(off))
     commonChecks(r)
   },

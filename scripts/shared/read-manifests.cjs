@@ -23,8 +23,9 @@ const FEATURES = path.join(SRC, 'features')
 const SUFFIX = '.manifest.ts'
 /** The preference table both halves share: a settings row names one of its keys (D73). */
 const { PREFS } = loadModule('packages/contracts/src/prefs.ts')
-/** The settings page's tabs (core/feature.ts SettingsTabId). */
-const SETTINGS_TABS = new Set(['general', 'appearance', 'sidebar', 'conversation'])
+/** The settings page's tabs and the groups each declares (contracts/settings.ts). */
+const SETTINGS_LAYOUT = loadModule('packages/contracts/src/settings.ts').SETTINGS_TAB_LAYOUT
+const SETTINGS_TABS = new Map(SETTINGS_LAYOUT.map((tab) => [tab.id, new Set(tab.groups)]))
 /** The settings page's own copy: the lines two features' rows share live there (D72). */
 const SETTINGS_COPY = (() => {
   const file = path.join(FEATURES, 'settings', 'settings.copy.json')
@@ -112,6 +113,28 @@ function checkManifests(manifests) {
         if (!Number.isInteger(row.rank) || row.rank < 0) fail(manifest, 'has a settings row without a whole "rank"')
         if (ranks.has(`${row.tab}:${row.rank}`)) fail(manifest, `repeats the rank ${row.rank} on the "${row.tab}" tab`)
         ranks.set(`${row.tab}:${row.rank}`, true)
+        const groups = SETTINGS_TABS.get(row.tab)
+        if (groups.size === 0 && row.group !== undefined) fail(manifest, `puts a row in the group "${row.group}", but the "${row.tab}" tab declares no groups`)
+        if (groups.size > 0 && !groups.has(row.group)) fail(manifest, `has a settings row on the "${row.tab}" tab without a group that tab declares`)
+        if (row.visibleWhen !== undefined) {
+          if (!Array.isArray(row.visibleWhen) || row.visibleWhen.length === 0) fail(manifest, 'has a settings row whose "visibleWhen" is not a non-empty list of conditions')
+          for (const condition of row.visibleWhen) {
+            if (typeof condition?.attribute === 'string' && condition.attribute !== '') {
+              if (!Array.isArray(condition.values) || condition.values.length === 0 || condition.values.some((value) => value !== null && typeof value !== 'string')) {
+                fail(manifest, 'has a settings row whose attribute condition carries no list of string or null values')
+              }
+              continue
+            }
+            if (typeof condition?.pref !== 'string' || !(condition.pref in PREFS)) fail(manifest, 'has a settings row whose "visibleWhen" names a preference PREFS does not carry')
+            const spec = PREFS[condition.pref]
+            if ((spec.type !== 'choice' && spec.type !== 'boolean') || !Array.isArray(condition.values) || condition.values.length === 0) {
+              fail(manifest, `has a settings row whose visibility condition on "${condition.pref}" is not a non-empty list of that preference's values`)
+            }
+            if (condition.values.some((value) => spec.type === 'boolean' ? typeof value !== 'boolean' : !spec.values.includes(value))) {
+              fail(manifest, `has a settings row whose visibility condition on "${condition.pref}" names a value that preference does not carry`)
+            }
+          }
+        }
         if (manifest.pref === undefined && manifest.ungated === undefined) fail(manifest, 'has a settings row and names neither "pref" nor "ungated"')
         if (row.pref === undefined) {
           // An action row writes no preference of its own; its identity is the

@@ -21,7 +21,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { createImportanceAudit, planImportance, dropImportance, ROOT } = require('./importance-audit.cjs')
 const { loadModule } = require('../../scripts/shared/ts-module.cjs')
-const { openSkinSettings } = require('./settings-route.cjs')
+const { openSettingsTab, openSkinSettings } = require('./settings-route.cjs')
 const { setSunlight } = require('./paper-sunlight.cjs')
 const { readAppearance, compareAppearance, writeAppearance, HOST_DEPENDENT_STATES } = require('./appearance.cjs')
 const { SUBAGENT_PATCH } = require('./subagent-model.cjs')
@@ -81,15 +81,11 @@ const MARKS = [
   ['custom brand accent', 'data-dsh-deepcraft-accent', '#d97757'],
   ['material radius', 'data-dsh-deepcraft-material-radius', 'reference'],
   ['material shadow', 'data-dsh-deepcraft-material-shadow', 'reference'],
-  ['material motion', 'data-dsh-deepcraft-material-motion', 'reference'],
   ['material glass', 'data-dsh-deepcraft-material-glass', '1'],
-  ['material ambient', 'data-dsh-deepcraft-material-ambient', '1'],
   ['surface opacity', 'data-dsh-deepcraft-background-opacity', '55'],
   ['the wallpaper plugin', 'data-we-wallpaper', ''],
   ['own wallpaper', 'data-dsh-deepcraft-wallpaper', 'custom'],
   ['own wallpaper lite', 'data-dsh-deepcraft-wallpaper-lite', '1'],
-  ['paper texture cotton', 'data-dsh-deepcraft-paper', 'cotton'],
-  ['paper texture fine', 'data-dsh-deepcraft-paper', 'fine'],
   ['paper texture off', 'data-dsh-deepcraft-paper', 'off'],
 ]
 
@@ -163,7 +159,6 @@ function importanceScenario(lane) {
       const expected = el.getAttribute('aria-checked') === 'true' ? '' : '1'
       const switches = [
         [/^(玻璃侧栏|Glass sidebar)$/, 'data-dsh-deepcraft-material-glass'],
-        [/^(环境光|Ambient light)$/, 'data-dsh-deepcraft-material-ambient'],
         [/^(低功耗|Low power)$/, 'data-dsh-deepcraft-wallpaper-lite'],
         [/^(晴天树影|Sunlit leaf shadows)$/, 'data-dsh-deepcraft-sunlight'],
       ]
@@ -179,9 +174,8 @@ function importanceScenario(lane) {
       [/^(聊天框宠物|Chat pet)$/, 'data-dsh-deepcraft-mascot', [[/^(Petdex 宠物|Petdex pet)$/, 'petdex'], [/^(关闭|Off)$/, 'off']]],
       [/^(圆角|Corners)$/, 'data-dsh-deepcraft-material-radius', [[/^(参考档位|Reference scale)$/, 'reference'], [/^(跟随宿主|Follow the host)$/, 'host']]],
       [/^(阴影|Shadows)$/, 'data-dsh-deepcraft-material-shadow', [[/^(参考阴影|Reference shadows)$/, 'reference'], [/^(平铺|Flat)$/, 'flat'], [/^(跟随宿主|Follow the host)$/, 'host']]],
-      [/^(动效节奏|Motion timing)$/, 'data-dsh-deepcraft-material-motion', [[/^(参考节奏|Reference timing)$/, 'reference'], [/^(跟随宿主|Follow the host)$/, 'host']]],
       [/^(壁纸|Wallpaper)$/, 'data-dsh-deepcraft-wallpaper', [[/^(关闭|Off)$/, 'off'], [/^(自定义|Custom)$/, 'custom'], [/^(内置|Built-in)$/, 'builtin'], [/^(动态|Dynamic)$/, 'dynamic']]],
-      [/^(纸张质感|Paper texture)$/, 'data-dsh-deepcraft-paper', [[/^(关闭|Off)$/, 'off'], [/^(宣纸|Rice paper)$/, 'rice'], [/^(棉纸|Cotton paper)$/, 'cotton'], [/^(细颗粒|Fine grain)$/, 'fine']]],
+      [/^(纸张质感|Paper texture)$/, 'data-dsh-deepcraft-paper', [[/^(关闭|Off)$/, 'off'], [/^(宣纸|Rice paper)$/, 'rice']]],
     ]
     for (const [rowRe, attr, choices] of segments) {
       if (!rowRe.test(title)) continue
@@ -230,11 +224,6 @@ function importanceScenario(lane) {
     }
   }
 
-  /** The Appearance tab's own button: pressed to open the tab. */
-  const appearanceTab = async (page) => {
-    await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: /^(外观|Appearance)$/ }).first().click()
-    await page.waitForTimeout(400)
-  }
   /** The row under one title, read by the label the interface language gives it. */
   const rowTitled = (page, title) => page.locator('.dsh-deepcraft-settings-row')
     .filter({ has: page.locator('.dsh-deepcraft-settings-row-title').filter({ hasText: title }) }).first()
@@ -250,15 +239,20 @@ function importanceScenario(lane) {
     await openSkinSettings(page)
     await page.waitForTimeout(600)
     await audit.state('settings')
-    const tabs = page.locator('.dsh-deepcraft-settings-tabs [role="tab"]')
-    const many = await tabs.count()
-    for (let at = 1; at < many; at++) {
-      await tabs.nth(at).click()
+    const tabs = ['general', 'appearance', 'conversation', 'background', 'brand', 'companion']
+    for (let at = 0; at < tabs.length; at++) {
+      await openSettingsTab(page, tabs[at])
       await page.waitForTimeout(500)
-      // The wallpaper children answer only once a source is on, and the
-      // factory source is off (D87): pressing the built-in choice first keeps
-      // the walk of them on the same shape the record names.
-      if (at === 1) {
+      // The wallpaper rows answer the source and media kind (D92): pressing
+      // the built-in choice first gives the walk the widest shape on background.
+      if (tabs[at] === 'background') {
+        // The appearance controls may have left the host palette standing;
+        // the leaf shadows mount only over a skin palette.
+        await openSettingsTab(page, 'appearance')
+        await page.locator('.dsh-deepcraft-palette-card[data-palette="evergarden"]').click()
+        await waitSaved(page)
+        await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'evergarden', undefined, { timeout: 5000 })
+        await openSettingsTab(page, 'background')
         const source = page.locator('.dsh-deepcraft-settings-wallpaper button').filter({ hasText: /^(内置|Built-in)$/ }).first()
         if (await source.count() > 0 && !await source.isDisabled()) {
           await source.click()
@@ -413,20 +407,18 @@ function importanceScenario(lane) {
       const MATERIAL_ATTRS = [
         ['radius', 'data-dsh-deepcraft-material-radius'],
         ['shadow', 'data-dsh-deepcraft-material-shadow'],
-        ['motion', 'data-dsh-deepcraft-material-motion'],
         ['glass', 'data-dsh-deepcraft-material-glass'],
-        ['ambient', 'data-dsh-deepcraft-material-ambient'],
       ]
       // The material layer every aspect off: the page as the host draws it, so
       // the rules that stand in for the reference shape have a state to leave.
       for (const [, key] of MATERIAL_ATTRS) await attribute(page, key, null)
       await audit.state('host material')
       for (const [label, key] of MATERIAL_ATTRS) {
-        await attribute(page, key, key === 'data-dsh-deepcraft-material-glass' || key === 'data-dsh-deepcraft-material-ambient' ? '1' : 'reference')
+        await attribute(page, key, key === 'data-dsh-deepcraft-material-glass' ? '1' : 'reference')
         await audit.state(`material ${label}`)
       }
       await attribute(page, 'data-ds-dark-theme', '')
-      await audit.state('material ambient dark')
+      await audit.state('material glass dark')
       await attribute(page, 'data-ds-dark-theme', null)
       await attribute(page, 'data-dsh-deepcraft-material-shadow', 'flat')
       await audit.state('material shadow flat')
@@ -487,7 +479,7 @@ function importanceScenario(lane) {
       // page is audited once with it on show.
       await withSettings(page, audit)
       await openSkinSettings(page)
-      await appearanceTab(page)
+      await openSettingsTab(page, 'appearance')
       const uiRoleRow = rowTitled(page, /^(界面字体|Interface font)$/)
       await uiRoleRow.locator('select').selectOption('custom')
       await waitSaved(page)
@@ -552,7 +544,7 @@ function importanceScenario(lane) {
       // scratch home stays as the next scenario expects it.
       await uploadPng(page, WALLPAPER_FILE_ROUTE)
       await openSkinSettings(page)
-      await appearanceTab(page)
+      await openSettingsTab(page, 'appearance')
       await rowTitled(page, /^(配色|Colours)$/).locator('.dsh-deepcraft-palette-card[data-palette="evergarden"]').click()
       // The card previews on the way in, and a held mirror answers the click
       // before the store has taken it: the write has to land before the mirror
@@ -560,6 +552,7 @@ function importanceScenario(lane) {
       // adoption can paint the page in the palette the controls loop left behind.
       await waitSaved(page)
       await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-palette') === 'evergarden', undefined, { timeout: 5000 })
+      await openSettingsTab(page, 'background')
       const wallpaperRow = rowTitled(page, SKIN.rowTitle)
       const album = path.join(context.home, 'dsh-deepcraft', 'wallpapers', 'Local')
       fs.mkdirSync(album, { recursive: true })
@@ -606,8 +599,9 @@ function importanceScenario(lane) {
         await page.waitForTimeout(1200)
       }
       await openSkinSettings(page)
-      await appearanceTab(page)
+      await openSettingsTab(page, 'background')
       await rowTitled(page, /^(壁纸|Wallpaper)$/).getByRole('button', { name: /^(关闭|Off)$/ }).click()
+      await openSettingsTab(page, 'companion')
       await rowTitled(page, /^(聊天框宠物|Chat pet)$/).getByRole('button', { name: /^(Petdex 宠物|Petdex pet)$/ }).click()
       await page.waitForFunction(() => document.body.getAttribute('data-dsh-deepcraft-mascot') === 'petdex', undefined, { timeout: 5000 }).catch(() => {})
       await page.locator('.dsh-deepcraft-settings-row .dsh-deepcraft-settings-pet-select').first().selectOption('cindy')

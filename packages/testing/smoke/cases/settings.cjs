@@ -16,29 +16,51 @@ module.exports = {
     const settings = r.settings || {}
     check('the settings section registers with the settings dialog', settings.registered === true, JSON.stringify(settings.registered))
     const expected = {
-      general: { rows: ['recentSessions', 'subagentModelPicker', 'subagentModelChoice', 'conversationProgress', 'restartNow'], disabled: [] },
+      general: { groups: [], rows: ['recentSessions', 'subagentModelPicker', 'subagentModelChoice', 'restartNow'], disabled: [] },
       appearance: {
-        rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'mascot', 'chatPet', 'mascotScope', 'materialRadius', 'materialShadow', 'materialMotion', 'materialGlass', 'materialAmbient', 'paperTexture', 'paperStrength', 'sunlight', 'sunlightTime', 'sunlightStrength', 'brandName', 'brandMark', 'brandWordmark', 'brandInk', 'backgroundOpacity', 'wallpaperSource', 'wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'wallpaperFilter', 'wallpaperVignette', 'wallpaperGrain', 'wallpaperDynamicId', 'wallpaperDynamicRandom', 'prismRim', 'smoothCaret', 'longTextFolding'],
-        // The shipped source is off (D87: the factory ground carries the
-        // paper grain), so every wallpaper child waits for a source; the leaf
-        // shadows' time and strength wait for their switch.
-        disabled: ['sunlightTime', 'sunlightStrength', 'wallpaperVisibility', 'wallpaperBuiltinId', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'wallpaperFilter', 'wallpaperVignette', 'wallpaperGrain', 'wallpaperDynamicId', 'wallpaperDynamicRandom'],
+        groups: ['colors', 'type', 'material'],
+        rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'materialRadius', 'materialShadow', 'materialGlass', 'paperTexture'],
+        disabled: [],
       },
+      conversation: { groups: [], rows: ['conversationProgress', 'longTextFolding'], disabled: [] },
+      background: { groups: ['window', 'wallpaper', 'light'], rows: ['backgroundOpacity', 'wallpaperSource', 'sunlight'], disabled: [] },
+      brand: { groups: [], rows: ['brandName', 'brandMark', 'brandWordmark', 'brandInk'], disabled: [] },
+      companion: { groups: [], rows: ['mascot', 'chatPet', 'mascotScope'], disabled: [] },
     }
     check("the restart button registers with the sidebar footer action row", r.restartFooterSlot === true, JSON.stringify(r.restartFooterSlot))
     const pages = settings.pages || {}
     for (const tab of Object.keys(expected)) {
       const page = pages[tab] || {}
-      check(`the ${tab} tab is selected in the two-tab strip and carries its rows`,
+      check(`the ${tab} tab is selected in the six-tab strip and carries its rows and groups`,
         JSON.stringify(page.tabs) === JSON.stringify(Object.keys(expected)) && page.selected === tab &&
+          JSON.stringify(page.groups) === JSON.stringify(expected[tab].groups) &&
           JSON.stringify(page.rows) === JSON.stringify(expected[tab].rows) &&
           JSON.stringify(page.disabled || []) === JSON.stringify(expected[tab].disabled) &&
           JSON.stringify(page.notes || []) === '[]',
         JSON.stringify(page))
     }
+    const source = (name, page, rows, groups, selected = 'background') => {
+      check(`${name} shows only the rows and groups its source or media kind calls for`,
+        JSON.stringify(page?.tabs) === JSON.stringify(Object.keys(expected)) && page?.selected === selected &&
+          JSON.stringify(page.groups) === JSON.stringify(groups) && JSON.stringify(page.rows) === JSON.stringify(rows) &&
+          JSON.stringify(page.disabled || []) === '[]',
+        JSON.stringify(page))
+    }
+    source('a built-in image wallpaper', settings.backgroundBuiltin,
+      ['backgroundOpacity', 'wallpaperSource', 'wallpaperBuiltinId', 'wallpaperVisibility', 'wallpaperBlur', 'wallpaperAccent', 'wallpaperFilter', 'sunlight'],
+      ['window', 'wallpaper', 'light'])
+    source('a video wallpaper', settings.backgroundVideo,
+      ['backgroundOpacity', 'wallpaperSource', 'wallpaperBuiltinId', 'wallpaperVisibility', 'wallpaperBlur', 'wallpaperMotion', 'wallpaperLite', 'wallpaperAccent', 'sunlight'],
+      ['window', 'wallpaper', 'light'])
+    source('a dynamic wallpaper', settings.backgroundDynamic,
+      ['backgroundOpacity', 'wallpaperSource', 'wallpaperDynamicId', 'wallpaperDynamicRandom', 'wallpaperVisibility', 'wallpaperBlur', 'wallpaperAccent', 'sunlight'],
+      ['window', 'wallpaper', 'light'])
     const off = settings.parentsOff || {}
-    check('a sub-row greys out while its parent is off: the accent, the pet, its scope, the leaf shadows\' time and strength and the wallpaper controls',
-      !!off.appearance && JSON.stringify(off.appearance.disabled) === '["brandAccent","chatPet","mascotScope","sunlightTime","sunlightStrength","wallpaperVisibility","wallpaperBuiltinId","wallpaperBlur","wallpaperMotion","wallpaperLite","wallpaperAccent","wallpaperFilter","wallpaperVignette","wallpaperGrain","wallpaperDynamicId","wallpaperDynamicRandom"]',
+    check('parent switches grey out the accent and the pet rows while the tree-shadow controls stay live',
+      JSON.stringify(off.appearance?.disabled) === '["brandAccent"]' &&
+        JSON.stringify(off.companion?.disabled) === '["chatPet","mascotScope"]' &&
+        JSON.stringify(off.background?.rows) === '["backgroundOpacity","wallpaperSource","sunlight","sunlightTime","sunlightStrength"]' &&
+        JSON.stringify(off.background?.disabled) === '[]',
       JSON.stringify(off))
     const link = settings.link || {}
     const mark = settings.mark || {}

@@ -287,7 +287,7 @@ const SCENARIOS = {
   wallpaper: wallpaperScenario({ check }),
   wallpaperGallery: wallpaperGalleryScenario({ check }),
   surfaceOpacity: surfaceOpacityScenario({ check }),
-  /** The paper texture's four grades and the sunlit leaf shadows, on the surfaces the skin paints them on (packages/testing/paper-sunlight.cjs, D88). */
+  /** The paper texture's two grades and the sunlit leaf shadows, on the surfaces the skin paints them on (packages/testing/paper-sunlight.cjs, D88, D92). */
   paperSunlight: paperSunlightScenario({ check }),
   /** The conversation's own layers and functional colours as the reader sees them: bubble, quote, code, thinking and tool rows (packages/testing/hierarchy.cjs, D88). */
   hierarchy: hierarchyScenario({ check }),

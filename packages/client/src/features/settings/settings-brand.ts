@@ -8,12 +8,12 @@ import type { Prefs } from '../../constants'
 import { copy } from './copy'
 
 /**
- * The Appearance tab's custom brand rows (D80), after the mascot: the brand
+ * The Brand tab's custom brand rows (D80, D92): the brand
  * name, the two images and how the images are inked. The name is a
  * preference written through the page's own write path; the images live in
  * the host half's brand directory and go through the shared image state
- * (packages/client/src/shared/custom-brand.ts). The accent colour stands
- * apart from them as the palette row's sub-row (accentRow).
+ * (packages/client/src/shared/custom-brand.ts). The accent colour stays under
+ * the appearance tab's palette row as its sub-row (accentRow).
  */
 
 /** Pause after the last edit before a typed name or a dragged colour is written to the settings store. */
@@ -236,7 +236,7 @@ export function accentRow(view: SettingsView): SettingsRow {
   }
 }
 
-/** The custom brand rows, ranked after the mascot's placement row (rank 40). */
+/** The Brand tab's rows, in display order. */
 export function brandRows(view: SettingsView): SettingsRow[] {
   const { prefs, write, controls } = view
   const inkOptions: SegmentOption<Prefs['brandInk']>[] = [
@@ -245,7 +245,7 @@ export function brandRows(view: SettingsView): SettingsRow[] {
   ]
   return [
     {
-      rank: 51,
+      rank: 10,
       node: controls.row(
         'brandName',
         copy('brandNameTitle'),
@@ -254,7 +254,7 @@ export function brandRows(view: SettingsView): SettingsRow[] {
       ),
     },
     {
-      rank: 52,
+      rank: 20,
       node: controls.row(
         'brandMark',
         copy('brandMarkTitle'),
@@ -263,7 +263,7 @@ export function brandRows(view: SettingsView): SettingsRow[] {
       ),
     },
     {
-      rank: 53,
+      rank: 30,
       node: controls.row(
         'brandWordmark',
         copy('brandWordmarkTitle'),
@@ -272,7 +272,7 @@ export function brandRows(view: SettingsView): SettingsRow[] {
       ),
     },
     {
-      rank: 54,
+      rank: 40,
       node: controls.row(
         'brandInk',
         copy('brandInkTitle'),

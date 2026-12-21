@@ -111,13 +111,57 @@
     "zh": "外观",
     "en": "Appearance"
   },
+  "tabConversation": {
+    "zh": "对话",
+    "en": "Conversation"
+  },
+  "tabBackground": {
+    "zh": "背景",
+    "en": "Background"
+  },
+  "tabBrand": {
+    "zh": "品牌",
+    "en": "Brand"
+  },
+  "tabCompanion": {
+    "zh": "伙伴",
+    "en": "Companion"
+  },
+  "tabsLabel": {
+    "zh": "设置分类",
+    "en": "Settings sections"
+  },
+  "groupColors": {
+    "zh": "配色方案",
+    "en": "Colour scheme"
+  },
+  "groupType": {
+    "zh": "字体",
+    "en": "Typefaces"
+  },
+  "groupMaterial": {
+    "zh": "材质与动效",
+    "en": "Material and motion"
+  },
+  "groupWindow": {
+    "zh": "窗口",
+    "en": "Window"
+  },
+  "groupWallpaper": {
+    "zh": "壁纸设置",
+    "en": "Wallpaper settings"
+  },
+  "groupLight": {
+    "zh": "光影",
+    "en": "Light"
+  },
   "paletteTitle": {
     "zh": "配色",
     "en": "Colours"
   },
   "paletteDesc": {
-    "zh": "悬停卡片即时试色，点击确认；配色只换颜色，标识、宠物与壁纸不变。形状、材质与动效在下面的材质层单独选择。",
-    "en": "Hover a card to try its palette, click to keep it; colours only, leaving the mark, pet and wallpaper alone. Shape, material and motion are the material layer's own choice below."
+    "zh": "悬停卡片即时试色，点击确认；配色只换颜色，标识、宠物与壁纸不变。",
+    "en": "Hover a card to try its palette, click to keep it; colours only, leaving the mark, pet and wallpaper alone."
   },
   "paletteEvergarden": {
     "zh": "常青花园 Evergarden",
@@ -155,18 +199,6 @@
     "zh": "平铺",
     "en": "Flat"
   },
-  "materialMotionTitle": {
-    "zh": "动效节奏",
-    "en": "Motion timing"
-  },
-  "materialMotionDesc": {
-    "zh": "150 / 200 / 250ms 的过渡时长，或宿主自己的时长。",
-    "en": "150 / 200 / 250ms transitions, or the host's own durations."
-  },
-  "materialMotionReference": {
-    "zh": "参考节奏",
-    "en": "Reference timing"
-  },
   "materialHost": {
     "zh": "跟随宿主",
     "en": "Follow the host"
@@ -179,21 +211,13 @@
     "zh": "半透明侧栏、42px 背景模糊与内描边。",
     "en": "A translucent sidebar with a 42px backdrop blur and inner hairline."
   },
-  "materialAmbientTitle": {
-    "zh": "环境光",
-    "en": "Ambient light"
-  },
-  "materialAmbientDesc": {
-    "zh": "整窗背景的三层柔和径向光，亮暗各有自己的强度。",
-    "en": "Three soft radial washes behind the whole window, each with its own light and dark strength."
-  },
   "paperTextureTitle": {
     "zh": "纸张质感",
     "en": "Paper texture"
   },
   "paperTextureDesc": {
-    "zh": "画布上的纸纹，与壁纸上的胶片颗粒互不影响；深色落在灰岩上的淡白纤维。",
-    "en": "The paper grain over the canvas, independent of a wallpaper's film grain; faint white fibres over the dark slate."
+    "zh": "浅色画布上的宣纸纹理；关闭后画布保持素色。",
+    "en": "Rice-paper grain over the light canvas; off leaves the surface plain."
   },
   "paperOff": {
     "zh": "关闭",
@@ -202,26 +226,6 @@
   "paperRice": {
     "zh": "宣纸",
     "en": "Rice paper"
-  },
-  "paperCotton": {
-    "zh": "棉纸",
-    "en": "Cotton paper"
-  },
-  "paperFine": {
-    "zh": "细颗粒",
-    "en": "Fine grain"
-  },
-  "paperStrengthTitle": {
-    "zh": "纸张质感强度",
-    "en": "Paper texture strength"
-  },
-  "paperStrengthDesc": {
-    "zh": "在选定纸感上调节纹理的浓淡，50% 到 150%。",
-    "en": "How strongly the chosen paper grain reads, from 50% to 150%."
-  },
-  "paperStrengthPercent": {
-    "zh": "{value}%",
-    "en": "{value}%"
   },
   "unavailable": {
     "zh": "ERROR : 设置存储服务异常，改动不会被保存。",

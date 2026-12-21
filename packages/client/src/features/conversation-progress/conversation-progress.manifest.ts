@@ -23,8 +23,8 @@ export default {
   pref: 'conversationProgress',
   stylesheets: [{ file: 'conversation-progress.css', rank: 377 }],
   settingsRows: [{
-    tab: 'general',
-    rank: 65,
+    tab: 'conversation',
+    rank: 10,
     pref: 'conversationProgress',
     control: 'conversationProgress',
     title: 'progressTitle',

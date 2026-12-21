@@ -8,7 +8,7 @@
  * selecting Reduced.
  */
 'use strict'
-const { openSkinSettings } = require('./settings-route.cjs')
+const { openSettingsTab, openSkinSettings } = require('./settings-route.cjs')
 const { pressSource, pickBuiltin, waitShown, waitBare, waitSaved, SKIN: WALLPAPER } = require('./wallpaper.cjs')
 const { setAmount, setOpacity } = require('./surface-opacity.cjs')
 const settingsCopy = require('../client/src/features/settings/settings.copy.json')
@@ -17,9 +17,7 @@ const sunlightCopy = require('../client/src/features/sunlight/sunlight.copy.json
 const label = ({ zh, en }) => new RegExp(`^(?:${[zh, en].map(text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`)
 
 const SKIN = {
-  appearance: label(settingsCopy.tabAppearance),
   paper: label(settingsCopy.paperTextureTitle),
-  paperStrength: label(settingsCopy.paperStrengthTitle),
   sunlight: label(sunlightCopy.sunlightTitle),
   time: label(sunlightCopy.sunlightTimeTitle),
   noon: label(sunlightCopy.sunlightTimeNoon),
@@ -32,8 +30,6 @@ const SKIN = {
   system: label(settingsCopy.motionSystem),
   off: label(settingsCopy.paperOff),
   rice: label(settingsCopy.paperRice),
-  cotton: label(settingsCopy.paperCotton),
-  fine: label(settingsCopy.paperFine),
 }
 
 /** The settings row under one title. */
@@ -60,8 +56,6 @@ function readSurface() {
   })
   return {
     paper: document.body.getAttribute('data-dsh-deepcraft-paper'),
-    paperStrength: document.body.getAttribute('data-dsh-deepcraft-paper-strength'),
-    paperFade: document.body.style.getPropertyValue('--dsh-deepcraft-paper-fade').trim(),
     palette: document.body.getAttribute('data-dsh-deepcraft-palette'),
     dark: document.body.hasAttribute('data-ds-dark-theme'),
     root: rootStyle?.backgroundImage ?? null,
@@ -105,6 +99,7 @@ function recordSway(page, frames = 30) {
 
 /** Press one grade of the paper row's segmented control and wait for the mirror to settle. */
 async function pickPaper(page, choice, value) {
+  await openSettingsTab(page, 'appearance')
   const row = rowTitled(page, SKIN.paper)
   await row.getByRole('button', { name: choice }).click()
   await page.waitForFunction((wanted) =>
@@ -115,6 +110,7 @@ async function pickPaper(page, choice, value) {
 
 /** Put the sunlight switch where the walk wants it. */
 async function setSunlight(page, on) {
+  await openSettingsTab(page, 'background')
   const control = rowTitled(page, SKIN.sunlight).locator('[role="switch"]')
   if (((await control.getAttribute('aria-checked')) === 'true') !== on) await control.click()
   await page.waitForFunction((wanted) =>
@@ -125,6 +121,7 @@ async function setSunlight(page, on) {
 
 /** Put the Animation preference on one choice by its own segmented control. */
 async function pickMotion(page, choice) {
+  await openSettingsTab(page, 'appearance')
   await rowTitled(page, SKIN.animation).getByRole('button', { name: choice }).click()
   await waitSaved(page)
   await page.waitForTimeout(200)
@@ -133,8 +130,7 @@ async function pickMotion(page, choice) {
 /** Open the Appearance tab of the settings page. */
 async function openAppearance(page) {
   await openSkinSettings(page)
-  await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearance }).first().click()
-  await page.waitForTimeout(400)
+  await openSettingsTab(page, 'appearance')
 }
 
 function paperSunlightScenario({ check }) {
@@ -152,19 +148,14 @@ function paperSunlightScenario({ check }) {
       read.factoryDark = await page.evaluate(readSurface)
       await page.evaluate(() => document.body.removeAttribute('data-ds-dark-theme'))
 
-      // ---- the four grades on their own control
+      // ---- the two grades on their own control
       read.grades = {}
-      for (const [choice, value] of [[SKIN.cotton, 'cotton'], [SKIN.fine, 'fine'], [SKIN.off, 'off'], [SKIN.rice, 'rice']]) {
+      for (const [choice, value] of [[SKIN.off, 'off'], [SKIN.rice, 'rice']]) {
         await pickPaper(page, choice, value)
         read.grades[value] = await page.evaluate(readSurface)
       }
 
       read.paperDefault = await page.evaluate(readSurface)
-      await setAmount(page, SKIN.paperStrength, 0.5)
-      read.paperLow = await page.evaluate(readSurface)
-      await setAmount(page, SKIN.paperStrength, 1.5)
-      read.paperHigh = await page.evaluate(readSurface)
-      await setAmount(page, SKIN.paperStrength, 1)
       read.paperRestored = await page.evaluate(readSurface)
 
       read.sunlightOff = await page.evaluate(readSurface)
@@ -229,6 +220,7 @@ function paperSunlightScenario({ check }) {
       await waitSaved(page)
       await setOpacity(page, 100)
 
+      await openSettingsTab(page, 'appearance')
       await page.locator('.dsh-deepcraft-palette-card[data-palette="host"]').click()
       await waitSaved(page)
       await page.waitForFunction(() =>
@@ -277,22 +269,14 @@ function paperSunlightScenario({ check }) {
           read.factoryDark.root === read.factoryDark.column && read.factoryDark.root !== read.factory?.root,
         JSON.stringify({ root: read.factoryDark?.root?.slice(0, 80), column: read.factoryDark?.column?.slice(0, 80) })))
       const grades = read.grades ?? {}
-      checks.push(check('棉纸与细颗粒两档各自的纹理都与宣纸不同',
-        texture(grades.cotton?.root) && texture(grades.fine?.root) && texture(grades.rice?.root) &&
-          grades.cotton.root !== grades.rice.root && grades.fine.root !== grades.rice.root && grades.cotton.root !== grades.fine.root,
-        JSON.stringify({ rice: grades.rice?.root?.slice(0, 60), cotton: grades.cotton?.root?.slice(0, 60), fine: grades.fine?.root?.slice(0, 60) })))
       checks.push(check('关闭档撤掉页面根、中栏与合成背景的纸纹',
         grades.off?.paper === 'off' && noTexture(grades.off?.root) && noTexture(grades.off?.column) &&
           !texture(grades.off?.before.image),
         JSON.stringify({ root: grades.off?.root, column: grades.off?.column, before: grades.off?.before })))
-      checks.push(check('纸感强度 50% 与 150% 通过交叉淡出缩放，100% 回到原纹理',
-        read.paperDefault?.paperStrength === null && read.paperDefault?.root === read.factory?.root &&
-          read.paperLow?.paperStrength === 'low' && read.paperLow?.paperFade === '50.0000%' &&
-          read.paperLow?.root?.includes('cross-fade') === true &&
-          read.paperHigh?.paperStrength === 'high' && read.paperHigh?.paperFade === '0.0000%' &&
-          read.paperHigh?.root?.includes('cross-fade') === true && read.paperHigh?.root !== read.factory?.root &&
-          read.paperRestored?.paperStrength === null && read.paperRestored?.root === read.factory?.root,
-        JSON.stringify({ low: read.paperLow?.paperFade, high: read.paperHigh?.paperFade, default: read.paperDefault?.paperStrength })))
+      checks.push(check('重新选回宣纸后纸纹回到出厂纹理',
+        grades.rice?.paper === 'rice' && grades.rice.root === read.factory?.root &&
+          read.paperRestored?.root === read.factory.root,
+        JSON.stringify({ rice: grades.rice?.root?.slice(0, 60), factory: read.factory?.root?.slice(0, 60) })))
       const overWallpaper = (reading) => reading?.layerBehindShell === true && texture(reading.root) &&
         noTexture(reading.column) && !reading.before.drawn
       checks.push(check('浅色静态壁纸上纸纹只在页面根绘制，树影位于内容下方',

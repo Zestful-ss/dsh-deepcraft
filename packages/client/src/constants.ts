@@ -83,16 +83,14 @@ export const SAVING_ATTR = 'data-dsh-deepcraft-saving'
 export { FONT_CODE_ATTR, FONT_PROSE_ATTR, FONT_UI_ATTR } from './theme/fonts'
 export const MASCOT_ATTR = 'data-dsh-deepcraft-mascot'
 /**
- * The material layer's five answers, each its own attribute so an aspect can go
- * back to the host's value without touching the others (theme/material.css,
- * D84). The radius, shadow and motion attributes carry the choice's value; the
- * glass and ambient ones are present (`1`) while they are on.
+ * The material layer's three answers, each its own attribute so an aspect can
+ * go back to the host's value without touching the others (theme/material.css,
+ * D92). The radius and shadow attributes carry the choice's value; the glass
+ * one is present (`1`) while it is on.
  */
 export const MATERIAL_RADIUS_ATTR = 'data-dsh-deepcraft-material-radius'
 export const MATERIAL_SHADOW_ATTR = 'data-dsh-deepcraft-material-shadow'
-export const MATERIAL_MOTION_ATTR = 'data-dsh-deepcraft-material-motion'
 export const MATERIAL_GLASS_ATTR = 'data-dsh-deepcraft-material-glass'
-export const MATERIAL_AMBIENT_ATTR = 'data-dsh-deepcraft-material-ambient'
 /**
  * The shell's surface opacity (D9): the attribute carries the percentage below
  * 100 that turns the canvas fills into colour mixes toward transparent, and

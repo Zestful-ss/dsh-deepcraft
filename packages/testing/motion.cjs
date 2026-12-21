@@ -104,12 +104,49 @@ function motionScenario({ check }) {
       notes.slide = await readTabSlide(page, 1)
       await readTabSlide(page, 0)
       notes.switch = await readSwitch(page)
+      // The strip navigates six tabs by keyboard: End, an arrow and Home move
+      // both selection and focus, each tab keeps one stop in the Tab order and
+      // the open tab names the panel it controls (D92).
+      await page.locator(SKIN.tab).first().focus()
+      const readActive = () => page.evaluate(() => {
+        const active = document.querySelector('.dsh-deepcraft-settings-tab[aria-selected="true"]')
+        return active === null ? null : {
+          tab: active.getAttribute('data-tab'),
+          focused: document.activeElement === active,
+        }
+      })
+      const press = async (key) => {
+        await page.keyboard.press(key)
+        const wanted = key === 'End' ? 'companion' : key === 'ArrowLeft' ? 'brand' : 'general'
+        await page.waitForFunction((id) => document.querySelector('.dsh-deepcraft-settings-tab[aria-selected="true"]')?.getAttribute('data-tab') === id, wanted, { timeout: 5000 })
+        await page.waitForTimeout(350)
+        return readActive()
+      }
+      notes.keyboard = {
+        tabs: await page.evaluate(() => {
+          const list = document.querySelector('.dsh-deepcraft-settings-tabs')
+          const tabs = [...(list === null ? [] : list.querySelectorAll('[role="tab"]'))]
+          const active = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')
+          const panel = active === undefined ? null : document.getElementById(active.getAttribute('aria-controls') ?? '')
+          return {
+            role: list === null ? null : list.getAttribute('role'),
+            named: list === null ? '' : list.getAttribute('aria-label'),
+            count: tabs.length,
+            stops: tabs.filter((tab) => tab.tabIndex === 0).length,
+            panel: panel !== null && panel.getAttribute('role') === 'tabpanel' && panel.getAttribute('aria-labelledby') === active.id,
+          }
+        }),
+        end: await press('End'),
+        left: await press('ArrowLeft'),
+        home: await press('Home'),
+      }
       await page.keyboard.press('Escape')
       await page.locator(SKIN.page).first().waitFor({ state: 'detached', timeout: 10000 }).catch(() => {})
     },
     async assert({ session, notes }) {
       const sw = notes.switch ?? {}
       const slide = notes.slide ?? {}
+      const kb = notes.keyboard ?? {}
       return [
         check('开关打开页面时静止，按下的那一刻才弹跳着过去，最后留下原来的值',
           sw.before?.moved === false && sw.before?.animation === 'none' &&
@@ -121,6 +158,12 @@ function motionScenario({ check }) {
           (slide.during ?? []).length > 0 && slide.during.every((frame) => frame.enter === 'forward' && frame.enterAnimation === 'dsh-deepcraft-page-in' &&
             frame.leave === 'forward' && frame.leaveAnimation === 'dsh-deepcraft-page-out' && frame.hidden === true) && slide.after === 0,
           JSON.stringify({ during: (slide.during ?? []).slice(0, 2), frames: (slide.during ?? []).length, after: slide.after })),
+        check('标签栏是六个命名标签的 tablist，单选停靠；End、左方向键与 Home 同时移动选中项与焦点，面板由当前标签命名',
+          kb.tabs?.role === 'tablist' && kb.tabs?.named.length > 0 && kb.tabs?.count === 6 && kb.tabs?.stops === 1 && kb.tabs?.panel === true &&
+            kb.end?.tab === 'companion' && kb.end?.focused === true &&
+            kb.left?.tab === 'brand' && kb.left?.focused === true &&
+            kb.home?.tab === 'general' && kb.home?.focused === true,
+          JSON.stringify(kb)),
         check('控制台没有异常', session.problems.length === 0, session.problems.slice(0, 3).join(' | ')),
       ]
     },

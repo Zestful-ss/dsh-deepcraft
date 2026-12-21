@@ -16,7 +16,7 @@
 'use strict'
 const { bound } = require('./bounds.cjs')
 const { waitForSkin, dismissOverlays, consoleProblem } = require('./dsh-web.cjs')
-const { openSkinSettings, SETTINGS_PAGE } = require('./settings-route.cjs')
+const { openSkinSettings, openSettingsTab, SETTINGS_PAGE } = require('./settings-route.cjs')
 
 /** The non-loopback name the remote page is opened under; the browser maps it onto 127.0.0.1. */
 const REMOTE_NAME = 'remote.test'
@@ -27,7 +27,6 @@ const SKIN = {
   page: SETTINGS_PAGE,
   rows: 'fieldset.dsh-deepcraft-settings-rows',
   error: '.dsh-deepcraft-settings-error',
-  appearanceTab: /^(外观|Appearance)$/,
 }
 
 /** How long a written value may take to reach the other page. */
@@ -62,8 +61,7 @@ const readSettingsPage = (page) => page.evaluate((skin) => {
 
 /** Press one palette's card; the attribute picks the card, so a new palette's place in the row never moves another's. */
 async function pickPalette(page, palette) {
-  await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearanceTab }).first().click()
-  await page.waitForTimeout(200)
+  await openSettingsTab(page, 'appearance')
   await page.locator(`.dsh-deepcraft-palette-card[data-palette="${palette}"]`).click()
 }
 

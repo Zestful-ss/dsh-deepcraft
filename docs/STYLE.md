@@ -143,15 +143,15 @@ under "follow the host" those rules drop out and the host's own tokens stand,
 or another theme plugin's, such as a wallpaper plugin that clears the canvas
 and turns the overlays to glass (D80).
 
-The **material** layer is orthogonal to the palette (D84): five own rows choose
+The **material** layer is orthogonal to the palette (D84, D92): three own rows choose
 the corner scale (Evergarden's soft ladder 4 / 6 / 8 / 12 / 14px, or the
 host's), the shadow style (the three warm-ink elevation levels, flat strokes
-without shadows, or the host's), the durations (150 / 200 /
-250ms or the host's), the sidebar's glass and the ambient light. The shipped
-defaults match the Evergarden reference (`reference` corners, `reference` shadows, `reference`
-timing, glass sidebar on, ambient light off); each aspect falls back to the
-host's value on its own.
-`packages/client/src/theme/material.css` holds the rules, gated on the five
+without shadows, or the host's) and the sidebar's glass. The reference
+durations of 150 / 200 / 250ms ride the material layer without a separate
+choice; the animation preference still decides whether motion plays between
+the system answer, reduced and always. Each aspect falls back to the host's
+value on its own.
+`packages/client/src/theme/material.css` holds the rules, gated on the three
 `data-dsh-deepcraft-material-*` attributes rather than on a palette — the build
 accepts a host-token write under either gate. A palette's aliases (focus ring,
 inline code, citation, diff, tooltip, toast, scrollbar, switch thumb) stay in
@@ -194,12 +194,8 @@ of the derivation, though it may share the glass material bed.
 
 Two atmosphere preferences stand orthogonal to the wallpaper (D88).
 
-**Paper texture** offers off, rice paper (the default), cotton and fine grain,
-with a strength from 50% to 150%. The default 100% paints the shipped tile
-unchanged; lower values cross-fade the tile toward transparent and higher
-values cross-fade a 1.5× alpha derivative of the same tile, so the default
-paint keeps its exact computed value and browsers without `-webkit-cross-fade`
-stay on the shipped tile. The light theme's rice paper keeps wearing its grain over the bare canvas as
+**Paper texture** offers off and rice paper (the default), at the shipped
+tile's own strength (D92). The light theme's rice paper keeps wearing its grain over the bare canvas as
 before; in dark the texture adapts to the dark ground, pressed low enough not
 to glare; and under a wallpaper the grain no longer drops out. There it is
 drawn exactly once, as a single tile layer above the wallpaper's veil and
@@ -208,16 +204,17 @@ into the veil itself. In the dark theme the layer takes care not to stack its
 transparency with the conversation column's own, and below full surface
 opacity it yields to the body's shared background pass like everything else.
 The rice-paper tile remains the licensed HanaAgent grain (Apache-2.0); the
-cotton and fine-grain tiles are this package's own artwork.
+dark rice tile is this package's own artwork.
 
 **Sunlit tree shadows** is an off-by-default ambience switch with a light
 time (noon, morning, dusk or a random pick per mount) and a strength between
 0 and 1: a self-made shadow layer cast over the window, independent of any
 wallpaper and yielding with the host's own hiding. Its cycle reads the
-dedicated duration token, and the Reduced animation choice stills it.
+dedicated duration token, and the Reduced animation choice stills it. The
+switch and its sub-rows live on the Background tab under Light (D92).
 
-**Surface opacity** (Appearance) applies one factor to the fixed background
-that combines the canvas fill, paper grain and ambient light. The shell's root,
+**Surface opacity** (Background) applies one factor to the fixed background
+that combines the canvas fill and paper grain. The shell's root,
 frame and conversation column yield their backgrounds to that assembly, so the
 remaining share shows the desktop's acrylic backdrop (`theme/chrome.css`). The
 sidebar tint scales by the same factor (`theme/material.css`). Under a

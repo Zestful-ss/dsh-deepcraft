@@ -14,8 +14,8 @@ export default {
     { file: 'island.css', rank: 366 },
   ],
   settingsRows: [{
-    tab: 'appearance',
-    rank: 30,
+    tab: 'companion',
+    rank: 10,
     pref: 'mascot',
     title: 'mascotTitle',
     desc: 'mascotDesc',
@@ -23,8 +23,8 @@ export default {
   }, {
     // One pet for the chat position, whichever palette is in force (D80); the
     // controls below it import a package and take it as the choice.
-    tab: 'appearance',
-    rank: 35,
+    tab: 'companion',
+    rank: 20,
     pref: 'chatPet',
     parent: 'mascot',
     control: 'chatPet',
@@ -32,8 +32,8 @@ export default {
     desc: 'petChatDesc',
   }, {
     // It belongs to the mascot switch above it.
-    tab: 'appearance',
-    rank: 40,
+    tab: 'companion',
+    rank: 30,
     pref: 'mascotScope',
     parent: 'mascot',
     title: 'mascotScopeTitle',

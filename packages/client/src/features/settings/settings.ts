@@ -1,13 +1,17 @@
 import * as React from 'react'
 import { BUNDLE_CONFIG_SLOT, PACKAGE_NAME, REPOSITORY_URL, SETTINGS_SCROLLER_ATTR, SETTINGS_SECTION_SLOT } from '../../constants'
-import { SEGMENT_CLASS } from '../../shared/segment-control'
 import { loadModelCopy, onModelCopyLoaded } from '../../shared/model-copy'
 import { createHostSettings } from './host-settings'
 import { adoptPrefs, adoptSettingsForm, motionReduced, readPrefs, savePrefs, subscribePrefs } from '../../core/prefs'
+import { settingsRowsOf } from '../../core/feature'
 import { cacheFirstMatch, hostSlots } from '@dsh-deepcraft/engine/host'
 import { motionMs } from '../../shared/motion'
-import { ClaudeStyleSegmentGroup, createSettingsControls, tabRows } from './settings-controls'
+import { createSettingsControls, tabRows } from './settings-controls'
 import { createSettingsAppearanceTab } from './settings-tab-appearance'
+import { createSettingsBackgroundTab } from './settings-tab-background'
+import { createSettingsBrandTab } from './settings-tab-brand'
+import { createSettingsCompanionTab } from './settings-tab-companion'
+import { createSettingsConversationTab } from './settings-tab-conversation'
 import { createSettingsGeneralTab } from './settings-tab-general'
 import type { Prefs } from '../../constants'
 import type { SettingsTabId } from '../../core/feature'
@@ -42,9 +46,8 @@ type PageDirection = 'forward' | 'back'
  * follows the shell language like every other string the skin paints. The
  * English literals are the fallback for a failed fetch.
  *
- * The rows are grouped into tabs (packages/client/src/features/settings/settings-tab-*.ts),
- * picked from a strip at the top that reuses the segmented control and its
- * sliding highlight. The open tab lives in the component: it survives a
+ * The rows are grouped into six tabs (packages/client/src/features/settings/settings-tab-*.ts),
+ * picked from a tab strip at the top. The open tab lives in the component: it survives a
  * preference change, not a remount.
  */
 /**
@@ -62,25 +65,63 @@ export const SETTINGS_SECTION_ID = 'deepcraft'
 export const SETTINGS_TABS: SettingsTab[] = [
   createSettingsGeneralTab(),
   createSettingsAppearanceTab(),
+  createSettingsConversationTab(),
+  createSettingsBackgroundTab(),
+  createSettingsBrandTab(),
+  createSettingsCompanionTab(),
 ]
 export const SETTINGS_CONTROLS = createSettingsControls()
 
-/** The strip that picks the open tab: a segmented control with tab semantics. */
-export function ClaudeStyleSettingsTabStrip(props: { active: SettingsTabId, onPick(id: SettingsTabId): void }) {
-  const buttons = SETTINGS_TABS.map(tab => React.createElement(
+/** The nearest ancestor the host scrolls the settings page in. */
+function hostScroller(node: HTMLElement | null): HTMLElement | null {
+  let scroller = node === null ? null : node.parentElement
+  while (scroller !== null && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
+  return scroller
+}
+
+/**
+ * The tab strip: one tab per top-level classification, with arrow, Home and End
+ * navigation. Labels keep their natural width so six tabs wrap on a narrow page
+ * without turning the strip into a two-choice segmented control.
+ */
+export function ClaudeStyleSettingsTabStrip(props: { active: SettingsTabId, onPick(id: SettingsTabId): void, idBase: string }) {
+  const list = React.useRef<HTMLDivElement>(null)
+  const move = (event: React.KeyboardEvent<HTMLButtonElement>, at: number) => {
+    let next = at
+    if (event.key === 'ArrowRight') next = (at + 1) % SETTINGS_TABS.length
+    else if (event.key === 'ArrowLeft') next = (at - 1 + SETTINGS_TABS.length) % SETTINGS_TABS.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = SETTINGS_TABS.length - 1
+    else return
+    event.preventDefault()
+    const tab = SETTINGS_TABS[next]
+    if (tab.id !== props.active) props.onPick(tab.id)
+    list.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus()
+  }
+  const buttons = SETTINGS_TABS.map((tab, index) => React.createElement(
     'button',
     {
       key: tab.id,
+      id: `${props.idBase}-tab-${tab.id}`,
       type: 'button',
       role: 'tab',
-      className: SEGMENT_CLASS,
-      'data-active': tab.id === props.active ? '' : undefined,
+      className: 'dsh-deepcraft-settings-tab',
+      'data-tab': tab.id,
+      'aria-controls': `${props.idBase}-panel`,
       'aria-selected': tab.id === props.active ? 'true' : 'false',
+      tabIndex: tab.id === props.active ? 0 : -1,
+      'data-active': tab.id === props.active ? '' : undefined,
       onClick() { if (tab.id !== props.active) props.onPick(tab.id) },
+      onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) { move(event, index) },
     },
     tab.label(),
   ))
-  return React.createElement(ClaudeStyleSegmentGroup, { role: 'tablist', className: 'dsh-deepcraft-settings-tabs' }, buttons)
+  return React.createElement('div', {
+    ref: list,
+    role: 'tablist',
+    'aria-label': copy('tabsLabel'),
+    className: 'dsh-deepcraft-settings-tabs',
+  }, buttons)
 }
 
 /**
@@ -118,6 +159,8 @@ export function ClaudeStyleSettingsSection(props: { embed?: boolean }) {
   const tabState = React.useState(SETTINGS_TABS[0].id)
   const activeTab = tabState[0]
   const setActiveTab = tabState[1]
+  const [, setVisibilityTick] = React.useState(0)
+  const idBase = React.useId()
   /** Which way the open tab arrived, or null for the tab the page opened on. */
   const enterState = React.useState<PageDirection | null>(null)
   const pageRef = React.useRef<HTMLDivElement>(null)
@@ -146,6 +189,8 @@ export function ClaudeStyleSettingsSection(props: { embed?: boolean }) {
       holder.replaceChildren(still)
       window.setTimeout(() => still.remove(), motionMs('--dsh-deepcraft-duration-open'))
     }
+    const scroller = hostScroller(pageRef.current)
+    if (scroller !== null) scroller.scrollTop = 0
     enterState[1](direction)
     setActiveTab(next)
   }
@@ -156,11 +201,28 @@ export function ClaudeStyleSettingsSection(props: { embed?: boolean }) {
   // scrollbar's room there: switching to a tab short enough to need no
   // scrollbar then leaves the layout where it was.
   React.useLayoutEffect(() => {
-    let scroller = pageRef.current === null ? null : pageRef.current.parentElement
-    while (scroller !== null && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
+    const scroller = hostScroller(pageRef.current)
     if (scroller === null) return undefined
     scroller.setAttribute(SETTINGS_SCROLLER_ATTR, '')
     return () => { scroller.removeAttribute(SETTINGS_SCROLLER_ATTR) }
+  }, [])
+
+  // Rows whose visibility reads a document attribute (the wallpaper's media
+  // kind) redraw when that attribute moves; preference-driven rows redraw with
+  // the store above.
+  React.useEffect(() => {
+    const attributes = new Set<string>()
+    for (const tab of SETTINGS_TABS) {
+      for (const { row } of settingsRowsOf(tab.id)) {
+        for (const condition of row.visibleWhen ?? []) {
+          if ('attribute' in condition) attributes.add(condition.attribute)
+        }
+      }
+    }
+    if (attributes.size === 0) return undefined
+    const observer = new MutationObserver(() => { setVisibilityTick(tick => tick + 1) })
+    observer.observe(document.body, { attributes: true, attributeFilter: [...attributes] })
+    return () => { observer.disconnect() }
   }, [])
 
   // The skin's own apply-side writes land here too (a reload, a conflict
@@ -203,6 +265,7 @@ export function ClaudeStyleSettingsSection(props: { embed?: boolean }) {
     prefs,
     write,
     controls: SETTINGS_CONTROLS,
+    attribute: name => document.body.getAttribute(name),
   }
   // activeTab only ever holds an id from SETTINGS_TABS.
   const tab = SETTINGS_TABS.find(item => item.id === activeTab)!
@@ -215,14 +278,22 @@ export function ClaudeStyleSettingsSection(props: { embed?: boolean }) {
     'div',
     { ref: pageRef, className: embedded ? 'dsh-deepcraft-settings dsh-deepcraft-settings-embedded' : 'dsh-deepcraft-settings' },
     embedded ? null : React.createElement(ClaudeStyleSettingsHeading),
-    React.createElement(ClaudeStyleSettingsTabStrip, { active: activeTab, onPick: pickTab }),
+    React.createElement(ClaudeStyleSettingsTabStrip, { active: activeTab, onPick: pickTab, idBase }),
     React.createElement(
       'div',
       { className: 'dsh-deepcraft-settings-pages' },
       // The leaving page's holder renders no children of its own: the still
       // copy pickTab puts there is never one React has to reconcile.
       React.createElement('div', { ref: leavingRef, className: 'dsh-deepcraft-settings-leaving' }),
-      React.createElement('fieldset', { ref: rowsRef, className: 'dsh-deepcraft-settings-rows', role: 'tabpanel', key: tab.id, [PAGE_ENTER_ATTR]: enterState[0] ?? undefined }, tabRows(tab, view)),
+      React.createElement('fieldset', {
+        ref: rowsRef,
+        id: `${idBase}-panel`,
+        className: 'dsh-deepcraft-settings-rows',
+        role: 'tabpanel',
+        'aria-labelledby': `${idBase}-tab-${tab.id}`,
+        key: tab.id,
+        [PAGE_ENTER_ATTR]: enterState[0] ?? undefined,
+      }, tabRows(tab, view)),
     ),
     error === null ? null : React.createElement('div', { className: 'dsh-deepcraft-settings-error' }, error),
   )

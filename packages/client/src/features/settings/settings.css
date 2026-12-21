@@ -96,23 +96,6 @@ body[data-dsh-deepcraft] .dsh-deepcraft-settings-repo:focus-visible {
   outline-offset: 1px;
 }
 
-/* The tab strip is the segmented control itself, stretched across the page so
-   every tab gets an equal share; the open tab's rows follow in their own
-   column. A page too narrow for one line of tabs wraps the strip onto a second
-   line: a tab never shrinks under its label's one-line width, so the strip
-   wraps exactly when one line no longer holds every label, and the pill covers
-   the active tab on the line it lands on (shared/sliding-pill.ts). */
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-tabs {
-  display: flex;
-  align-self: stretch;
-  flex-wrap: wrap;
-}
-
-body[data-dsh-deepcraft] .dsh-deepcraft-settings-tabs > [role="tab"] {
-  flex: 1 1 0;
-  min-width: max-content;
-}
-
 /* The rows sit in a fieldset so a read-only page disables every control at
    once (settings.ts); the fieldset's own frame and its min-content floor,
    which would widen a phone's page, are taken off. */

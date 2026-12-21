@@ -1,0 +1,68 @@
+/* The tab strip navigates six pages: labels keep their natural width and wrap
+   onto another line when the page is narrow, so it reads as navigation rather
+   than a two-choice segmented control. The active tab wears a quiet fill and
+   stronger ink; focus stays visible for keyboard traversal. */
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-tabs {
+  display: flex;
+  align-self: stretch;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  padding-bottom: 8px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings .dsh-deepcraft-settings-tabs > button.dsh-deepcraft-settings-tab {
+  flex: none;
+  min-width: max-content;
+  appearance: none;
+  margin: 0;
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  transition: background-color var(--dsh-deepcraft-timing-feedback), color var(--dsh-deepcraft-timing-feedback);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings .dsh-deepcraft-settings-tabs > button.dsh-deepcraft-settings-tab:hover:not([data-active]) {
+  color: var(--dsw-alias-label-primary);
+  background-color: var(--dsh-deepcraft-hover-bg);
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings .dsh-deepcraft-settings-tabs > button.dsh-deepcraft-settings-tab[data-active] {
+  color: var(--dsw-alias-label-primary);
+  background-color: var(--dsh-deepcraft-chip);
+  font-weight: 600;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings .dsh-deepcraft-settings-tabs > button.dsh-deepcraft-settings-tab:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px;
+}
+
+/* A group heading starts a new block inside a tab: a quiet caption above a
+   hairline, with the group's first row sitting flush below it. */
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-group {
+  margin: 20px 0 0;
+  padding: 0 0 6px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.04em;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-group:first-child {
+  margin-top: 0;
+}
+
+body[data-dsh-deepcraft] .dsh-deepcraft-settings-group + .dsh-deepcraft-settings-row {
+  border-top: none;
+}

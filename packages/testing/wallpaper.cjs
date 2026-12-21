@@ -26,12 +26,12 @@
  * - the palette preview and the paint's ownership. The host's palette card
  *   puts the video aside with a hover. A request interrupted during that
  *   preview can play again afterward, and the restored video's layer reads
- *   where it stands against the tone layer over it. A stale or failed status
+ *   where it stands on the body. A stale or failed status
  *   read never paints a file the host no longer holds: the tile says the read
  *   failed until a real write answers.
  */
 'use strict'
-const { openSkinSettings, SETTINGS_PAGE } = require('./settings-route.cjs')
+const { openSettingsTab, openSkinSettings, SETTINGS_PAGE } = require('./settings-route.cjs')
 const { setOpacity } = require('./surface-opacity.cjs')
 const { walkTint, tintChecks } = require('./wallpaper-tint.cjs')
 const { PNG_BASE64, uploadPng } = require('./media-fixture.cjs')
@@ -43,12 +43,12 @@ const ROUTES = { status: '/dsh-deepcraft/wallpaper', file: '/dsh-deepcraft/wallp
 
 /** The settings page's own labels, in either interface language. */
 const SKIN = {
-  appearance: /^(外观|Appearance)$/, rowTitle: /^(壁纸|Wallpaper)$/,
+  rowTitle: /^(壁纸|Wallpaper)$/,
   custom: /^(自定义|Custom)$/, builtin: /^(内置|Built-in)$/, dynamic: /^(动态|Dynamic)$/,
   gallery: /^(本地图库|Local gallery)$/,
   image: /^(Dune Dawn)$/, video: /^(Cindy Window)$/,
   off: /^(关闭|Off)$/, remove: /^(移除|Remove)$/,
-  vignette: /^(壁纸暗角|Wallpaper vignette)$/, grain: /^(壁纸颗粒|Wallpaper grain)$/,
+  sunlight: /^(晴天树影|Sunlit leaf shadows)$/,
   accent: /^(壁纸取色|Wallpaper accent)$/,
   colours: /^(配色|Colours)$/, host: '.dsh-deepcraft-palette-card[data-palette="host"]',
 }
@@ -66,11 +66,10 @@ const BROKEN_MP4 = Buffer.concat([Buffer.from([0x00, 0x00, 0x00, 0x20]), Buffer.
 const rowTitled = (page, title) => page.locator('.dsh-deepcraft-settings-row')
   .filter({ has: page.locator('.dsh-deepcraft-settings-row-title').filter({ hasText: title }) }).first()
 
-/** Open the Appearance tab and answer the wallpaper row's locator. */
+/** Open the Background tab and answer the wallpaper row's locator. */
 async function wallpaperRow(page) {
   await openSkinSettings(page)
-  await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearance }).first().click()
-  await page.waitForTimeout(400)
+  await openSettingsTab(page, 'background')
   return rowTitled(page, SKIN.rowTitle)
 }
 
@@ -133,8 +132,15 @@ async function pickBundledVideo(page, asset) {
 /** The bundled video's address, read off the built-in row's own tile. */
 async function bundledVideo(page) {
   await wallpaperRow(page)
+  const before = await page.evaluate(() => document.body.getAttribute('data-dsh-deepcraft-wallpaper'))
+  // The built-in tile grid is shown only while Built-in is the chosen source
+  // (D92): open it for the address and hand the custom source back for the
+  // upload the same step performs next.
+  if (before !== 'builtin') await pressSource(page, SKIN.builtin)
   const tile = page.locator('.dsh-deepcraft-settings-wallpaper-builtin-item').filter({ hasText: SKIN.video }).first()
-  return tile.locator('video').getAttribute('src')
+  const src = await tile.locator('video').getAttribute('src')
+  if (before !== 'builtin') await pressSource(page, before === 'custom' ? SKIN.custom : before === 'gallery' ? SKIN.gallery : SKIN.off)
+  return src
 }
 
 /** What the page paints for the wallpaper and the shell it should stand down. */
@@ -147,12 +153,7 @@ const readPage = (page) => page.evaluate(() => {
   const layer = document.querySelector('[data-dsh-deepcraft-wallpaper-layer]')
   const media = layer === null ? null : layer.firstElementChild
   const mask = getComputedStyle(document.body, '::after')
-  const toneLayer = document.querySelector('div[data-dsh-deepcraft-wallpaper-tone]')
   return {
-    toneLayer: toneLayer !== null,
-    order: layer === null || toneLayer === null
-      ? null
-      : (layer.compareDocumentPosition(toneLayer) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
     attribute: document.body.getAttribute('data-dsh-deepcraft-wallpaper'),
     shown: document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'),
     mount: html.getAttribute('data-dsh-deepcraft-wallpaper-mount'),
@@ -161,10 +162,8 @@ const readPage = (page) => page.evaluate(() => {
     painted: style.backgroundImage, veil: style.getPropertyValue('--dsh-deepcraft-wallpaper-veil').trim(),
     mask: mask.content === 'none' ? null : mask.backgroundColor,
     tag: media === null ? null : media.tagName.toLowerCase(),
-    layer: layer !== null, tone: document.body.hasAttribute('data-dsh-deepcraft-wallpaper-tone'),
+    layer: layer !== null,
     accent: style.getPropertyValue('--dsh-deepcraft-wallpaper-accent').trim(),
-    vignette: body.getPropertyValue('--dsh-deepcraft-wallpaper-vignette').trim(),
-    grain: body.getPropertyValue('--dsh-deepcraft-wallpaper-grain').trim(),
     dynamic: document.body.hasAttribute('data-dsh-deepcraft-dynamic-wallpaper'),
     canvas: body.backgroundColor,
     columnFill: column === null ? null : getComputedStyle(column).backgroundColor,
@@ -269,9 +268,12 @@ function wallpaperScenario({ check }) {
         }
         // Nothing the entry lost may be repainted by an unrelated preference
         // settling while the tile is still reporting the failure.
-        await rowTitled(page, SKIN.vignette).locator('input[type="range"]').press('End')
+        const sunlight = rowTitled(page, SKIN.sunlight).locator('[role="switch"]')
+        await sunlight.click()
         await waitSaved(page)
         read.statusFailedAfterPrefs = { error: await tileError.count(), page: await readPage(page) }
+        await sunlight.click()
+        await waitSaved(page)
         // The built-in decode retires when the entry left Built-in; releasing
         // its bytes now lets it settle for real, and the frame after the same
         // resource loads in a probe is past its commit — nothing it wrote may
@@ -449,16 +451,10 @@ function wallpaperScenario({ check }) {
         await pickFile(page, { name: 'still.png', mimeType: 'image/png', buffer: GOOD_PNG })
         await until(() => stills.held.length > 0, 'the still to reach the route')
         read.stillWaiting = await readPage(page)
-        const vignette = rowTitled(page, SKIN.vignette).locator('input[type="range"]')
-        const grain = rowTitled(page, SKIN.grain).locator('input[type="range"]')
         const accent = rowTitled(page, SKIN.accent).getByRole('switch')
-        await vignette.press('End')
-        await waitSaved(page)
-        await grain.press('End')
-        await waitSaved(page)
         await accent.click()
         await waitSaved(page)
-        read.stillPrefs = { vignette: await vignette.inputValue(), grain: await grain.inputValue(), accent: await accent.getAttribute('aria-checked') }
+        read.stillPrefs = { accent: await accent.getAttribute('aria-checked') }
         await stills.release()
         await waitShown(page)
         await page.waitForTimeout(400)
@@ -472,6 +468,7 @@ function wallpaperScenario({ check }) {
         await setOpacity(page, 50)
         await page.waitForTimeout(400)
         const playing = await page.locator('[data-dsh-deepcraft-wallpaper-layer] video').elementHandle()
+        await openSettingsTab(page, 'appearance')
         const hostCard = rowTitled(page, SKIN.colours).locator(SKIN.host)
         await hostCard.scrollIntoViewIfNeeded()
         await hostCard.hover()
@@ -488,9 +485,8 @@ function wallpaperScenario({ check }) {
         await waitShown(page)
         await page.waitForTimeout(500)
         read.restored = await readPage(page)
-        // The element the preview put aside is the one back on the page, and
-        // its layer reads before the tone layer over it: both sit at z-index
-        // -1 on the body, so document order is the stacking the reader sees.
+        // The element the preview put aside is the one back on the page, in
+        // the layer that sits at z-index -1 on the body.
         // An error the same element delivers only now — late, over a healthy
         // frame — must not be the end of the wallpaper: the layer replays the
         // file with a fresh element whose frame marks the page again.
@@ -523,6 +519,7 @@ function wallpaperScenario({ check }) {
         const onFailed = (request) => { if (isVideoRequest(request)) failed = true }
         page.on('requestfailed', onFailed)
         try {
+          await openSettingsTab(page, 'appearance')
           await hostCard.hover()
           await waitFor(page, 'Follow the host to cover the video', () => document.body.getAttribute('data-dsh-deepcraft-palette') === 'host')
           await interrupted.answer(route => route.abort(), versionIs(videoVersion))
@@ -608,8 +605,8 @@ function wallpaperScenario({ check }) {
         const rgba = /^rgba\([^)]*,\s*([\d.]+)\)$/.exec(fill ?? '')
         return rgba === null ? 1 : Number(rgba[1])
       }
-      const bare = (page) => page?.mount === null && page?.shown === false && page?.tone === false && page?.layer === false
-      const previewAlpha = (page) => page?.media === null && page?.shown === false && page?.layer === false && page?.tone === false &&
+      const bare = (page) => page?.mount === null && page?.shown === false && page?.layer === false
+      const previewAlpha = (page) => page?.media === null && page?.shown === false && page?.layer === false &&
         Math.abs(alphaOf(page?.columnFill) - 0.31) < 0.005
       return [
         check('文件按自己的类型存进宿主半边，状态里带类型与版本',
@@ -627,7 +624,7 @@ function wallpaperScenario({ check }) {
         check('内置壁纸走同一条画布底层，图来自随包附带的资产',
           read.builtin?.attribute === 'builtin' && read.builtin?.mount === 'image' && read.builtin?.shown === true && /\/dsh-deepcraft\/assets\//.test(read.builtin?.image ?? ''),
           JSON.stringify(read.builtin)),
-        check('进入自定义等待文件状态期间，内置画面与色调先收起',
+        check('进入自定义等待文件状态期间，内置画面先收起',
           [read.customWaiting, read.customWaitingAgain].every(waiting => waiting.attribute === 'custom' && bare(waiting)),
           JSON.stringify({ first: read.customWaiting, second: read.customWaitingAgain })),
         check('乱序的陈旧状态答复到达后，画布仍不画宿主已换掉的内容',
@@ -675,13 +672,13 @@ function wallpaperScenario({ check }) {
           /changed since it was read|SETTINGS_CONFLICT/i.test(read.removalBehindWrite?.conflict ?? '') &&
             read.removalBehindWrite?.page?.attribute === 'off' && bare(read.removalBehindWrite?.page) && read.removalBehindWrite?.file?.wallpaper === null,
           JSON.stringify(read.removalBehindWrite)),
-        check('无法解码的文件不会让页面声称有壁纸：挂载、显示标记与色调都不立起',
+        check('无法解码的文件不会让页面声称有壁纸：挂载与显示标记都不立起',
           bare(read.broken) && read.broken?.media === null, JSON.stringify(read.broken)),
         check('换成可解码的文件后画面与取色恢复',
-          read.recovered?.mount === 'image' && read.recovered?.shown === true && read.recovered?.tone === true && read.recovered?.accent !== '',
+          read.recovered?.mount === 'image' && read.recovered?.shown === true && read.recovered?.accent !== '',
           JSON.stringify(read.recovered)),
-        check('视频首帧到达前，页面尚未显示壁纸、色调、取色或遮罩',
-          read.videoWaiting?.tag === 'video' && read.videoWaiting?.tone === false && read.videoWaiting?.accent === '' &&
+        check('视频首帧到达前，页面尚未显示壁纸、取色或遮罩',
+          read.videoWaiting?.tag === 'video' && read.videoWaiting?.accent === '' &&
             read.videoWaiting?.shown === false && read.videoWaiting?.mask === null && read.videoWaiting?.mount === null,
           JSON.stringify(read.videoWaiting)),
         check('视频首帧到达后显示标记与遮罩一起立起',
@@ -691,13 +688,12 @@ function wallpaperScenario({ check }) {
           ? [
             check('已显示的视频换成仍在解码的静态图时，画布回到普通外观',
               read.stillWaiting?.attribute === 'custom' && bare(read.stillWaiting) && read.stillWaiting?.media === null, JSON.stringify(read.stillWaiting)),
-            check('静态图解码完成后挂载、显示标记与色调都由它立起',
+            check('静态图解码完成后挂载与显示标记都由它立起',
               read.stillReady?.mount === 'image' && read.stillReady?.shown === true && read.stillReady?.layer === false &&
-                read.stillReady?.media === null && read.stillReady?.tone === true,
+                read.stillReady?.media === null,
               JSON.stringify(read.stillReady)),
-            check('静态图显示时采用解码期间更新的暗角、颗粒与取色设置',
-              read.stillReady.vignette === read.stillPrefs.vignette && read.stillReady.grain === read.stillPrefs.grain &&
-                read.stillPrefs.accent === 'false' && read.stillReady.accent === '',
+            check('静态图显示时采用解码期间关闭的取色设置',
+              read.stillPrefs.accent === 'false' && read.stillReady.accent === '',
               JSON.stringify({ prefs: read.stillPrefs, page: read.stillReady })),
             ...tintChecks(check, read),
             check('跟随宿主的悬停预览：壁纸收起，侧栏玻璃立即按表面不透明度缩放',
@@ -705,34 +701,33 @@ function wallpaperScenario({ check }) {
               JSON.stringify({ preview: read.preview, alpha: alphaOf(read.preview?.columnFill) })),
             check('已摘除的视频收到迟到首帧时，宿主预览保持原样',
               read.previewLate.detached === true && previewAlpha(read.previewLate?.page), JSON.stringify(read.previewLate)),
-            check('指针离开后同一视频元素回到页面，侧栏玻璃恢复壁纸态的让位，层先于其色调层',
+            check('指针离开后同一视频元素回到页面，侧栏玻璃恢复壁纸态的让位',
               read.restored?.media === 'video' && read.restored?.shown === true && read.restored?.layer === true &&
-                transparent(read.restored?.columnFill) && read.restoredSameElement === true &&
-                read.restored?.toneLayer === true && read.restored?.order === true,
+                transparent(read.restored?.columnFill) && read.restoredSameElement === true,
               JSON.stringify({ restored: read.restored, same: read.restoredSameElement })),
             check('恢复后的视频迟到报错后，同一文件由新元素重新出帧',
               read.replay?.recovered === true && read.replay?.page?.media === 'video' && read.replay?.page?.shown === true,
               JSON.stringify(read.replay)),
             check('在跟随宿主的预览中断开视频请求，退出预览后视频可以重新显示',
               read.interruptedPreview.failed === true && read.interruptedPreview.waiting.shown === false &&
-                read.interruptedPreview.during.shown === false && read.interruptedPreview.during.tone === false &&
+                read.interruptedPreview.during.shown === false &&
                 read.interruptedPreview.after.shown === true &&
-                read.interruptedPreview.after.media === 'video' && read.interruptedPreview.after.tone === true,
+                read.interruptedPreview.after.media === 'video',
               JSON.stringify(read.interruptedPreview)),
             ]
           : []),
-        check('视频被移除后显示标记、遮罩与色调一并收起，画布回到普通外观',
+        check('视频被移除后显示标记与遮罩一并收起，画布回到普通外观',
           read.videoRemoved?.attribute === 'off' && bare(read.videoRemoved) && read.videoRemoved?.media === null && read.videoRemoved?.mask === null,
           JSON.stringify(read.videoRemoved)),
-        check('无法解码的视频不会留下遮罩与层：媒体标记、显示标记与色调都收起',
+        check('无法解码的视频不会留下遮罩与层：媒体标记与显示标记都收起',
           read.videoBroken?.media === null && bare(read.videoBroken) && read.videoBroken?.mask === null, JSON.stringify(read.videoBroken)),
         check('等待期间选择动态壁纸，删除落定后来源停在动态上，动态层仍在页面上',
           read.dynamicDuring?.page?.attribute === 'dynamic' && read.dynamicDuring?.page?.dynamic === true &&
             read.dynamicDuring?.file?.wallpaper === null,
           JSON.stringify(read.dynamicDuring)),
-        check('前一次绘制失败迟到时，新文件仍然显示并保有色调',
+        check('前一次绘制失败迟到时，新文件仍然显示',
           read.movedSource.firstVersion !== read.movedSource.version && read.movedSource.after.mount === 'image' &&
-            read.movedSource.after.shown === true && read.movedSource.after.tone === true &&
+            read.movedSource.after.shown === true &&
             (read.movedSource.after.image ?? '').includes(`?v=${encodeURIComponent(read.movedSource.version)}`),
           JSON.stringify(read.movedSource)),
         check('移除之后状态里没有壁纸', read.removed?.ok === true && read.removed?.wallpaper === null, JSON.stringify(read.removed)),

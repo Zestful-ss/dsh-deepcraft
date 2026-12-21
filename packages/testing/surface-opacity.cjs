@@ -5,12 +5,11 @@
  *
  * Registered in the lane's scenario table (packages/testing/scenarios.cjs).
  *
- * Below 100 the dial fades one fixed background containing the fill, paper
- * grain and ambient light. The walk reads the background and every covering
- * surface in the four light combinations of glass and ambient light, and in
- * the dark theme with both controls enabled. D88 keeps the paper grain on the
- * dark half as well — adapted down rather than dropped — so the tile reading
- * is the same expectation in both themes.
+ * Below 100 the dial fades one fixed background containing the fill and paper
+ * grain. The walk reads the background and every covering surface with the
+ * glass switch off and on, and in the dark theme. D88 keeps the paper grain on
+ * the dark half as well — adapted down rather than dropped — so the tile
+ * reading is the same expectation in both themes.
  *
  * The factory state is read first, with no dial set: the light conversation
  * column wears the paper tile, the host's conversation panel gives its own base
@@ -19,16 +18,14 @@
  * the rule that clears the panel names the container mark instead.
  */
 'use strict'
-const { openSkinSettings } = require('./settings-route.cjs')
+const { openSettingsTab, openSkinSettings } = require('./settings-route.cjs')
 const { waitSaved } = require('./wallpaper-routes.cjs')
 const { EVERGARDEN } = require('./palette-pins.cjs')
 
 /** The settings page's own labels, in either interface language. */
 const SKIN = {
-  appearance: /^(外观|Appearance)$/,
   opacity: /^(表面不透明度|Surface opacity)$/,
   glass: /^(玻璃侧栏|Glass sidebar)$/,
-  ambient: /^(环境光|Ambient light)$/,
 }
 
 /** The settings row under one title. */
@@ -81,7 +78,6 @@ function readStackInPage(texture) {
       colour: canvas.backgroundColor,
       opacity: Number(canvas.opacity),
       tile: texture !== '' && canvas.backgroundImage.includes(texture),
-      washes: (canvas.backgroundImage.match(/radial-gradient\(/g) ?? []).length,
       fixed: canvas.position === 'fixed' && canvas.zIndex === '-1' && body.isolation === 'isolate',
       content: canvas.content,
     },
@@ -92,7 +88,6 @@ function readStackInPage(texture) {
     sidebar: sidebar === null ? null : share(getComputedStyle(sidebar).backgroundColor),
     sidebarRoot: sidebarRoot === null ? null : share(getComputedStyle(sidebarRoot).backgroundColor),
     glass: document.body.getAttribute('data-dsh-deepcraft-material-glass') === '1',
-    ambient: document.body.getAttribute('data-dsh-deepcraft-material-ambient') === '1',
     dark: document.body.hasAttribute('data-ds-dark-theme'),
   }
 }
@@ -152,13 +147,12 @@ async function setSwitch(page, title, on) {
 }
 
 /** Wait for the Host's answers before reading the selected material combination. */
-function waitMaterial(page, glass, ambient) {
+function waitMaterial(page, glass) {
   return page.waitForFunction((wanted) => {
     const body = document.body
     return !body.hasAttribute('data-dsh-deepcraft-saving') &&
-      (body.getAttribute('data-dsh-deepcraft-material-glass') === '1') === wanted.glass &&
-      (body.getAttribute('data-dsh-deepcraft-material-ambient') === '1') === wanted.ambient
-  }, { glass, ambient }, { timeout: 15000 })
+      (body.getAttribute('data-dsh-deepcraft-material-glass') === '1') === wanted
+  }, glass, { timeout: 15000 })
 }
 
 /**
@@ -205,6 +199,7 @@ async function setAmount(page, title, wanted) {
 
 /** Turn the surface opacity dial to one percentage and wait for the mirror it writes. */
 async function setOpacity(page, wanted) {
+  await openSettingsTab(page, 'background')
   const { maximum } = await setAmount(page, SKIN.opacity, wanted)
   await page.waitForFunction((opacity) => {
     const body = document.body
@@ -225,29 +220,27 @@ function surfaceOpacityScenario({ check }) {
       if (texture === '') throw new Error('the light palette has no paper texture address')
       read.factory = await page.evaluate(readFactoryInPage, texture)
       const original = await page.evaluate(readStackInPage, texture)
-      await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: SKIN.appearance }).first().click()
+      await openSettingsTab(page, 'background')
       await setOpacity(page, 55)
       read.stacks = []
       for (const glass of [false, true]) {
-        for (const ambient of [false, true]) {
-          await setSwitch(page, SKIN.glass, glass)
-          await setSwitch(page, SKIN.ambient, ambient)
-          await waitMaterial(page, glass, ambient)
-          read.stacks.push({ glass, ambient, dark: false, stack: await page.evaluate(readStackInPage, texture) })
-        }
+        await openSettingsTab(page, 'appearance')
+        await setSwitch(page, SKIN.glass, glass)
+        await waitMaterial(page, glass)
+        read.stacks.push({ glass, dark: false, stack: await page.evaluate(readStackInPage, texture) })
       }
       await page.emulateMedia({ colorScheme: 'dark' })
       await page.waitForFunction(() => document.body.hasAttribute('data-ds-dark-theme'))
       const darkTexture = await paperTexture(page)
       if (!darkTexture.startsWith('data:image/svg+xml,') || darkTexture === texture) throw new Error('dark rice paper has no distinct SVG tile')
-      read.stacks.push({ glass: true, ambient: true, dark: true, stack: await page.evaluate(readStackInPage, darkTexture) })
+      read.stacks.push({ glass: true, dark: true, stack: await page.evaluate(readStackInPage, darkTexture) })
       await page.emulateMedia({ colorScheme: 'light' })
       await page.waitForFunction(() => !document.body.hasAttribute('data-ds-dark-theme'))
-      // Restore the opacity and the two material settings for the next walk.
+      // Restore the opacity and the glass setting for the next walk.
       await setOpacity(page, 100)
+      await openSettingsTab(page, 'appearance')
       await setSwitch(page, SKIN.glass, original.glass)
-      await setSwitch(page, SKIN.ambient, original.ambient)
-      await waitMaterial(page, original.glass, original.ambient)
+      await waitMaterial(page, original.glass)
       read.restored = await page.evaluate(readStackInPage, texture)
       await page.keyboard.press('Escape')
       await page.waitForTimeout(300)
@@ -267,16 +260,16 @@ function surfaceOpacityScenario({ check }) {
       checks.push(check('皮肤样式表里没有把页面相位属性与中栏收进同一条清底色规则的选择器',
         (read.factory?.offenders ?? []).length === 0, JSON.stringify(read.factory?.offenders)))
       const clear = ({ fill, image }) => fill === 0 && image === 'none'
-      for (const { glass, ambient, dark, stack } of read.stacks) {
-        const label = `${dark ? '深色' : '浅色'} 玻璃${glass ? '开' : '关'} 环境光${ambient ? '开' : '关'}`
+      for (const { glass, dark, stack } of read.stacks) {
+        const label = `${dark ? '深色' : '浅色'} 玻璃${glass ? '开' : '关'}`
         const { canvas } = stack
         const above = stack.fills.reduce((kept, fill) => kept * (1 - fill.fill), 1)
         const backdrop = (1 - stack.html.fill) * (1 - stack.body.fill) * (1 - canvas.fill * canvas.opacity) * above
-        checks.push(check(`${label}的画布、纸纹和环境光同组缩放，桌面透出 45%`,
-          stack.glass === glass && stack.ambient === ambient && stack.dark === dark &&
+        checks.push(check(`${label}的画布与纸纹同组缩放，桌面透出 45%`,
+          stack.glass === glass && stack.dark === dark &&
             stack.factor === 0.55 && canvas.opacity === stack.factor && canvas.fixed && canvas.content !== 'none' &&
             canvas.fill === 1 && canvas.colour === (dark ? EVERGARDEN.canvas.dark : EVERGARDEN.canvas.light) &&
-            canvas.tile === true && canvas.washes === (ambient ? 3 : 0) && Math.abs(backdrop - 0.45) < 0.01,
+            canvas.tile === true && Math.abs(backdrop - 0.45) < 0.01,
           JSON.stringify({ factor: stack.factor, canvas, backdrop: Number(backdrop.toFixed(3)) })))
         checks.push(check(`${label}的画布上下各层让出填充与图像`,
           clear(stack.html) && clear(stack.body) && stack.fills.length > 0 && stack.fills.every(clear),

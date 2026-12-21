@@ -91,13 +91,11 @@ The `evergarden` palette's light-theme colours — the warm paper ground,
 seal-blue accent and warm-ink borders — and the paper grain tile under
 `packages/assets/src/theme/paper-texture.png` carry the visual system of
 HanaAgent (`liliMozi/openhanako`), Apache-2.0, as ported from its
-historical CSS. `packages/assets/src/theme/paper-texture-strong.png` is a 1.5×
-alpha derivative of that tile used by the paper strength control. The dark theme's values instead reference measurements taken
+historical CSS. The dark theme's values instead reference measurements taken
 of the system's newer release, cross-checked against Evergarden 1.3.41's
 midnight, whose values agree; neither application is distributed here and
-nothing here relicenses them. The cotton and fine-grain
-paper textures and the sunlit tree shadows are this package's own artwork and
-carry no third-party licence.
+nothing here relicenses them. The dark rice-paper texture and the sunlit tree
+shadows are this package's own artwork and carry no third-party licence.
 
 Source: <https://github.com/liliMozi/openhanako>
 

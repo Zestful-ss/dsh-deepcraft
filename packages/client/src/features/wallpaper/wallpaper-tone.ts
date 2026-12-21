@@ -1,19 +1,18 @@
-import { decodeImage, placeLastOnBody } from '../../shared/body-mount'
+import { decodeImage } from '../../shared/body-mount'
 import type { Prefs } from '../../constants'
 
 /**
- * The wallpaper's tone layer: the picture's dominant colour, and the vignette
- * and grain drawn over it. An image is decoded a second time at sample size
- * because the painted bitmap may be a filtered copy; a video is sampled once
- * its first frame arrives. A tainted sample canvas or a failed decode drops
- * this optional layer alone, which is where its error may stop (D12).
+ * The wallpaper's tone sampler: the picture's dominant colour, which the
+ * material surfaces mix into their beds while `wallpaperAccent` is on. An
+ * image is decoded a second time at sample size because the painted bitmap may
+ * be a filtered copy; a video is sampled once its first frame arrives. A
+ * tainted sample canvas or a failed decode drops this optional effect alone,
+ * which is where its error may stop (D12).
  */
 
 const SAMPLE_SIZE = 24
 const ACCENT_PROPERTY = '--dsh-deepcraft-wallpaper-accent'
 const ACCENT_RGB_PROPERTY = '--dsh-deepcraft-wallpaper-accent-rgb'
-const VIGNETTE_PROPERTY = '--dsh-deepcraft-wallpaper-vignette'
-const GRAIN_PROPERTY = '--dsh-deepcraft-wallpaper-grain'
 
 interface AccentColor {
   r: number
@@ -21,7 +20,7 @@ interface AccentColor {
   b: number
 }
 
-/** The public handle of one wallpaper tone layer. */
+/** The public handle of one wallpaper accent sampler. */
 export interface WallpaperTone {
   sync(prefs: Prefs): void
   extractFromImage(url: string): void
@@ -67,15 +66,6 @@ function hexOf(color: AccentColor) {
 }
 
 export function createWallpaperTone(): WallpaperTone {
-  const root = document.createElement('div')
-  root.setAttribute('data-dsh-deepcraft-wallpaper-tone', '')
-  root.setAttribute('aria-hidden', 'true')
-  const vignette = document.createElement('div')
-  vignette.className = 'dsh-deepcraft-wallpaper-tone-vignette'
-  const grain = document.createElement('div')
-  grain.className = 'dsh-deepcraft-wallpaper-tone-grain'
-  root.append(vignette, grain)
-
   let prefs: Prefs | null = null
   let accent: AccentColor | null = null
   let generation = 0
@@ -102,8 +92,6 @@ export function createWallpaperTone(): WallpaperTone {
   const clear = () => {
     generation += 1
     clearAccent()
-    root.remove()
-    document.body.removeAttribute('data-dsh-deepcraft-wallpaper-tone')
   }
 
   /** Draw one source into the small canvas and read its colour back; a tainted canvas throws here. */
@@ -120,13 +108,8 @@ export function createWallpaperTone(): WallpaperTone {
   const sync = (next: Prefs) => {
     if (dead) return
     prefs = next
-    document.body.style.setProperty(VIGNETTE_PROPERTY, String(next.wallpaperVignette))
-    document.body.style.setProperty(GRAIN_PROPERTY, String(next.wallpaperGrain))
     if (next.wallpaperAccent) writeAccent()
     else removeAccent()
-    // The renderer mounts this only while media is shown under the effective palette.
-    placeLastOnBody(root)
-    document.body.setAttribute('data-dsh-deepcraft-wallpaper-tone', '')
   }
 
   const extractFromImage = (url: string) => {
@@ -172,8 +155,6 @@ export function createWallpaperTone(): WallpaperTone {
     dispose() {
       dead = true
       clear()
-      document.body.style.removeProperty(VIGNETTE_PROPERTY)
-      document.body.style.removeProperty(GRAIN_PROPERTY)
     },
   }
 }

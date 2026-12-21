@@ -5,16 +5,14 @@ import {
   FONT_UI_ANTHROPIC, FONT_UI_ATKINSON, FONT_UI_FIXEL, FONT_UI_GEIST, FONT_UI_HARMONY, FONT_UI_INTER,
   MOTION_FULL, MOTION_REDUCED, MOTION_SYSTEM,
   MATERIAL_HOST, MATERIAL_REFERENCE, MATERIAL_SHADOWS_FLAT,
-  PAPER_COTTON, PAPER_FINE, PAPER_OFF, PAPER_RICE, PAPER_STRENGTH_MAX, PAPER_STRENGTH_MIN, PAPER_STRENGTH_STEP,
+  PAPER_OFF, PAPER_RICE,
   PALETTE_ATTR, PALETTE_HOST, SKIN_PALETTES,
 } from '../../constants'
-import { applyPaperStrength } from '../../core/prefs'
-import { AmountControl } from '../../shared/amount-control'
-import { accentRow, brandRows } from './settings-brand'
+import { accentRow } from './settings-brand'
 import { PALETTE_SWATCHES } from 'virtual:dsh-deepcraft/generated'
 import { copy } from './copy'
 import type { Prefs } from '../../constants'
-import type { SegmentOption, SettingsTab, SettingsView } from './settings-controls'
+import type { SegmentOption, SettingsRow, SettingsTab, SettingsView } from './settings-controls'
 
 /** A saved family list, held locally while the reader types and committed on blur or Enter. */
 function FontCustomInput(props: { value: string, placeholder: string, onSave(value: string): void }) {
@@ -124,11 +122,10 @@ function PalettePicker(props: { prefs: Prefs, write: SettingsView['write'], disa
 
 /**
  * The settings page's Appearance tab: which palette paints the colours — with
- * the accent colour as that row's sub-row — the three font roles, how much
- * motion the skin runs, the material layer's five aspects (D84, independent of
- * the palette), and the custom brand rows (settings-brand.ts). The mascot,
- * where it stands and the chat pet are the features' own rows, placed here by
- * their manifests (D72).
+ * the accent colour as that row's sub-row — the three font roles and the
+ * shape, material and motion choices. Colours, type and material stay
+ * independent; the brand, background, pet and conversation rows live on their
+ * own tabs (contracts/settings.ts, D92).
  */
 export function createSettingsAppearanceTab(): SettingsTab {
   function rows(view: SettingsView) {
@@ -149,15 +146,9 @@ export function createSettingsAppearanceTab(): SettingsTab {
       { value: MATERIAL_SHADOWS_FLAT, label: copy('materialShadowFlat') },
       { value: MATERIAL_HOST, label: copy('materialHost') },
     ]
-    const materialMotionOptions: SegmentOption<Prefs['materialMotion']>[] = [
-      { value: MATERIAL_REFERENCE, label: copy('materialMotionReference') },
-      { value: MATERIAL_HOST, label: copy('materialHost') },
-    ]
     const paperOptions: SegmentOption<Prefs['paperTexture']>[] = [
       { value: PAPER_OFF, label: copy('paperOff') },
       { value: PAPER_RICE, label: copy('paperRice') },
-      { value: PAPER_COTTON, label: copy('paperCotton') },
-      { value: PAPER_FINE, label: copy('paperFine') },
     ]
     const uiOptions: SegmentOption<Prefs['fontUi']>[] = [
       { value: FONT_HOST, label: copy('fontHost') },
@@ -204,9 +195,10 @@ export function createSettingsAppearanceTab(): SettingsTab {
         onSave: save,
       })),
     })
-    const rows = [
+    const rows: SettingsRow[] = [
       {
         rank: 10,
+        group: 'colors',
         node: controls.row(
           'palette',
           copy('paletteTitle'),
@@ -215,24 +207,28 @@ export function createSettingsAppearanceTab(): SettingsTab {
           { block: true },
         ),
       },
-      accentRow(view),
+      { ...accentRow(view), group: 'colors' },
       {
         rank: 20,
+        group: 'type',
         node: controls.row('fontUi', copy('fontUiTitle'), copy('fontUiDesc'), select(prefs.fontUi, uiOptions, value => { write({ fontUi: value }) })),
       },
-      ...(prefs.fontUi === FONT_CUSTOM ? [customRow('fontUiCustom', prefs.fontUiCustom, value => { write({ fontUiCustom: value }) }, 21)] : []),
+      ...(prefs.fontUi === FONT_CUSTOM ? [{ ...customRow('fontUiCustom', prefs.fontUiCustom, value => { write({ fontUiCustom: value }) }, 21), group: 'type' as const }] : []),
       {
         rank: 22,
+        group: 'type',
         node: controls.row('fontProse', copy('fontProseTitle'), copy('fontProseDesc'), select(prefs.fontProse, proseOptions, value => { write({ fontProse: value }) })),
       },
-      ...(prefs.fontProse === FONT_CUSTOM ? [customRow('fontProseCustom', prefs.fontProseCustom, value => { write({ fontProseCustom: value }) }, 23)] : []),
+      ...(prefs.fontProse === FONT_CUSTOM ? [{ ...customRow('fontProseCustom', prefs.fontProseCustom, value => { write({ fontProseCustom: value }) }, 23), group: 'type' as const }] : []),
       {
         rank: 24,
+        group: 'type',
         node: controls.row('fontCode', copy('fontCodeTitle'), copy('fontCodeDesc'), select(prefs.fontCode, codeOptions, value => { write({ fontCode: value }) })),
       },
-      ...(prefs.fontCode === FONT_CUSTOM ? [customRow('fontCodeCustom', prefs.fontCodeCustom, value => { write({ fontCodeCustom: value }) }, 25)] : []),
+      ...(prefs.fontCode === FONT_CUSTOM ? [{ ...customRow('fontCodeCustom', prefs.fontCodeCustom, value => { write({ fontCodeCustom: value }) }, 25), group: 'type' as const }] : []),
       {
         rank: 30,
+        group: 'material',
         node: controls.row(
           'motion',
           copy('motionTitle'),
@@ -241,47 +237,36 @@ export function createSettingsAppearanceTab(): SettingsTab {
         ),
       },
       {
-        rank: 41,
+        rank: 40,
+        group: 'material',
         node: controls.row('materialRadius', copy('materialRadiusTitle'), copy('materialRadiusDesc'), controls.segment(radiusOptions, prefs.materialRadius, value => { write({ materialRadius: value }) })),
       },
       {
-        rank: 42,
+        rank: 50,
+        group: 'material',
         node: controls.row('materialShadow', copy('materialShadowTitle'), copy('materialShadowDesc'), controls.segment(shadowOptions, prefs.materialShadow, value => { write({ materialShadow: value }) })),
       },
       {
-        rank: 43,
-        node: controls.row('materialMotion', copy('materialMotionTitle'), copy('materialMotionDesc'), controls.segment(materialMotionOptions, prefs.materialMotion, value => { write({ materialMotion: value }) })),
-      },
-      {
-        rank: 44,
+        rank: 60,
+        group: 'material',
         node: controls.row('materialGlass', copy('materialGlassTitle'), copy('materialGlassDesc'), controls.toggle(prefs.materialGlass, value => { write({ materialGlass: value }) })),
       },
       {
-        rank: 45,
-        node: controls.row('materialAmbient', copy('materialAmbientTitle'), copy('materialAmbientDesc'), controls.toggle(prefs.materialAmbient, value => { write({ materialAmbient: value }) })),
-      },
-      {
-        rank: 46,
+        rank: 70,
+        group: 'material',
         node: controls.row('paperTexture', copy('paperTextureTitle'), copy('paperTextureDesc'), controls.segment(paperOptions, prefs.paperTexture, value => { write({ paperTexture: value }) })),
       },
-      {
-        rank: 47,
-        node: controls.subRow('paperStrength', copy('paperStrengthTitle'), copy('paperStrengthDesc'), React.createElement(AmountControl, {
-          prefs,
-          write,
-          disabled: prefs.paperTexture === PAPER_OFF,
-          pref: 'paperStrength',
-          min: PAPER_STRENGTH_MIN,
-          max: PAPER_STRENGTH_MAX,
-          step: PAPER_STRENGTH_STEP,
-          unit: '',
-          format: value => copy('paperStrengthPercent', { value: Math.round(value * 100) }),
-          onDraft: value => applyPaperStrength(value, prefs.paperTexture),
-        }), prefs.paperTexture !== PAPER_OFF),
-      },
-      ...brandRows(view),
     ]
     return rows
   }
-  return { id: 'appearance', label: () => copy('tabAppearance'), rows }
+  return {
+    id: 'appearance',
+    label: () => copy('tabAppearance'),
+    groups: [
+      { id: 'colors', label: () => copy('groupColors') },
+      { id: 'type', label: () => copy('groupType') },
+      { id: 'material', label: () => copy('groupMaterial') },
+    ],
+    rows,
+  }
 }

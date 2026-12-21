@@ -4,6 +4,32 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">新增功能</h3>
+
+- 重绘插件标志为原创的折纸鲸矢量图形，并统一用于插件卡片、设置导航与默认侧栏标识。
+
+### 体验优化
+
+- 把设置页分为通用、外观、对话、背景、品牌与伙伴六个分类，外观只留配色、字体与材质三组，壁纸设置随所选来源与媒体类型显示。
+
+### 移除
+
+- 移除环境光、动效节奏、纸张质感强度、棉纸与细颗粒、壁纸暗角与颗粒、棱镜边框和平滑光标；保留晴天树影、壁纸取色、壁纸滤镜与视频壁纸低功耗。
+
+<h3 id="en-unreleased">New Features</h3>
+
+- Redraw the plugin mark as an original folded-paper whale vector and use it across the plugin card, settings navigation and default sidebar identity.
+
+### Improvements
+
+- Divide settings into General, Appearance, Conversation, Background, Brand and Companion, keep only colours, typefaces and material in Appearance, and show wallpaper settings for the chosen source and media kind.
+
+### Removals
+
+- Remove ambient light, motion timing, paper texture strength, cotton and fine grain textures, wallpaper vignette and grain, the prism rim and the smooth caret, while keeping sunlit leaf shadows, wallpaper accent, wallpaper filter and video wallpaper low power.
+
 ## [0.54.0] - 2026-12-18
 
 [中文](#cn-0.54.0) | [English](#en-0.54.0)

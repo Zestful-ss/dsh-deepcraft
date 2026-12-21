@@ -17,7 +17,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { PNG } = require('pngjs')
 const { zipSync } = require('fflate')
-const { openSkinSettings } = require('./settings-route.cjs')
+const { openSettingsTab, openSkinSettings } = require('./settings-route.cjs')
 const { waitForSkin, dismissOverlays } = require('./dsh-web.cjs')
 
 const ROUTES = {
@@ -29,9 +29,6 @@ const ROW = '.dsh-deepcraft-settings-row'
 const ROW_TITLE = '.dsh-deepcraft-settings-row-title'
 const TITLE = { chat: /聊天框宠物包|Chat pet package/, import: /导入宠物包|Import a pet package/ }
 const { sendPrompt, waitForTurn, PROMPT_HOST } = require('./prompt.cjs')
-
-/** The rows on the Appearance tab, in rank order. */
-const TAB = /^(外观|Appearance)$/
 
 /** One 768×936 atlas (eight 96-pixel columns, nine 104-pixel rows), coloured per row. */
 function atlas(seed) {
@@ -71,16 +68,11 @@ function upload(page, archive) {
 
 const rowOf = (page, title) => page.locator(ROW).filter({ has: page.locator(ROW_TITLE).filter({ hasText: title }) }).first()
 
-async function openAppearance(page) {
-  await page.locator('.dsh-deepcraft-settings-tabs [role="tab"]').filter({ hasText: TAB }).first().click()
-  await page.waitForTimeout(250)
-}
-
-/** Open the settings page on its Appearance tab, through the shell's own way in. */
+/** Open the settings page on its Companion tab, through the shell's own way in. */
 async function openSettings(page) {
   await dismissOverlays(page)
   await openSkinSettings(page)
-  await openAppearance(page)
+  await openSettingsTab(page, 'companion')
 }
 
 /** The home page, where the composer guest stands, with the skin installed. */
@@ -134,6 +126,7 @@ async function waitForGuest(page, id) {
 
 /** Press one palette's card on the Appearance tab, picked by its attribute so a new card never moves another's. */
 async function pickPalette(page, palette) {
+  await openSettingsTab(page, 'appearance')
   await page.locator(`.dsh-deepcraft-palette-card[data-palette="${palette}"]`).click()
   await page.waitForTimeout(300)
 }

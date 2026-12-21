@@ -177,7 +177,7 @@ function wallpaperGalleryScenario({ check }) {
       await closeSettings(page)
     },
     async assert({ session }) {
-      const bare = state => !state.shown && !state.tone && !state.layer && state.mount === null && state.image === ''
+      const bare = state => !state.shown && !state.layer && state.mount === null && state.image === ''
       const original = state => state.attribute === 'gallery' && state.mount === 'image' && state.shown &&
         state.painted.includes(state.image.slice(5, -2)) && !state.image.includes('thumbnail=')
       const oneTree = names => names.length === 1 && names[0] === `${FIELD}/x+y (1)`

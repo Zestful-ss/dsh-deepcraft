@@ -6,7 +6,7 @@ import { settingsRowsOf } from '../../core/feature'
 import { featureCopy } from '../../core/i18n'
 import { sharedLine } from './copy'
 import { createSlidingPill } from '../../shared/sliding-pill'
-import type { Feature, FeatureSettingsRow } from '../../core/feature'
+import type { Feature, FeatureSettingsRow, SettingsGroupId } from '../../core/feature'
 import type { Prefs } from '../../constants'
 import type { SettingsTabId } from '../../core/feature'
 
@@ -38,12 +38,21 @@ export interface SettingsView {
   prefs: Prefs
   write(patch: Partial<Prefs>): void
   controls: SettingsControls
+  /** The document body's current value for a row visibility attribute. */
+  attribute(name: string): string | null
 }
 
 /** One row of a tab, with its place among the tab's rows and the switch rows the manifests add (D72). */
 export interface SettingsRow {
   rank: number
+  group?: SettingsGroupId
   node: React.ReactNode
+}
+
+/** One titled group inside a tab; its rows are ordered by rank within the group. */
+export interface SettingsGroup {
+  id: SettingsGroupId
+  label(): string
 }
 
 /**
@@ -54,6 +63,7 @@ export interface SettingsRow {
 export interface SettingsTab {
   id: SettingsTabId
   label(): string
+  groups?: readonly SettingsGroup[]
   rows(view: SettingsView): SettingsRow[]
   notice?(): string | null
 }
@@ -64,7 +74,23 @@ export interface SettingsTab {
  */
 export function tabRows(tab: SettingsTab, view: SettingsView) {
   const rows = [...tab.rows(view), ...featureRows(tab.id, view)]
-  const nodes = rows.sort((a, b) => a.rank - b.rank).map(row => row.node)
+  const groups = tab.groups ?? []
+  const nodes: React.ReactNode[] = []
+  if (groups.length === 0) {
+    if (rows.some(row => row.group !== undefined)) throw new Error(`settings tab "${tab.id}" declares no groups but a row names one`)
+    nodes.push(...rows.sort((a, b) => a.rank - b.rank).map(row => row.node))
+  } else {
+    const declared = new Set<string>(groups.map(group => group.id))
+    for (const row of rows) {
+      if (row.group === undefined || !declared.has(row.group)) throw new Error(`settings tab "${tab.id}" has a row outside its declared groups`)
+    }
+    for (const group of groups) {
+      const members = rows.filter(row => row.group === group.id).sort((a, b) => a.rank - b.rank)
+      if (members.length === 0) continue
+      nodes.push(React.createElement('h3', { key: `group-${group.id}`, className: 'dsh-deepcraft-settings-group', 'data-group': group.id }, group.label()))
+      nodes.push(...members.map(row => row.node))
+    }
+  }
   const notice = tab.notice === undefined ? null : tab.notice()
   if (notice === null) return nodes
   return [React.createElement('div', { key: 'notice', className: 'dsh-deepcraft-settings-notice dsh-deepcraft-settings-tab-notice', role: 'note' }, notice), ...nodes]
@@ -117,7 +143,9 @@ function featureRows(tab: SettingsTabId, view: SettingsView): SettingsRow[] {
     return false
   }
 
-  return entries.map(({ feature, row }) => {
+  return entries.filter(({ row }) => (row.visibleWhen ?? []).every(condition => 'pref' in condition
+    ? (condition.values as readonly (string | boolean | number)[]).includes(view.prefs[condition.pref] as string | boolean | number)
+    : condition.values.includes(view.attribute(condition.attribute)))).map(({ feature, row }) => {
     const pref = row.pref
     const spec = pref === undefined ? undefined : PREFS[pref]
     const title = row.title === undefined ? null : rowLine(feature, row.title)
@@ -154,7 +182,7 @@ function featureRows(tab: SettingsTabId, view: SettingsView): SettingsRow[] {
         block: own !== undefined,
       })
       : controls.subRow(key, title ?? '', description, control, !off)
-    return { rank: row.rank, node }
+    return { rank: row.rank, group: row.group, node }
   })
 }
 

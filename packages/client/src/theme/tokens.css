@@ -14,11 +14,11 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-palette]:not([data-dsh-deepcraft-pal
    opacity. When the shared ground takes over, chrome.css clears these
    surfaces. Over wallpaper, chrome.css puts the tile on the root alone. */
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) #root {
-  background-image: var(--dsh-deepcraft-canvas-grain, var(--dsh-deepcraft-canvas-texture));
+  background-image: var(--dsh-deepcraft-canvas-texture);
 }
 
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"]:not([data-we-wallpaper]):not([data-dsh-deepcraft-wallpaper-shown]):not([data-dsh-deepcraft-dynamic-wallpaper]) [data-dsh-deepcraft-part~="center-column"] {
-  background-image: var(--dsh-deepcraft-canvas-grain, var(--dsh-deepcraft-canvas-texture));
+  background-image: var(--dsh-deepcraft-canvas-texture);
 }
 
 /* The document element sits above the body and cannot read its tokens, so the

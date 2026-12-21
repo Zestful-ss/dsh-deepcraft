@@ -109,7 +109,7 @@
         var tree = Section({})
         react.rendering = false
         react.states = null
-        var out = { tabs: [], selected: null, rows: [], disabled: [], notes: [], notice: null, link: null }
+        var out = { tabs: [], selected: null, groups: [], rows: [], disabled: [], notes: [], notice: null, link: null }
         walk(tree, function (node) {
           var props = node.props || {}
           if (props.role === 'tab') {
@@ -123,6 +123,9 @@
             walk(props.children, function (child) {
               if (((child.props || {}).className || '') === 'dsh-deepcraft-settings-row-note' && out.notes.indexOf(rowKey) < 0) out.notes.push(rowKey)
             })
+          }
+          if (props.className === 'dsh-deepcraft-settings-group') {
+            out.groups.push(props['data-group'])
           }
           if (typeof props.className === 'string' && /(^| )dsh-deepcraft-settings-tab-notice( |$)/.test(props.className)) {
             out.notice = [].concat(props.children).filter(function (child) { return typeof child === 'string' }).join('')
@@ -138,7 +141,9 @@
         return entry.key === 'sidebar.footer.action' && entry.id === 'dsh-deepcraft-restart'
       })
       if (r.settings.registered) {
-        var tabIds = ['general', 'appearance']
+        window.__pushForm({ palette: 'evergarden', wallpaperSource: 'off', mascot: 'brand', sunlight: false, paperTexture: 'rice' })
+        document.body.removeAttribute('data-dsh-deepcraft-wallpaper-media')
+        var tabIds = ['general', 'appearance', 'conversation', 'background', 'brand', 'companion']
         for (var ti = 0; ti < tabIds.length; ti++) r.settings.pages[tabIds[ti]] = renderTab(tabIds[ti])
         r.settings.link = r.settings.pages.general.link
         // The heading's mark: the build inlines the asset into the token sheet
@@ -154,9 +159,23 @@
           ink: markStyle.backgroundColor,
         }
         linkNode.remove()
-        window.__pushForm({ mascot: 'off', palette: 'host', wallpaperSource: 'off' })
-        r.settings.parentsOff = { appearance: renderTab('appearance') }
-        window.__pushForm({ mascot: 'brand', palette: 'evergarden', wallpaperSource: 'builtin' })
+        // The background page narrows to the chosen source and media kind.
+        window.__pushForm({ wallpaperSource: 'builtin', wallpaperBuiltinId: 'dune-dawn' })
+        r.settings.backgroundBuiltin = renderTab('background')
+        document.body.setAttribute('data-dsh-deepcraft-wallpaper-media', 'video')
+        r.settings.backgroundVideo = renderTab('background')
+        document.body.removeAttribute('data-dsh-deepcraft-wallpaper-media')
+        window.__pushForm({ wallpaperSource: 'dynamic' })
+        r.settings.backgroundDynamic = renderTab('background')
+        // Parent switches grey the rows under them; the sunlit tree rows keep
+        // their own group and the wallpaper children disappear with the source.
+        window.__pushForm({ mascot: 'off', palette: 'host', wallpaperSource: 'off', sunlight: true })
+        r.settings.parentsOff = {
+          appearance: renderTab('appearance'),
+          companion: renderTab('companion'),
+          background: renderTab('background'),
+        }
+        window.__pushForm({ mascot: 'brand', palette: 'evergarden', wallpaperSource: 'off', sunlight: false })
       }
     })
 
