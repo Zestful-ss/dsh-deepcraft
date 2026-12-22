@@ -245,8 +245,8 @@ const CONSTANTS = (() => {
  * address, whichever the asset manifest decided).
  */
 const BRAND_MARKS = [
-  // DeepCraft's own folded-paper whale, and the account row's picture when no
-  // avatar is behind it.
+  // DeepCraft's own line-drawn whale: the plugin manager's card icon and the
+  // settings navigation's mask.
   'deepcraft-mark.svg',
   // The host's own whale mark (ui-primitives FishLogo, FISH_LOGO_PATH), in
   // DeepSeek's brand blue: a picture where it is painted, a shape where it masks.
