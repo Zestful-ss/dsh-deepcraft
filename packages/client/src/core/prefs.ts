@@ -11,6 +11,10 @@ import { pageOwner } from '../shared/visual-owner'
 
 /** The paper texture choice the sheets key on (theme/chrome.css), written as the choice's own value. */
 export const PAPER_ATTR = 'data-dsh-deepcraft-paper'
+/** The paper grade's strength level the sheets key on (theme/chrome.css). */
+export const PAPER_STRENGTH_ATTR = 'data-dsh-deepcraft-paper-strength'
+/** The paper grade's scope the sheets key on (theme/chrome.css). */
+export const PAPER_SCOPE_ATTR = 'data-dsh-deepcraft-paper-scope'
 /** The leaf shadows' switch the sheets and the feature key on (features/sunlight). */
 export const SUNLIGHT_ATTR = 'data-dsh-deepcraft-sunlight'
 /** The leaf shadows' strength reaches the sheet as this custom property on the body. */
@@ -88,6 +92,8 @@ const MIRRORS = [
   { key: 'wallpaperSource', attr: WALLPAPER_ATTR, value: (prefs: Prefs) => prefs.wallpaperSource },
   { key: 'wallpaperLite', attr: WALLPAPER_LITE_ATTR, value: (prefs: Prefs) => prefs.wallpaperLite ? '1' : '' },
   { key: 'paperTexture', attr: PAPER_ATTR, value: (prefs: Prefs) => prefs.paperTexture },
+  { key: 'paperStrength', attr: PAPER_STRENGTH_ATTR, value: (prefs: Prefs) => String(prefs.paperStrength) },
+  { key: 'paperScope', attr: PAPER_SCOPE_ATTR, value: (prefs: Prefs) => prefs.paperScope },
   { key: 'sunlight', attr: SUNLIGHT_ATTR, value: (prefs: Prefs) => prefs.sunlight ? '1' : '' },
 ] as const satisfies readonly PrefMirror[]
 

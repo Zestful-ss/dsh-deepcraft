@@ -222,8 +222,8 @@ async function hostHalf() {
         const { ok, detail } = resolved(config)
         check(`the Config takes a stored ${JSON.stringify(config)}`, typeof mod.Config === 'function' && ok, detail)
       }
-      // Retired appearance keys stay in an older stored document (D92); the
-      // host form ignores them and starts on the preferences it still knows.
+      // Retired appearance keys and the restored paper choices stay in an older
+      // stored document (D92, D94); the host form accepts the whole shape.
       let retired = ''
       try {
         mod.Config({ palette: 'evergarden', materialMotion: 'host', materialAmbient: true, paperStrength: 1.5, paperTexture: 'cotton', wallpaperVignette: 0.9, wallpaperGrain: 0.2, prismRim: false, smoothCaret: false })

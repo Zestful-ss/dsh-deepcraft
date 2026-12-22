@@ -194,17 +194,25 @@ of the derivation, though it may share the glass material bed.
 
 Two atmosphere preferences stand orthogonal to the wallpaper (D88).
 
-**Paper texture** offers off and rice paper (the default), at the shipped
-tile's own strength (D92). The light theme's rice paper keeps wearing its grain over the bare canvas as
-before; in dark the texture adapts to the dark ground, pressed low enough not
-to glare; and under a wallpaper the grain no longer drops out. There it is
-drawn exactly once, as a single tile layer above the wallpaper's veil and
-below the text, in the still, video and animated cases alike — never folded
-into the veil itself. In the dark theme the layer takes care not to stack its
-transparency with the conversation column's own, and below full surface
-opacity it yields to the body's shared background pass like everything else.
-The rice-paper tile remains the licensed HanaAgent grain (Apache-2.0); the
-dark rice tile is this package's own artwork.
+**Paper texture** offers off, rice paper (the default), cotton paper and fine
+grain, a strength from 1 to 5 (default 3) and a scope of desktop only (default)
+or entire screen (D94). Level 3 wears each tile at its own alpha; levels 1 and
+2 fade it toward transparent with a cross-fade, and levels 4 and 5 stack a
+second tile layer. Strength and scope rows appear only while a grade is on.
+The light theme's rice paper uses the bundled HanaAgent grain (Apache-2.0) and
+keeps wearing it over the bare canvas as before; in dark the rice tile adapts
+to the dark ground, pressed low enough not to glare. The dark rice, cotton and
+fine tiles are this package's own SVG artwork and use no upstream texture.
+
+With the desktop scope, the grain paints the canvas layers: on the bare page
+the root and centre column, and under a wallpaper the root above the veil and
+below the text, in the still, video and animated cases alike. It is never
+folded into the veil itself. In the dark theme the layer takes care not to
+stack its transparency with the conversation column's own, and below full
+surface opacity it yields to the body's shared background pass like everything
+else. With the screen scope, those canvas layers draw no grain; one fixed,
+click-through layer at `--dsh-deepcraft-layer-paper` covers the whole window,
+so text, cards and wallpaper all carry the texture.
 
 **Sunlit tree shadows** is an off-by-default ambience switch with a light
 time (noon, morning, dusk or a random pick per mount) and a strength between
@@ -219,7 +227,8 @@ frame and conversation column yield their backgrounds to that assembly, so the
 remaining share shows the desktop's acrylic backdrop (`theme/chrome.css`). The
 sidebar tint scales by the same factor (`theme/material.css`). Under a
 wallpaper, the dial scales the veil and glass surfaces, while the paper grain
-keeps its own single layer above the veil as its own preference.
+keeps its own layer above the veil as its own preference; the screen-scope
+overlay sits above that assembly and is not scaled by the dial.
 
 ## Typography
 
@@ -372,6 +381,7 @@ The table below is generated from `packages/client/src/theme/tokens.json` by
 | Token | Value | Use |
 |---|---|---|
 | `--dsh-deepcraft-layer-float` | `99999` | a floating card or menu over everything the host draws: the popover cards |
+| `--dsh-deepcraft-layer-paper` | `100000` | the click-through paper layer over the whole window when the reader chooses the screen scope |
 <!-- /generated:layers -->
 
 ## The composer's Petdex pet

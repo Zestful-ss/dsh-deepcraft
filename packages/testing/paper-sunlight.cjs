@@ -18,6 +18,10 @@ const label = ({ zh, en }) => new RegExp(`^(?:${[zh, en].map(text => text.replac
 
 const SKIN = {
   paper: label(settingsCopy.paperTextureTitle),
+  paperStrength: label(settingsCopy.paperStrengthTitle),
+  paperScope: label(settingsCopy.paperScopeTitle),
+  paperDesktop: label(settingsCopy.paperScopeDesktop),
+  paperScreen: label(settingsCopy.paperScopeScreen),
   sunlight: label(sunlightCopy.sunlightTitle),
   time: label(sunlightCopy.sunlightTimeTitle),
   noon: label(sunlightCopy.sunlightTimeNoon),
@@ -30,6 +34,8 @@ const SKIN = {
   system: label(settingsCopy.motionSystem),
   off: label(settingsCopy.paperOff),
   rice: label(settingsCopy.paperRice),
+  cotton: label(settingsCopy.paperCotton),
+  fine: label(settingsCopy.paperFine),
 }
 
 /** The settings row under one title. */
@@ -43,6 +49,7 @@ function readSurface() {
   const before = getComputedStyle(document.body, '::before')
   const layer = document.querySelector('[data-dsh-deepcraft-sunlight-layer]')
   const rootStyle = root === null ? null : getComputedStyle(root)
+  const after = getComputedStyle(document.body, '::after')
   const dapples = layer === null ? [] : [...layer.querySelectorAll('.dsh-deepcraft-sunlight-dapple')].map((span) => {
     const style = getComputedStyle(span)
     return {
@@ -56,6 +63,8 @@ function readSurface() {
   })
   return {
     paper: document.body.getAttribute('data-dsh-deepcraft-paper'),
+    paperStrength: document.body.getAttribute('data-dsh-deepcraft-paper-strength'),
+    paperScope: document.body.getAttribute('data-dsh-deepcraft-paper-scope'),
     palette: document.body.getAttribute('data-dsh-deepcraft-palette'),
     dark: document.body.hasAttribute('data-ds-dark-theme'),
     root: rootStyle?.backgroundImage ?? null,
@@ -65,6 +74,13 @@ function readSurface() {
       image: before.backgroundImage,
       drawn: before.content !== 'none' && before.content !== 'normal',
       opacity: Number(before.opacity),
+    },
+    after: {
+      image: after.backgroundImage,
+      drawn: after.content !== 'none' && after.content !== 'normal',
+      position: after.position,
+      pointerEvents: after.pointerEvents,
+      zIndex: after.zIndex,
     },
     wallpaper: document.body.getAttribute('data-dsh-deepcraft-wallpaper'),
     shown: document.body.hasAttribute('data-dsh-deepcraft-wallpaper-shown'),
@@ -104,6 +120,18 @@ async function pickPaper(page, choice, value) {
   await row.getByRole('button', { name: choice }).click()
   await page.waitForFunction((wanted) =>
     !document.body.hasAttribute('data-dsh-deepcraft-saving') && document.body.getAttribute('data-dsh-deepcraft-paper') === wanted,
+    value, { timeout: 15000 })
+  await page.waitForTimeout(200)
+}
+
+/** Press one scope of the paper row and wait for the mirror to settle. */
+async function pickPaperScope(page, choice, value) {
+  await openSettingsTab(page, 'appearance')
+  const row = rowTitled(page, SKIN.paperScope)
+  await row.getByRole('button', { name: choice }).click()
+  await page.waitForFunction((wanted) =>
+    !document.body.hasAttribute('data-dsh-deepcraft-saving') &&
+      document.body.getAttribute('data-dsh-deepcraft-paper-scope') === wanted,
     value, { timeout: 15000 })
   await page.waitForTimeout(200)
 }
@@ -148,14 +176,39 @@ function paperSunlightScenario({ check }) {
       read.factoryDark = await page.evaluate(readSurface)
       await page.evaluate(() => document.body.removeAttribute('data-ds-dark-theme'))
 
-      // ---- the two grades on their own control
+      // ---- the four grades, five strengths and two scopes on their own controls
       read.grades = {}
-      for (const [choice, value] of [[SKIN.off, 'off'], [SKIN.rice, 'rice']]) {
+      await pickPaper(page, SKIN.off, 'off')
+      read.offExtras = {
+        strengthRows: await rowTitled(page, SKIN.paperStrength).count(),
+        scopeRows: await rowTitled(page, SKIN.paperScope).count(),
+      }
+      read.grades.off = await page.evaluate(readSurface)
+      for (const [choice, value] of [[SKIN.cotton, 'cotton'], [SKIN.fine, 'fine'], [SKIN.rice, 'rice']]) {
         await pickPaper(page, choice, value)
         read.grades[value] = await page.evaluate(readSurface)
       }
-
+      read.gradeRows = {
+        strengthRows: await rowTitled(page, SKIN.paperStrength).count(),
+        scopeRows: await rowTitled(page, SKIN.paperScope).count(),
+      }
+      read.strengths = {}
+      for (const level of [1, 2, 3, 4, 5]) {
+        await setAmount(page, SKIN.paperStrength, level)
+        await page.waitForFunction((wanted) =>
+          !document.body.hasAttribute('data-dsh-deepcraft-saving') &&
+            document.body.getAttribute('data-dsh-deepcraft-paper-strength') === String(wanted),
+        level, { timeout: 15000 })
+        await page.waitForTimeout(150)
+        read.strengths[level] = await page.evaluate(readSurface)
+      }
+      await setAmount(page, SKIN.paperStrength, 3)
+      await page.waitForTimeout(150)
       read.paperDefault = await page.evaluate(readSurface)
+      await pickPaperScope(page, SKIN.paperScreen, 'screen')
+      read.scopeScreen = await page.evaluate(readSurface)
+      await pickPaperScope(page, SKIN.paperDesktop, 'desktop')
+      read.scopeDesktop = await page.evaluate(readSurface)
       read.paperRestored = await page.evaluate(readSurface)
 
       read.sunlightOff = await page.evaluate(readSurface)
@@ -202,6 +255,9 @@ function paperSunlightScenario({ check }) {
       await page.evaluate(() => document.body.setAttribute('data-ds-dark-theme', ''))
       read.overWallpaperDark = await page.evaluate(readSurface)
       await page.evaluate(() => document.body.removeAttribute('data-ds-dark-theme'))
+      await pickPaperScope(page, SKIN.paperScreen, 'screen')
+      read.scopeScreenOverWallpaper = await page.evaluate(readSurface)
+      await pickPaperScope(page, SKIN.paperDesktop, 'desktop')
 
       read.videoSupported = await page.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"') !== '')
       if (read.videoSupported) {
@@ -262,8 +318,9 @@ function paperSunlightScenario({ check }) {
       const noTexture = (image) => image === 'none' || image === null
       const checks = []
       checks.push(check('出厂浅色宣纸档：页面根与中栏都绘出纸纹，纹理是随包资产',
-        read.factory?.paper === 'rice' && texture(read.factory?.root) && texture(read.factory?.column),
-        JSON.stringify({ paper: read.factory?.paper, root: read.factory?.root?.slice(0, 80), column: read.factory?.column?.slice(0, 80) })))
+        read.factory?.paper === 'rice' && read.factory?.paperStrength === '3' && read.factory?.paperScope === 'desktop' &&
+          texture(read.factory?.root) && texture(read.factory?.column) && read.factory?.after.drawn === false,
+        JSON.stringify({ paper: read.factory?.paper, strength: read.factory?.paperStrength, scope: read.factory?.paperScope, root: read.factory?.root?.slice(0, 80), column: read.factory?.column?.slice(0, 80), after: read.factory?.after })))
       checks.push(check('出厂深色宣纸档在页面根和中栏绘制深色纸纹',
         read.factoryDark?.dark === true && /data:image\/svg\+xml/.test(read.factoryDark.root ?? '') &&
           read.factoryDark.root === read.factoryDark.column && read.factoryDark.root !== read.factory?.root,
@@ -271,12 +328,40 @@ function paperSunlightScenario({ check }) {
       const grades = read.grades ?? {}
       checks.push(check('关闭档撤掉页面根、中栏与合成背景的纸纹',
         grades.off?.paper === 'off' && noTexture(grades.off?.root) && noTexture(grades.off?.column) &&
-          !texture(grades.off?.before.image),
+          !texture(grades.off?.before.image) && !grades.off?.after.drawn,
         JSON.stringify({ root: grades.off?.root, column: grades.off?.column, before: grades.off?.before })))
+      checks.push(check('关闭纸张质感时隐藏强度与范围两行，重新打开纹理档后两行出现',
+        read.offExtras?.strengthRows === 0 && read.offExtras?.scopeRows === 0 &&
+          read.gradeRows?.strengthRows === 1 && read.gradeRows?.scopeRows === 1,
+        JSON.stringify({ off: read.offExtras, on: read.gradeRows })))
+      checks.push(check('恢复棉纸与细颗粒两档：它们与宣纸各自绘出不同的纸纹',
+        grades.cotton?.paper === 'cotton' && texture(grades.cotton.root) && grades.cotton.root === grades.cotton.column &&
+          grades.fine?.paper === 'fine' && texture(grades.fine.root) && grades.fine.root === grades.fine.column &&
+          new Set([grades.rice?.root, grades.cotton?.root, grades.fine?.root]).size === 3,
+        JSON.stringify({ rice: grades.rice?.root?.slice(0, 70), cotton: grades.cotton?.root?.slice(0, 70), fine: grades.fine?.root?.slice(0, 70) })))
       checks.push(check('重新选回宣纸后纸纹回到出厂纹理',
         grades.rice?.paper === 'rice' && grades.rice.root === read.factory?.root &&
           read.paperRestored?.root === read.factory.root,
         JSON.stringify({ rice: grades.rice?.root?.slice(0, 60), factory: read.factory?.root?.slice(0, 60) })))
+      const levels = [1, 2, 3, 4, 5].map(level => read.strengths?.[level])
+      const levelTextures = levels.map(reading => reading?.root)
+      checks.push(check('纹理强度五档都落在根与中栏，五档纹理互不相同，3 档回到出厂浓淡',
+        levels.every((reading, index) => reading?.paperStrength === String(index + 1) &&
+          texture(reading.root) && reading.root === reading.column) &&
+          new Set(levelTextures).size === 5 && read.strengths?.[3]?.root === read.factory?.root &&
+          read.paperDefault?.paperStrength === '3',
+        JSON.stringify({ strengths: levels.map(reading => reading?.paperStrength), roots: levelTextures.map(image => image?.slice(0, 70)) })))
+      const afterPaper = (reading) => reading?.after?.drawn === true && texture(reading.after.image) &&
+        reading.after.position === 'fixed' && reading.after.pointerEvents === 'none' && reading.after.zIndex === '100000'
+      checks.push(check('整块屏幕范围把纸纹铺在一层不拦截点击的整窗覆盖层上，底图和中栏不再重复绘制',
+        read.scopeScreen?.paperScope === 'screen' && afterPaper(read.scopeScreen) &&
+          noTexture(read.scopeScreen.root) && noTexture(read.scopeScreen.column),
+        JSON.stringify({ scope: read.scopeScreen?.paperScope, after: read.scopeScreen?.after, root: read.scopeScreen?.root, column: read.scopeScreen?.column })))
+      checks.push(check('切回仅桌面范围撤掉整窗覆盖层，纸纹回到画布层',
+        read.scopeDesktop?.paperScope === 'desktop' && !read.scopeDesktop.after.drawn &&
+          noTexture(read.scopeDesktop.after.image) && read.scopeDesktop.root === read.factory?.root &&
+          read.paperRestored?.after.drawn === false && read.paperRestored?.root === read.factory?.root,
+        JSON.stringify({ scope: read.scopeDesktop?.paperScope, after: read.scopeDesktop?.after, restored: read.paperRestored?.after })))
       const overWallpaper = (reading) => reading?.layerBehindShell === true && texture(reading.root) &&
         noTexture(reading.column) && !reading.before.drawn
       checks.push(check('浅色静态壁纸上纸纹只在页面根绘制，树影位于内容下方',
@@ -286,6 +371,10 @@ function paperSunlightScenario({ check }) {
         read.overWallpaperDark?.dark === true && read.overWallpaperDark.shown && overWallpaper(read.overWallpaperDark) &&
           read.overWallpaperDark.root === read.factoryDark?.root,
         JSON.stringify(read.overWallpaperDark)))
+      checks.push(check('有壁纸时整块屏幕也把纸纹盖在壁纸与界面上，底图层让出绘制',
+        read.scopeScreenOverWallpaper?.shown === true && afterPaper(read.scopeScreenOverWallpaper) &&
+          noTexture(read.scopeScreenOverWallpaper.root) && noTexture(read.scopeScreenOverWallpaper.column),
+        JSON.stringify({ shown: read.scopeScreenOverWallpaper?.shown, after: read.scopeScreenOverWallpaper?.after, root: read.scopeScreenOverWallpaper?.root })))
       if (read.videoSupported) {
         checks.push(check('视频壁纸显示后保留一层纸纹和树影',
           read.overVideo?.shown === true && read.overVideo.media === 'video' && overWallpaper(read.overVideo),
@@ -375,4 +464,4 @@ function paperSunlightScenario({ check }) {
   }
 }
 
-module.exports = { paperSunlightScenario, readSurface, pickPaper, setSunlight, pickMotion, openAppearance, SKIN }
+module.exports = { paperSunlightScenario, readSurface, pickPaper, pickPaperScope, setSunlight, pickMotion, openAppearance, SKIN }

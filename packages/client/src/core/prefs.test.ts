@@ -77,14 +77,28 @@ test('the chat pet is one choice and the older per-theme fields move into it (D8
   expect(normalizePrefs({ brand: 'claude', palette: 'ocean', chatPet: 'new-pet' }).chatPet).toBe('new-pet')
 })
 
-test('the paper texture keeps off and rice, and the leaf shadows clamp to their tables', () => {
+test('the paper texture offers the four grades, five strengths and two scopes, and the leaf shadows clamp to their tables', () => {
   const defaults = normalizePrefs({})
   expect(defaults.paperTexture).toBe('rice')
+  expect(defaults.paperStrength).toBe(3)
+  expect(defaults.paperScope).toBe('desktop')
   expect(defaults.sunlight).toBe(false)
   expect(defaults.sunlightStrength).toBe(0.35)
-  expect(normalizePrefs({ paperTexture: 'cotton' }).paperTexture).toBe('rice')
-  expect(normalizePrefs({ paperTexture: 'fine' }).paperTexture).toBe('rice')
+  expect(normalizePrefs({ paperTexture: 'off' }).paperTexture).toBe('off')
+  expect(normalizePrefs({ paperTexture: 'cotton' }).paperTexture).toBe('cotton')
+  expect(normalizePrefs({ paperTexture: 'fine' }).paperTexture).toBe('fine')
   expect(normalizePrefs({ paperTexture: 'linen' }).paperTexture).toBe('rice')
+  expect(normalizePrefs({ paperStrength: 1 }).paperStrength).toBe(1)
+  expect(normalizePrefs({ paperStrength: 5 }).paperStrength).toBe(5)
+  expect(normalizePrefs({ paperStrength: 0 }).paperStrength).toBe(3)
+  expect(normalizePrefs({ paperStrength: 6 }).paperStrength).toBe(3)
+  expect(normalizePrefs({ paperStrength: 'dense' }).paperStrength).toBe(3)
+  expect(normalizePrefs({ paperStrength: 0.5 }).paperStrength).toBe(1)
+  expect(normalizePrefs({ paperStrength: 0.75 }).paperStrength).toBe(2)
+  expect(normalizePrefs({ paperStrength: 1.25 }).paperStrength).toBe(4)
+  expect(normalizePrefs({ paperStrength: 1.5 }).paperStrength).toBe(5)
+  expect(normalizePrefs({ paperScope: 'screen' }).paperScope).toBe('screen')
+  expect(normalizePrefs({ paperScope: 'window' }).paperScope).toBe('desktop')
   expect(normalizePrefs({ sunlightStrength: 2 }).sunlightStrength).toBe(1)
   expect(normalizePrefs({ sunlightStrength: -1 }).sunlightStrength).toBe(0)
   expect(normalizePrefs({ sunlightStrength: 0.37 }).sunlightStrength).toBe(0.35)
@@ -95,14 +109,13 @@ test('retired appearance settings are ignored while the remaining values still r
   const next = normalizePrefs({
     materialMotion: 'host',
     materialAmbient: true,
-    paperStrength: 1.5,
     wallpaperVignette: 0.8,
     wallpaperGrain: 0.6,
     prismRim: false,
     smoothCaret: false,
     materialRadius: 'host',
   })
-  for (const key of ['materialMotion', 'materialAmbient', 'paperStrength', 'wallpaperVignette', 'wallpaperGrain', 'prismRim', 'smoothCaret']) {
+  for (const key of ['materialMotion', 'materialAmbient', 'wallpaperVignette', 'wallpaperGrain', 'prismRim', 'smoothCaret']) {
     expect(key in next).toBe(false)
   }
   expect(next.materialRadius).toBe('host')

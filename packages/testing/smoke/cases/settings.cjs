@@ -19,7 +19,7 @@ module.exports = {
       general: { groups: [], rows: ['recentSessions', 'subagentModelPicker', 'subagentModelChoice', 'restartNow'], disabled: [] },
       appearance: {
         groups: ['colors', 'type', 'material'],
-        rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'materialRadius', 'materialShadow', 'materialGlass', 'paperTexture'],
+        rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'materialRadius', 'materialShadow', 'materialGlass', 'paperTexture', 'paperStrength', 'paperScope'],
         disabled: [],
       },
       conversation: { groups: [], rows: ['conversationProgress', 'longTextFolding'], disabled: [] },

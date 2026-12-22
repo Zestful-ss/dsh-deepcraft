@@ -87,6 +87,13 @@ const MARKS = [
   ['own wallpaper', 'data-dsh-deepcraft-wallpaper', 'custom'],
   ['own wallpaper lite', 'data-dsh-deepcraft-wallpaper-lite', '1'],
   ['paper texture off', 'data-dsh-deepcraft-paper', 'off'],
+  ['paper texture cotton', 'data-dsh-deepcraft-paper', 'cotton'],
+  ['paper texture fine', 'data-dsh-deepcraft-paper', 'fine'],
+  ['paper strength weakest', 'data-dsh-deepcraft-paper-strength', '1'],
+  ['paper strength low', 'data-dsh-deepcraft-paper-strength', '2'],
+  ['paper strength high', 'data-dsh-deepcraft-paper-strength', '4'],
+  ['paper strength strongest', 'data-dsh-deepcraft-paper-strength', '5'],
+  ['paper scope screen', 'data-dsh-deepcraft-paper-scope', 'screen'],
 ]
 
 /**
@@ -175,7 +182,8 @@ function importanceScenario(lane) {
       [/^(圆角|Corners)$/, 'data-dsh-deepcraft-material-radius', [[/^(参考档位|Reference scale)$/, 'reference'], [/^(跟随宿主|Follow the host)$/, 'host']]],
       [/^(阴影|Shadows)$/, 'data-dsh-deepcraft-material-shadow', [[/^(参考阴影|Reference shadows)$/, 'reference'], [/^(平铺|Flat)$/, 'flat'], [/^(跟随宿主|Follow the host)$/, 'host']]],
       [/^(壁纸|Wallpaper)$/, 'data-dsh-deepcraft-wallpaper', [[/^(关闭|Off)$/, 'off'], [/^(自定义|Custom)$/, 'custom'], [/^(内置|Built-in)$/, 'builtin'], [/^(动态|Dynamic)$/, 'dynamic']]],
-      [/^(纸张质感|Paper texture)$/, 'data-dsh-deepcraft-paper', [[/^(关闭|Off)$/, 'off'], [/^(宣纸|Rice paper)$/, 'rice']]],
+      [/^(纸张质感|Paper texture)$/, 'data-dsh-deepcraft-paper', [[/^(关闭|Off)$/, 'off'], [/^(宣纸|Rice paper)$/, 'rice'], [/^(棉纸|Cotton paper)$/, 'cotton'], [/^(细颗粒|Fine grain)$/, 'fine']]],
+      [/^(纸纹范围|Paper texture scope)$/, 'data-dsh-deepcraft-paper-scope', [[/^(仅桌面|Desktop only)$/, 'desktop'], [/^(整块屏幕|Entire screen)$/, 'screen']]],
     ]
     for (const [rowRe, attr, choices] of segments) {
       if (!rowRe.test(title)) continue

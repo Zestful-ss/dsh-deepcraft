@@ -216,8 +216,8 @@
     "en": "Paper texture"
   },
   "paperTextureDesc": {
-    "zh": "浅色画布上的宣纸纹理；关闭后画布保持素色。",
-    "en": "Rice-paper grain over the light canvas; off leaves the surface plain."
+    "zh": "画布与壁纸上的纸张纹理：宣纸、棉纸、细颗粒三档，或关闭保持素色。",
+    "en": "The paper grain over the canvas and wallpaper: rice paper, cotton paper, fine grain or off."
   },
   "paperOff": {
     "zh": "关闭",
@@ -226,6 +226,42 @@
   "paperRice": {
     "zh": "宣纸",
     "en": "Rice paper"
+  },
+  "paperCotton": {
+    "zh": "棉纸",
+    "en": "Cotton paper"
+  },
+  "paperFine": {
+    "zh": "细颗粒",
+    "en": "Fine grain"
+  },
+  "paperStrengthTitle": {
+    "zh": "纹理强度",
+    "en": "Texture strength"
+  },
+  "paperStrengthDesc": {
+    "zh": "当前纸张纹理的浓淡，1 到 5 档，3 档为出厂浓淡。",
+    "en": "How strongly the chosen paper texture reads, from level 1 to 5; level 3 is the shipped strength."
+  },
+  "paperStrengthValue": {
+    "zh": "{value} / 5",
+    "en": "{value} / 5"
+  },
+  "paperScopeTitle": {
+    "zh": "纸纹范围",
+    "en": "Paper texture scope"
+  },
+  "paperScopeDesc": {
+    "zh": "整块屏幕把纸纹盖在窗口的所有界面上；仅桌面只铺在壁纸和画布底图上。",
+    "en": "Entire screen lays the grain over every surface in the window; Desktop only keeps it on the wallpaper and canvas."
+  },
+  "paperScopeDesktop": {
+    "zh": "仅桌面",
+    "en": "Desktop only"
+  },
+  "paperScopeScreen": {
+    "zh": "整块屏幕",
+    "en": "Entire screen"
   },
   "unavailable": {
     "zh": "ERROR : 设置存储服务异常，改动不会被保存。",

@@ -140,11 +140,23 @@ export const WALLPAPER_FILTERS = [WALLPAPER_FILTER_NONE, WALLPAPER_FILTER_WARM, 
 
 /**
  * The paper texture the canvas carries: `off` leaves the ground bare, the
- * other is rice paper (the texture the warm-paper ground ships with).
+ * others are rice paper (the texture the warm-paper ground ships with), cotton
+ * paper and fine grain, the four choices Evergarden's paper texture offers.
  */
 export const PAPER_OFF = 'off'
 export const PAPER_RICE = 'rice'
-export const PAPER_TEXTURES = [PAPER_OFF, PAPER_RICE] as const
+export const PAPER_COTTON = 'cotton'
+export const PAPER_FINE = 'fine'
+export const PAPER_TEXTURES = [PAPER_OFF, PAPER_RICE, PAPER_COTTON, PAPER_FINE] as const
+/** Evergarden's five texture-strength levels; the middle one is the shipped tile at its base strength. */
+export const PAPER_STRENGTH_MIN = 1
+export const PAPER_STRENGTH_MAX = 5
+export const PAPER_STRENGTH_STEP = 1
+export const PAPER_STRENGTH_DEFAULT = 3
+/** Whether the grain stays on the bare canvas or is layered over the whole window, as Evergarden's scope choices. */
+export const PAPER_SCOPE_DESKTOP = 'desktop'
+export const PAPER_SCOPE_SCREEN = 'screen'
+export const PAPER_SCOPES = [PAPER_SCOPE_DESKTOP, PAPER_SCOPE_SCREEN] as const
 
 /** The leaf shadows' strength over the canvas, as an amount from 0 to 1. */
 export const SUNLIGHT_STRENGTH_MIN = 0
@@ -282,8 +294,12 @@ export const PREFS = {
   backgroundOpacity: { type: 'number', default: 100, min: BACKGROUND_OPACITY_MIN, max: BACKGROUND_OPACITY_MAX, step: BACKGROUND_OPACITY_STEP },
   /** The sidebar's recent block: conversations touched in the last day, at the top (D85). */
   recentSessions: { type: 'boolean', default: true },
-  /** The paper texture over the canvas; `rice` is the texture the ground has always carried. */
+  /** The paper texture: rice is the texture the ground has always carried, with cotton and fine as the other grades. */
   paperTexture: { type: 'choice', values: PAPER_TEXTURES, default: PAPER_RICE },
+  /** How strongly the chosen paper grade reads, from Evergarden's thinnest to densest level. */
+  paperStrength: { type: 'number', default: PAPER_STRENGTH_DEFAULT, min: PAPER_STRENGTH_MIN, max: PAPER_STRENGTH_MAX, step: PAPER_STRENGTH_STEP },
+  /** Where the paper grain is painted: on the desktop canvas alone, or over the whole window. */
+  paperScope: { type: 'choice', values: PAPER_SCOPES, default: PAPER_SCOPE_DESKTOP },
   /** Sunlit leaf shadows drifting over the window, as a clear day's light through branches. */
   sunlight: { type: 'boolean', default: false },
   /** The light time that places the leaf shadows, or a random pick each time they mount. */
@@ -402,6 +418,7 @@ export function clampPrefs(value: unknown): Prefs {
   // and its per-theme pets (D80).
   out.palette = migratePalette(section)
   out.chatPet = migrateChatPet(section)
+  out.paperStrength = migratePaperStrength(section)
   // The old single typeface choice: `host` meant every role followed the host;
   // `claude` meant the Anthropic trio, which is no longer a table default.
   if (section.fontUi === undefined && section.fontProse === undefined && section.fontCode === undefined) {
@@ -416,4 +433,18 @@ export function clampPrefs(value: unknown): Prefs {
     }
   }
   return out as unknown as Prefs
+}
+
+/**
+ * The paper strength a stored configuration means. The current five integer
+ * levels win; the older fractional scale (0.5, 0.75, 1.25, 1.5) maps onto the
+ * matching five levels so a stored choice does not collapse onto the weakest
+ * one after the table changed its range.
+ */
+function migratePaperStrength(section: Record<string, unknown>) {
+  const raw = section.paperStrength
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return PAPER_STRENGTH_DEFAULT
+  if (Number.isInteger(raw) && raw >= PAPER_STRENGTH_MIN && raw <= PAPER_STRENGTH_MAX) return raw
+  if (raw >= 0.5 && raw <= 1.5) return PAPER_STRENGTH_MIN + Math.round((raw - 0.5) * 4)
+  return PAPER_STRENGTH_DEFAULT
 }

@@ -27,7 +27,7 @@ Appearance keeps three groups: colours and accent, the three font roles, and a m
 
 Brand holds your own name, mark image, wordmark and image tint while the accent colour stays beside its palette; Companion manages the chat pet and pet packages. Neither the mark nor the pet changes with the palette.
 
-"Paper texture" offers only off and rice paper at the fixed factory strength; the rice-paper grain sits over the light canvas and can layer over a wallpaper.
+"Paper texture" offers off, rice paper, cotton paper and fine grain, with a strength from 1 to 5 (default 3) and a scope of Desktop only or Entire screen. The grain can layer over the canvas and wallpaper: Desktop only paints the base layers, while Entire screen lays the texture over every surface in the window.
 
 Under "Background → Light", "Sunlit leaf shadows" remains off by default; "Light time" offers noon, morning, dusk or random for the angle and direction of the dapples; "Shadow strength" starts at 35% and the reduced animation choice holds it still. With no wallpaper, Background narrows to surface opacity, wallpaper source and those leaf shadows.
 
@@ -37,7 +37,7 @@ Under "Background → Light", "Sunlit leaf shadows" remains off by default; "Lig
 
 ### Evergarden (default)
 
-Light is a `#F8F4ED` warm paper ground with a `#456A80` accent and buttons and warm-ink edges. Dark values come from measurements of HanaAgent 1.6.31 and Evergarden 1.3.41 midnight, a `#383E43` canvas, `#41484E` cards, `#31363A` sidebar, `#93BCD8` accent and `#A6C8DF` hover. Corners read the soft 4 / 6 / 8 / 12 / 14px ladder and the sidebar carries a warm-paper glass backing. The light palette and the rice-paper grain are ported from HanaAgent's historical CSS under Apache-2.0, the dark values are measured from the two applications, and the dark paper grain and tree shadows are drawn for this package.
+Light is a `#F8F4ED` warm paper ground with a `#456A80` accent and buttons and warm-ink edges. Dark values come from measurements of HanaAgent 1.6.31 and Evergarden 1.3.41 midnight, a `#383E43` canvas, `#41484E` cards, `#31363A` sidebar, `#93BCD8` accent and `#A6C8DF` hover. Corners read the soft 4 / 6 / 8 / 12 / 14px ladder and the sidebar carries a warm-paper glass backing. The light palette and rice-paper grain are ported from HanaAgent's historical CSS under Apache-2.0, the dark values are measured from the two applications, and the dark rice, cotton and fine paper grains and tree shadows are drawn for this package.
 
 <table>
   <tr>

@@ -72,20 +72,90 @@ body[data-dsh-deepcraft][data-dsh-deepcraft-motion="reduced"] :is([class^="dsh-d
 }
 
 /* ---------- the paper texture ---------- */
-/* The choice overrides Evergarden's canvas-texture token. Light rice paper is
-   the bundled grain; dark rice paper is a seamless low-contrast SVG tile,
-   its alpha shaped from turbulence so no band or streak outshines the words. */
+/* The chosen grade sets the tile. Light rice paper is the bundled grain;
+   dark rice, cotton and fine grain are seamless low-contrast SVG tiles,
+   their alpha shaped from turbulence so no band or streak outshines the
+   words. Strength 3 is the tile's own alpha; the other four levels scale it
+   with a cross-fade toward transparent or a second tile layer, and the
+   browser without cross-fade keeps level 3's tile at every strength. */
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"] {
+  --dsh-deepcraft-paper-tile: none;
+  --dsh-deepcraft-paper-grain: var(--dsh-deepcraft-paper-tile);
+}
+
+/* Following the host leaves the two paper intermediates empty, as the host's canvas-texture token already is. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="host"] {
+  --dsh-deepcraft-paper-tile: none;
+  --dsh-deepcraft-paper-grain: none;
+}
+
+/* The palette token sheet states the bare ground's grain with the same three
+   attributes as this rule; this sheet comes after it and names the chosen tile. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper] {
+  --dsh-deepcraft-canvas-texture: var(--dsh-deepcraft-paper-grain);
+}
 
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="off"] {
-  --dsh-deepcraft-canvas-texture: none;
+  --dsh-deepcraft-paper-tile: none;
 }
 
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="rice"]:not([data-ds-dark-theme]) {
-  --dsh-deepcraft-canvas-texture: var(--dsh-deepcraft-image-paper-texture);
+  --dsh-deepcraft-paper-tile: var(--dsh-deepcraft-image-paper-texture);
 }
 
 body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="rice"][data-ds-dark-theme] {
-  --dsh-deepcraft-canvas-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7 0.8' numOctaves='2' seed='13' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.38 0 0 0 -0.14'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.3'/%3E%3C/svg%3E");
+  --dsh-deepcraft-paper-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7 0.8' numOctaves='2' seed='13' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.38 0 0 0 -0.14'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.3'/%3E%3C/svg%3E");
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="cotton"]:not([data-ds-dark-theme]) {
+  --dsh-deepcraft-paper-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62 0.5' numOctaves='2' seed='29' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.16 0 0 0 0 0.14 0 0 0 0 0.12 0.5 0 0 0 -0.15'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.34'/%3E%3C/svg%3E");
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="cotton"][data-ds-dark-theme] {
+  --dsh-deepcraft-paper-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62 0.5' numOctaves='2' seed='29' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.45 0 0 0 -0.15'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.26'/%3E%3C/svg%3E");
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="fine"]:not([data-ds-dark-theme]) {
+  --dsh-deepcraft-paper-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.15 0 0 0 0 0.13 0 0 0 0 0.11 0.5 0 0 0 -0.15'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.36'/%3E%3C/svg%3E");
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper="fine"][data-ds-dark-theme] {
+  --dsh-deepcraft-paper-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.45 0 0 0 -0.15'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.26'/%3E%3C/svg%3E");
+}
+
+@supports (background-image: -webkit-cross-fade(url("data:image/svg+xml,"), linear-gradient(transparent, transparent), 50%)) {
+  body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper-strength="1"]:not([data-dsh-deepcraft-paper="off"]) {
+    --dsh-deepcraft-paper-grain: -webkit-cross-fade(var(--dsh-deepcraft-paper-tile), linear-gradient(transparent, transparent), 66.6667%);
+  }
+
+  body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper-strength="2"]:not([data-dsh-deepcraft-paper="off"]) {
+    --dsh-deepcraft-paper-grain: -webkit-cross-fade(var(--dsh-deepcraft-paper-tile), linear-gradient(transparent, transparent), 33.3333%);
+  }
+
+  body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper-strength="4"]:not([data-dsh-deepcraft-paper="off"]) {
+    --dsh-deepcraft-paper-grain: var(--dsh-deepcraft-paper-tile), -webkit-cross-fade(var(--dsh-deepcraft-paper-tile), linear-gradient(transparent, transparent), 66.6667%);
+  }
+
+  body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper-strength="5"]:not([data-dsh-deepcraft-paper="off"]) {
+    --dsh-deepcraft-paper-grain: var(--dsh-deepcraft-paper-tile), var(--dsh-deepcraft-paper-tile);
+  }
+}
+
+/* Evergarden's scope choice: desktop keeps the grain on the wallpaper and
+   canvas layers; screen lays one fixed, click-through layer over every
+   surface so the whole window carries the texture. */
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper-scope="screen"] {
+  --dsh-deepcraft-canvas-texture: none;
+}
+
+body[data-dsh-deepcraft][data-dsh-deepcraft-palette="evergarden"][data-dsh-deepcraft-paper-scope="screen"]:not([data-dsh-deepcraft-paper="off"])::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--dsh-deepcraft-paper-grain);
+  z-index: var(--dsh-deepcraft-layer-paper);
 }
 
 /* Over a wallpaper the shell's surfaces stand down to glass and the canvas

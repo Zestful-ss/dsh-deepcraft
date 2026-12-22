@@ -5,9 +5,12 @@ import {
   FONT_UI_ANTHROPIC, FONT_UI_ATKINSON, FONT_UI_FIXEL, FONT_UI_GEIST, FONT_UI_HARMONY, FONT_UI_INTER,
   MOTION_FULL, MOTION_REDUCED, MOTION_SYSTEM,
   MATERIAL_HOST, MATERIAL_REFERENCE, MATERIAL_SHADOWS_FLAT,
-  PAPER_OFF, PAPER_RICE,
+  PAPER_COTTON, PAPER_FINE, PAPER_OFF, PAPER_RICE, PAPER_SCOPE_DESKTOP, PAPER_SCOPE_SCREEN,
+  PAPER_STRENGTH_MAX, PAPER_STRENGTH_MIN, PAPER_STRENGTH_STEP,
   PALETTE_ATTR, PALETTE_HOST, SKIN_PALETTES,
 } from '../../constants'
+import { PAPER_STRENGTH_ATTR } from '../../core/prefs'
+import { AmountControl } from '../../shared/amount-control'
 import { accentRow } from './settings-brand'
 import { PALETTE_SWATCHES } from 'virtual:dsh-deepcraft/generated'
 import { copy } from './copy'
@@ -149,6 +152,12 @@ export function createSettingsAppearanceTab(): SettingsTab {
     const paperOptions: SegmentOption<Prefs['paperTexture']>[] = [
       { value: PAPER_OFF, label: copy('paperOff') },
       { value: PAPER_RICE, label: copy('paperRice') },
+      { value: PAPER_COTTON, label: copy('paperCotton') },
+      { value: PAPER_FINE, label: copy('paperFine') },
+    ]
+    const paperScopeOptions: SegmentOption<Prefs['paperScope']>[] = [
+      { value: PAPER_SCOPE_DESKTOP, label: copy('paperScopeDesktop') },
+      { value: PAPER_SCOPE_SCREEN, label: copy('paperScopeScreen') },
     ]
     const uiOptions: SegmentOption<Prefs['fontUi']>[] = [
       { value: FONT_HOST, label: copy('fontHost') },
@@ -256,6 +265,29 @@ export function createSettingsAppearanceTab(): SettingsTab {
         group: 'material',
         node: controls.row('paperTexture', copy('paperTextureTitle'), copy('paperTextureDesc'), controls.segment(paperOptions, prefs.paperTexture, value => { write({ paperTexture: value }) })),
       },
+      ...(prefs.paperTexture === PAPER_OFF ? [] : [
+        {
+          rank: 72,
+          group: 'material' as const,
+          node: controls.row('paperStrength', copy('paperStrengthTitle'), copy('paperStrengthDesc'), React.createElement(AmountControl, {
+            ...view,
+            disabled: false,
+            pref: 'paperStrength',
+            min: PAPER_STRENGTH_MIN,
+            max: PAPER_STRENGTH_MAX,
+            step: PAPER_STRENGTH_STEP,
+            unit: '',
+            label: copy('paperStrengthTitle'),
+            format: value => copy('paperStrengthValue', { value }),
+            onDraft: value => { document.body.setAttribute(PAPER_STRENGTH_ATTR, String(value)) },
+          })),
+        },
+        {
+          rank: 74,
+          group: 'material' as const,
+          node: controls.row('paperScope', copy('paperScopeTitle'), copy('paperScopeDesc'), controls.segment(paperScopeOptions, prefs.paperScope, value => { write({ paperScope: value }) })),
+        },
+      ]),
     ]
     return rows
   }

@@ -94,8 +94,9 @@ HanaAgent (`liliMozi/openhanako`), Apache-2.0, as ported from its
 historical CSS. The dark theme's values instead reference measurements taken
 of the system's newer release, cross-checked against Evergarden 1.3.41's
 midnight, whose values agree; neither application is distributed here and
-nothing here relicenses them. The dark rice-paper texture and the sunlit tree
-shadows are this package's own artwork and carry no third-party licence.
+nothing here relicenses them. The dark rice-paper, cotton-paper and fine-grain
+textures and the sunlit tree shadows are this package's own artwork and carry
+no third-party licence.
 
 Source: <https://github.com/liliMozi/openhanako>
 
