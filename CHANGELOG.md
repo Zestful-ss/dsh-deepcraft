@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">体验优化</h3>
+
+- 重绘插件图标与设置导航的线描鲸：圆润鲸身、上卷尾鳍、微笑与胸鳍，头顶两枚柔玫瑰色水花。
+
+<h3 id="en-unreleased">Improvements</h3>
+
+- Redraw the plugin icon and settings navigation's line-drawn whale with a rounded body, upturned fluke, smile and flipper, and two soft-rose spout drops above.
+
 ## [0.59.2] - 2026-12-22
 
 [中文](#cn-0.59.2) | [English](#en-0.59.2)

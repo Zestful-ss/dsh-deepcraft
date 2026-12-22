@@ -19,7 +19,7 @@ The palette comes from the Evergarden visual system. Light is a `#F8F4ED` warm p
 
 The functional colours cover the model, thinking, tool, subagent, context, authorization, task and warning states and stay independent of a custom accent. In the conversation the assistant's prose, quotes, tool cards and code blocks each keep their own layer, and the code keeps syntax highlighting.
 
-The plugin card and settings navigation share one original line-drawn whale: a seal-blue outline traces the rounded body, raised fluke and flipper, with two soft-rose spout drops above.
+The plugin card and settings navigation share one original line-drawn whale: a seal-blue outline traces the rounded body, upturned fluke, smile and flipper, with two soft-rose spout drops above.
 
 Settings has five tabs: **General, Appearance, Background, Brand and Companion**. Wallpapers live under Background, with the bundled stills and videos or an image or video of your own; visibility, blur, filter, and video-only playback and low power appear for the wallpaper that needs them. The bundled set includes the four openly licensed Free Verse Issue 01 previews from Evergarden (CC BY-SA 4.0); picking your own file first shows its name, dimensions, aspect ratio, size and a picture preview. Dynamic wallpapers offer aurora drift, nebula flow and lumen lattice, with an option to randomise each starting phase. "Wallpaper accent" only retunes the backdrop veil and the glass panes. User bubbles have their own base colour that follows a custom accent, and changing the wallpaper does not change what that colour is based on.
 
