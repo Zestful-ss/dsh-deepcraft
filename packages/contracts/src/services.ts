@@ -436,11 +436,6 @@ export interface HostConfigForm {
   getSnapshot(): HostConfigSnapshot
   /** Write one field; the host answers with a promise, or a plain boolean when it settles at once. */
   set(field: string, value: unknown): Promise<unknown> | boolean | undefined
-  /**
-   * Queue one atomic namespace mutation, under one revision fence and Host
-   * acceptance (D90). Absent on a host that offers field writes alone.
-   */
-  mutate?(ops: readonly { op: 'set', path: string[], value: string }[], expectedRevision?: number): Promise<boolean>
   subscribe?(listener: () => void): () => void
 }
 
@@ -448,10 +443,6 @@ export interface HostConfigForm {
 interface HostConfigSnapshot {
   status?: string
   value?: unknown
-  /** Namespace revision fencing the next write; absent before the first Host view. */
-  revision?: number
-  /** Whether the Host document accepts writes. */
-  writable?: boolean
 }
 
 /** A host locale namespace's translate seat (`locale.bind(namespace)`). */

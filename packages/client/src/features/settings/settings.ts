@@ -11,7 +11,6 @@ import { createSettingsAppearanceTab } from './settings-tab-appearance'
 import { createSettingsBackgroundTab } from './settings-tab-background'
 import { createSettingsBrandTab } from './settings-tab-brand'
 import { createSettingsCompanionTab } from './settings-tab-companion'
-import { createSettingsConversationTab } from './settings-tab-conversation'
 import { createSettingsGeneralTab } from './settings-tab-general'
 import type { Prefs } from '../../constants'
 import type { SettingsTabId } from '../../core/feature'
@@ -46,7 +45,7 @@ type PageDirection = 'forward' | 'back'
  * follows the shell language like every other string the skin paints. The
  * English literals are the fallback for a failed fetch.
  *
- * The rows are grouped into six tabs (packages/client/src/features/settings/settings-tab-*.ts),
+ * The rows are grouped into five tabs (packages/client/src/features/settings/settings-tab-*.ts),
  * picked from a tab strip at the top. The open tab lives in the component: it survives a
  * preference change, not a remount.
  */
@@ -65,7 +64,6 @@ export const SETTINGS_SECTION_ID = 'deepcraft'
 export const SETTINGS_TABS: SettingsTab[] = [
   createSettingsGeneralTab(),
   createSettingsAppearanceTab(),
-  createSettingsConversationTab(),
   createSettingsBackgroundTab(),
   createSettingsBrandTab(),
   createSettingsCompanionTab(),
@@ -81,7 +79,7 @@ function hostScroller(node: HTMLElement | null): HTMLElement | null {
 
 /**
  * The tab strip: one tab per top-level classification, with arrow, Home and End
- * navigation. Labels keep their natural width so six tabs wrap on a narrow page
+ * navigation. Labels keep their natural width so five tabs wrap on a narrow page
  * without turning the strip into a two-choice segmented control.
  */
 export function ClaudeStyleSettingsTabStrip(props: { active: SettingsTabId, onPick(id: SettingsTabId): void, idBase: string }) {

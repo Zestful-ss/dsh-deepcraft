@@ -224,30 +224,6 @@ const tokensOf = (text) => Math.max(1, Math.round(text.length / 4))
 const pauseFor = (reply, delayMs) => pause(reply.pieceDelayMs ?? delayMs)
 
 /**
- * Pause a reply at one named phase when its script carries a `checkpoint`
- * callback (packages/testing/conversation-progress.cjs). The wait ends on the
- * server connection closing, so a stopped or aborted request never hangs.
- */
-async function checkpointAt(reply, phase, res) {
-  if (typeof reply.checkpoint !== 'function') return true
-  let closed = false
-  let onClose
-  const stopped = new Promise((resolve) => {
-    onClose = () => {
-      closed = true
-      resolve()
-    }
-    res.once('close', onClose)
-  })
-  try {
-    await Promise.race([reply.checkpoint(phase), stopped])
-  } finally {
-    res.off('close', onClose)
-  }
-  return !closed && !res.destroyed
-}
-
-/**
  * Stream one reply as Messages events.
  *
  * @param res - the response.
@@ -288,7 +264,6 @@ async function streamReply(res, reply, delayMs, vars, sequence = 0) {
     }
     // The route keeps a thinking signature for replay; a scripted one keeps that path exercised.
     send(res, { type: 'content_block_delta', index, delta: { type: 'signature_delta', signature: 'mock-signature' } })
-    if (!await checkpointAt(reply, 'thinking', res)) return
     send(res, { type: 'content_block_stop', index })
     index += 1
   }
@@ -314,7 +289,6 @@ async function streamReply(res, reply, delayMs, vars, sequence = 0) {
     const json = JSON.stringify(fillVars(reply.tool.input, vars))
     send(res, { type: 'content_block_delta', index, delta: { type: 'input_json_delta', partial_json: json } })
     outputTokens += tokensOf(json)
-    if (!await checkpointAt(reply, 'arguments', res)) return
     send(res, { type: 'content_block_stop', index })
   }
   send(res, {

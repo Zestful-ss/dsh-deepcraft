@@ -104,7 +104,7 @@ function motionScenario({ check }) {
       notes.slide = await readTabSlide(page, 1)
       await readTabSlide(page, 0)
       notes.switch = await readSwitch(page)
-      // The strip navigates six tabs by keyboard: End, an arrow and Home move
+      // The strip navigates five tabs by keyboard: End, an arrow and Home move
       // both selection and focus, each tab keeps one stop in the Tab order and
       // the open tab names the panel it controls (D92).
       await page.locator(SKIN.tab).first().focus()
@@ -158,8 +158,8 @@ function motionScenario({ check }) {
           (slide.during ?? []).length > 0 && slide.during.every((frame) => frame.enter === 'forward' && frame.enterAnimation === 'dsh-deepcraft-page-in' &&
             frame.leave === 'forward' && frame.leaveAnimation === 'dsh-deepcraft-page-out' && frame.hidden === true) && slide.after === 0,
           JSON.stringify({ during: (slide.during ?? []).slice(0, 2), frames: (slide.during ?? []).length, after: slide.after })),
-        check('标签栏是六个命名标签的 tablist，单选停靠；End、左方向键与 Home 同时移动选中项与焦点，面板由当前标签命名',
-          kb.tabs?.role === 'tablist' && kb.tabs?.named.length > 0 && kb.tabs?.count === 6 && kb.tabs?.stops === 1 && kb.tabs?.panel === true &&
+        check('标签栏是五个命名标签的 tablist，单选停靠；End、左方向键与 Home 同时移动选中项与焦点，面板由当前标签命名',
+          kb.tabs?.role === 'tablist' && kb.tabs?.named.length > 0 && kb.tabs?.count === 5 && kb.tabs?.stops === 1 && kb.tabs?.panel === true &&
             kb.end?.tab === 'companion' && kb.end?.focused === true &&
             kb.left?.tab === 'brand' && kb.left?.focused === true &&
             kb.home?.tab === 'general' && kb.home?.focused === true,

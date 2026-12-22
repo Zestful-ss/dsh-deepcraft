@@ -50,7 +50,7 @@ async function openSkinSettings(page) {
 }
 
 /**
- * Open one of the skin's six settings tabs by its stable data-tab id. The
+ * Open one of the skin's five settings tabs by its stable data-tab id. The
  * visible label follows the shell language, so tests never locate a tab by its
  * translated text or its position in the strip (D92).
  */

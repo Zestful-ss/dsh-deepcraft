@@ -121,6 +121,13 @@ test('retired appearance settings are ignored while the remaining values still r
   expect(next.materialRadius).toBe('host')
 })
 
+test('removed long-text and conversation-progress preferences are ignored while other values still read (D95)', () => {
+  const next = normalizePrefs({ longTextFolding: false, conversationProgress: true, materialRadius: 'host' })
+  expect('longTextFolding' in next).toBe(false)
+  expect('conversationProgress' in next).toBe(false)
+  expect(next.materialRadius).toBe('host')
+})
+
 test('"follow the theme" resolves to the Petdex guest, off leaves the chat place, and the retired characters fall back to Petdex', () => {
   expect(resolveMascot(normalizePrefs({}))).toBe(MASCOT_PETDEX)
   expect(resolveMascot(normalizePrefs({ mascot: MASCOT_OFF }))).toBe(MASCOT_OFF)

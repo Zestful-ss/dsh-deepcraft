@@ -1,5 +1,4 @@
-/* Shared small action button for settings rows: the restart row and the
-   conversation preset row both press through this neutral class (D90). */
+/* The small action button for the settings page's restart row. */
 
 body[data-dsh-deepcraft] .dsh-deepcraft-settings-action {
   display: inline-flex;

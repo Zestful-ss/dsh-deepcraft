@@ -22,7 +22,6 @@ module.exports = {
         rows: ['palette', 'brandAccent', 'fontUi', 'fontProse', 'fontCode', 'motion', 'materialRadius', 'materialShadow', 'materialGlass', 'paperTexture', 'paperStrength', 'paperScope'],
         disabled: [],
       },
-      conversation: { groups: [], rows: ['conversationProgress', 'longTextFolding'], disabled: [] },
       background: { groups: ['window', 'wallpaper', 'light'], rows: ['backgroundOpacity', 'wallpaperSource', 'sunlight'], disabled: [] },
       brand: { groups: [], rows: ['brandName', 'brandMark', 'brandWordmark', 'brandInk'], disabled: [] },
       companion: { groups: [], rows: ['mascot', 'chatPet', 'mascotScope'], disabled: [] },
@@ -31,7 +30,7 @@ module.exports = {
     const pages = settings.pages || {}
     for (const tab of Object.keys(expected)) {
       const page = pages[tab] || {}
-      check(`the ${tab} tab is selected in the six-tab strip and carries its rows and groups`,
+      check(`the ${tab} tab is selected in the five-tab strip and carries its rows and groups`,
         JSON.stringify(page.tabs) === JSON.stringify(Object.keys(expected)) && page.selected === tab &&
           JSON.stringify(page.groups) === JSON.stringify(expected[tab].groups) &&
           JSON.stringify(page.rows) === JSON.stringify(expected[tab].rows) &&

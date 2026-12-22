@@ -16,7 +16,7 @@
  */
 
 /** The end-to-end lane's scenarios; the lane checks its own names against these. */
-export const E2E_SCENARIOS = ['conversation', 'hostVisibility', 'overlayBudget', 'tool', 'nativeLayout', 'scroll', 'motion', 'longSession', 'sidebarRail', 'rightbar', 'contract', 'importance', 'remoteSettings', 'customBrand', 'wallpaper', 'surfaceOpacity', 'paperSunlight', 'hierarchy', 'recent', 'petdex', 'palette', 'paletteLegacyClaude', 'paletteLegacyDeepseek', 'dsBot', 'subagentModel', 'longText', 'npieFold', 'workspacePins', 'shots', 'desktopHeader', 'wallpaperGallery', 'conversationProgress'] as const
+export const E2E_SCENARIOS = ['conversation', 'hostVisibility', 'overlayBudget', 'tool', 'nativeLayout', 'scroll', 'motion', 'longSession', 'sidebarRail', 'rightbar', 'contract', 'importance', 'remoteSettings', 'customBrand', 'wallpaper', 'surfaceOpacity', 'paperSunlight', 'hierarchy', 'recent', 'petdex', 'palette', 'paletteLegacyClaude', 'paletteLegacyDeepseek', 'dsBot', 'subagentModel', 'workspacePins', 'shots', 'desktopHeader', 'wallpaperGallery'] as const
 
 /** One timing assumption, and how it is held. */
 interface HostTimingEntry {
@@ -48,11 +48,5 @@ export const HOST_TIMING: HostTimingEntry[] = [
     assumption: 'The composer renders its `conversation.input.right` list seat for a bound session, ahead of the model seat, and mounts a registered entry as that session binds.',
     use: 'The subagent model entry stands in that seat so the reader changes one session\u2019s delegation beside the model seat; the slot it registers into is a host declaration, not a DOM shape the skin owns.',
     checks: ['scenario:subagentModel'],
-  },
-  {
-    id: 'chat.progress-handoff',
-    assumption: 'When a running turn settles, the host removes the running status row and mounts its settled completion control in the same transition, with `data-holding` covering a session that stopped before the turn closed.',
-    use: 'The conversation progress view keeps its temporary fold while the running row holds or the closed snapshot arrives first, and releases every mark the moment the completion control mounts, so the full process never flashes between the two controls (D90).',
-    checks: ['scenario:conversationProgress'],
   },
 ]

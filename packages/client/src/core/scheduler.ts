@@ -19,8 +19,6 @@ export interface Handles {
   restartApp: FeatureHandle
   settingsNav: FeatureHandle
   dsBotReturn: FeatureHandle
-  longTextFolding: FeatureHandle
-  conversationProgress: FeatureHandle
   wallpaper: FeatureHandle
   dynamicWallpaper: FeatureHandle
   themeFlip: FeatureHandle

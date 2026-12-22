@@ -143,7 +143,7 @@
       if (r.settings.registered) {
         window.__pushForm({ palette: 'evergarden', wallpaperSource: 'off', mascot: 'brand', sunlight: false, paperTexture: 'rice' })
         document.body.removeAttribute('data-dsh-deepcraft-wallpaper-media')
-        var tabIds = ['general', 'appearance', 'conversation', 'background', 'brand', 'companion']
+        var tabIds = ['general', 'appearance', 'background', 'brand', 'companion']
         for (var ti = 0; ti < tabIds.length; ti++) r.settings.pages[tabIds[ti]] = renderTab(tabIds[ti])
         r.settings.link = r.settings.pages.general.link
         // The heading's mark: the build inlines the asset into the token sheet

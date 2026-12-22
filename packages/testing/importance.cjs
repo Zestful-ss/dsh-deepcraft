@@ -247,7 +247,7 @@ function importanceScenario(lane) {
     await openSkinSettings(page)
     await page.waitForTimeout(600)
     await audit.state('settings')
-    const tabs = ['general', 'appearance', 'conversation', 'background', 'brand', 'companion']
+    const tabs = ['general', 'appearance', 'background', 'brand', 'companion']
     for (let at = 0; at < tabs.length; at++) {
       await openSettingsTab(page, tabs[at])
       await page.waitForTimeout(500)

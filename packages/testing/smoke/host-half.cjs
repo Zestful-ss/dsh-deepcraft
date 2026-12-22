@@ -222,15 +222,15 @@ async function hostHalf() {
         const { ok, detail } = resolved(config)
         check(`the Config takes a stored ${JSON.stringify(config)}`, typeof mod.Config === 'function' && ok, detail)
       }
-      // Retired appearance keys and the restored paper choices stay in an older
-      // stored document (D92, D94); the host form accepts the whole shape.
+      // Retired appearance keys, removed conversation preferences and the restored
+      // paper choices stay in an older stored document (D92, D94, D95); the host form accepts the whole shape.
       let retired = ''
       try {
-        mod.Config({ palette: 'evergarden', materialMotion: 'host', materialAmbient: true, paperStrength: 1.5, paperTexture: 'cotton', wallpaperVignette: 0.9, wallpaperGrain: 0.2, prismRim: false, smoothCaret: false })
+        mod.Config({ palette: 'evergarden', materialMotion: 'host', materialAmbient: true, paperStrength: 1.5, paperTexture: 'cotton', wallpaperVignette: 0.9, wallpaperGrain: 0.2, prismRim: false, smoothCaret: false, longTextFolding: false, conversationProgress: true })
       } catch (error) {
         retired = error.message
       }
-      check('the Config takes a document carrying retired appearance keys', retired === '', retired)
+      check('the Config takes a document carrying retired and removed keys', retired === '', retired)
     }
     check('the preferences route is gone', host.routes[PREFS] === undefined)
     check('the session delete route is registered', host.routes[DELETE] !== undefined)

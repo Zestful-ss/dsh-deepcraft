@@ -1,4 +1,4 @@
-/* The tab strip navigates six pages: labels keep their natural width and wrap
+/* The tab strip navigates five pages: labels keep their natural width and wrap
    onto another line when the page is narrow, so it reads as navigation rather
    than a two-choice segmented control. The active tab wears a quiet fill and
    stronger ink; focus stays visible for keyboard traversal. */

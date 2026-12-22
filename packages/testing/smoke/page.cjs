@@ -42,7 +42,6 @@ const PROBE_PARTS = [
   'petdex.js',
   'peer.js',
   'subagent-model.js',
-  'long-text.js',
   'teardown.js',
 ]
 /**

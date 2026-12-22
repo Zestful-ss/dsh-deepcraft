@@ -1,6 +1,0 @@
-{
-  "longTextTitle": { "zh": "长文本折叠", "en": "Fold long text" },
-  "longTextDesc": { "zh": "折叠长用户消息，把长粘贴收成引用。运行 dsh-npie-fold 时由它接管。", "en": "Fold long user messages and turn long pastes into quotes. If dsh-npie-fold is running, it takes over." },
-  "expandMessage": { "zh": "展开全文", "en": "Show full message" },
-  "collapseMessage": { "zh": "收起", "en": "Collapse" }
-}
