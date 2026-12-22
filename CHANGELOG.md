@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">体验优化</h3>
+
+- 重绘插件图标与设置导航的折纸鲸：圆润的印章蓝鲸身、浅蓝折面、米白腹部与柔玫瑰色水花，小尺寸下轮廓更清晰。
+
+<h3 id="en-unreleased">Improvements</h3>
+
+- Redraw the folded-paper whale for the plugin card icon and settings navigation with a rounded seal-blue body, pale-blue paper fold, cream belly and soft-rose spout drops, giving a clearer silhouette at small sizes.
+
 ## [0.59.0] - 2026-12-22
 
 [中文](#cn-0.59.0) | [English](#en-0.59.0)
