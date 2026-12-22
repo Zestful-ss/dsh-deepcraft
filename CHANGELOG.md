@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.59.2] - 2026-12-22
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.59.2) | [English](#en-0.59.2)
+
+<h3 id="cn-0.59.2">体验优化</h3>
 
 - 把插件图标与设置导航的折纸鲸改为与其余设置图标一致的线描鲸：印章蓝轮廓勾出鲸身、鲸尾与胸鳍，头顶两枚柔玫瑰色水花。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.59.2">Improvements</h3>
 
 - Redraw the plugin icon and settings navigation as a line-drawn whale matching the other settings icons: a seal-blue outline for the body, fluke and flipper, with two soft-rose spout drops above.
 
