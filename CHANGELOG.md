@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.59.0] - 2026-12-22
 
-<h3 id="cn-unreleased">移除</h3>
+[中文](#cn-0.59.0) | [English](#en-0.59.0)
+
+<h3 id="cn-0.59.0">移除</h3>
 
 - 移除长文本折叠、长粘贴引用、会话进度聚合与 Codex 会话预设，并移除空出的「对话」设置分类；宿主里已保存的聊天设置和其余功能保持不变。
 
-<h3 id="en-unreleased">Removals</h3>
+<h3 id="en-0.59.0">Removals</h3>
 
 - Remove long-message folding, long-paste quotes, conversation progress grouping and the Codex conversation preset, along with the now-empty Conversation settings tab; saved host chat settings and all other features stay unchanged.
 
