@@ -4,13 +4,15 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
-[中文](#cn-unreleased) | [English](#en-unreleased)
+## [0.58.0] - 2026-12-22
 
-<h3 id="cn-unreleased">体验优化</h3>
+[中文](#cn-0.58.0) | [English](#en-0.58.0)
+
+<h3 id="cn-0.58.0">体验优化</h3>
 
 - 补齐纸张质感的棉纸与细颗粒两档，并恢复 1 到 5 档纹理强度与「仅桌面 / 整块屏幕」范围。
 
-<h3 id="en-unreleased">Improvements</h3>
+<h3 id="en-0.58.0">Improvements</h3>
 
 - Restore the cotton-paper and fine-grain textures together with five texture-strength levels and the Desktop only or Entire screen scope.
 
