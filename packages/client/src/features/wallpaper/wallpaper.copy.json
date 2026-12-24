@@ -271,6 +271,10 @@
     "zh": "斯瓦蒂黑岩瀑",
     "en": "Svartifoss Basalt Falls"
   },
+  "wallpaperBuiltin_miku-window": {
+    "zh": "初音未来 · 窗边林影",
+    "en": "Miku Forest Window"
+  },
   "backgroundOpacityTitle": {
     "zh": "表面不透明度",
     "en": "Surface opacity"

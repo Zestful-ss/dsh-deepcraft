@@ -4,6 +4,16 @@ All notable changes to `dsh-claude-style` are documented here, newest first.
 
 ## [Unreleased]
 
+[中文](#cn-unreleased) | [English](#en-unreleased)
+
+<h3 id="cn-unreleased">新增功能</h3>
+
+- 内置壁纸新增「初音未来 · 窗边林影」。
+
+<h3 id="en-unreleased">New Features</h3>
+
+- Add the built-in wallpaper "Miku Forest Window".
+
 ## [0.59.3] - 2026-12-22
 
 [中文](#cn-0.59.3) | [English](#en-0.59.3)

@@ -340,6 +340,7 @@ const BUILTIN_WALLPAPERS = [
   'freeverse-lagodekhi-falls',
   'freeverse-rehberge-snow',
   'freeverse-svartifoss-falls',
+  'miku-window',
 ] as const
 
 /** A selected tile and its source are written together, including during a pending upload removal. */
